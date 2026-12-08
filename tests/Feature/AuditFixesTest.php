@@ -258,6 +258,16 @@ class AuditFixesTest extends TestCase
         $this->actingAs($other)->post(route('admin.users.verify-phone', $owner))->assertForbidden();
     }
 
+    public function test_admin_users_page_shows_verify_button(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $this->owner();
+
+        $this->actingAs($admin)->get(route('admin.users'))
+            ->assertOk()
+            ->assertSee('Verifikasi');
+    }
+
     public function test_email_usaha_accepted_in_form_payload(): void
     {
         // Form usaha tidak mengirim email_usaha (sengaja dihapus: tidak ada kolom di tabel).

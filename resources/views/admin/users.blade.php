@@ -106,6 +106,14 @@
                                         <span class="text-[10px] font-bold text-emerald-700"><i class="fa-solid fa-circle-check mr-0.5"></i>Terverifikasi</span>
                                     @else
                                         <span class="text-[10px] font-bold text-amber-700"><i class="fa-solid fa-clock mr-0.5"></i>Belum verifikasi</span>
+                                        @if($user->isPemilikUsaha() && $user->phone_verified_at === null)
+                                            <form method="POST" action="{{ route('admin.users.verify-phone', $user) }}" class="mt-1">
+                                                @csrf
+                                                <button type="submit" class="text-[10px] font-black text-white bg-amber-500 hover:bg-amber-600 rounded-lg px-2 py-1 transition-colors" title="Verifikasi manual nomor WA oleh admin">
+                                                    <i class="fa-solid fa-check-double mr-1"></i>Verifikasi
+                                                </button>
+                                            </form>
+                                        @endif
                                     @endif
                                 @else
                                     <span class="text-xs text-slate-400 font-semibold">—</span>
