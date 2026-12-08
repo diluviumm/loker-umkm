@@ -282,7 +282,7 @@ class AuditFixesTest extends TestCase
     public function test_timezone_wita(): void
     {
         $this->assertSame('Asia/Makassar', config('app.timezone'));
-        $this->assertSame('WITA', now()->timezoneName);
+        $this->assertSame('+08:00', now()->format('P'));
     }
 
     public function test_email_usaha_accepted_in_form_payload(): void
