@@ -23,7 +23,12 @@ class JobDetailController extends Controller
             })
             ->firstOrFail();
 
-        $job->increment('views_count');
+        // Satu tampilan dihitung sekali per sesi per loker (anti-inflasi counter).
+        $viewedKey = 'viewed_job_' . $job->id;
+        if (! session()->has($viewedKey)) {
+            session()->put($viewedKey, true);
+            $job->increment('views_count');
+        }
 
         // Rekomendasi loker serupa dari kategori yang sama.
         $relatedJobs = JobListing::aktif()

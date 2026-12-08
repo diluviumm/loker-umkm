@@ -219,7 +219,6 @@
                         <li><a href="{{ route('legal.terms') }}" class="hover:text-pink-300 transition-colors"><i class="fa-solid fa-chevron-right text-[10px] text-pink-400 mr-1.5"></i>Syarat &amp; Ketentuan</a></li>
                         <li><a href="{{ route('legal.privacy') }}" class="hover:text-pink-300 transition-colors"><i class="fa-solid fa-chevron-right text-[10px] text-pink-400 mr-1.5"></i>Kebijakan Privasi</a></li>
                         <li><a href="{{ route('login') }}" class="hover:text-pink-300 transition-colors"><i class="fa-solid fa-chevron-right text-[10px] text-pink-400 mr-1.5"></i>Login Akun</a></li>
-                        <li><a href="{{ route('admin.login') }}" class="hover:text-pink-300 transition-colors"><i class="fa-solid fa-chevron-right text-[10px] text-pink-400 mr-1.5"></i>Login Admin</a></li>
                     </ul>
                 </div>
 

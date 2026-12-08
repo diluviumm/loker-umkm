@@ -157,7 +157,7 @@
                             <span class="flex items-center gap-1.5"><i class="fa-solid fa-crown"></i> Loker Premium</span>
                             <span class="text-[10px] bg-slate-950/15 px-2 py-0.5 rounded-full">Rekomendasi</span>
                         @else
-                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-pink-500"></i> Loker Terverifikasi</span>
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-pink-500"></i> Disetujui Admin</span>
                             <span class="text-[10px] text-pink-700">{{ $job->created_at->diffForHumans() }}</span>
                         @endif
                     </div>

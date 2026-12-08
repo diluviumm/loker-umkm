@@ -8,12 +8,12 @@ use Illuminate\Http\Request;
 class TrustProxies extends Middleware
 {
     /**
-     * Aplikasi hanya dijangkau lewat Cloudflare Tunnel di localhost,
-     * sehingga seluruh proxy dipercaya untuk membaca skema asli (https).
+     * Aplikasi hanya dijangkau lewat Cloudflare Tunnel (localhost)
+     * atau Tailscale, jadi proxy dibatasi ke rentang itu.
      *
      * @var array<int, string>|string|null
      */
-    protected $proxies = '*';
+    protected $proxies = ['127.0.0.1', '::1', '100.64.0.0/10'];
 
     /**
      * @var int

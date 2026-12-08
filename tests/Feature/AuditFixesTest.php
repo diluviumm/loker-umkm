@@ -268,6 +268,23 @@ class AuditFixesTest extends TestCase
             ->assertSee('Verifikasi');
     }
 
+    public function test_views_count_hanya_sekali_per_sesi(): void
+    {
+        $owner = $this->owner();
+        $job = $this->makeJob($owner, ['status' => 'aktif', 'expires_at' => now()->addDays(5)]);
+
+        $this->get(route('jobs.show', $job->slug))->assertOk();
+        $this->get(route('jobs.show', $job->slug))->assertOk();
+
+        $this->assertSame(1, (int) $job->fresh()->views_count);
+    }
+
+    public function test_timezone_wita(): void
+    {
+        $this->assertSame('Asia/Makassar', config('app.timezone'));
+        $this->assertSame('WITA', now()->timezoneName);
+    }
+
     public function test_email_usaha_accepted_in_form_payload(): void
     {
         // Form usaha tidak mengirim email_usaha (sengaja dihapus: tidak ada kolom di tabel).

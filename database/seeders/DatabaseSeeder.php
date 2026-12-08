@@ -106,7 +106,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Premium Active Job 2 - IT / Balikpapan
+        // Premium Active Job 2 - IT / Tenggarongkpapan
         JobListing::updateOrCreate(
             ['slug' => 'web-developer-freelance-tokoku'],
             [
@@ -115,7 +115,7 @@ class DatabaseSeeder extends Seeder
                 'posisi'         => 'Web Developer (Laravel/Vue)',
                 'deskripsi'      => "Mencari Web Developer freelance untuk pembuatan landing page dan sistem kasir online UMKM.",
                 'syarat'         => "1. Menguasai PHP Laravel & HTML/CSS\n2. Punya portofolio website\n3. Siap kerja deadline.",
-                'lokasi'         => 'Balikpapan',
+                'lokasi'         => 'Tenggarongkpapan',
                 'tipe_pekerjaan' => 'Freelance',
                 'gaji'           => 'Rp 3.500.000 - Rp 5.000.000 / Project',
                 'nomor_wa'       => '081399887766',
@@ -134,7 +134,7 @@ class DatabaseSeeder extends Seeder
                 'nama_usaha'     => 'Bimbel Cerdas Prestasi',
                 'posisi'         => 'Guru Les Privat Matematika & Bahasa Inggris',
                 'deskripsi'      => "Dibutuhkan Pengajar/Guru honorer atau mahasiswa untuk mengajar privat siswa SD & SMP.",
-                'syarat'         => "1. Mahasiswa / Lulusan S1 Pendidikan\n2. Sabar dan menyukai anak-anak\n3. Domisili Jogja.",
+                'syarat'         => "1. Mahasiswa / Lulusan S1 Pendidikan\n2. Sabar dan menyukai anak-anak\n3. Domisili Samarinda.",
                 'lokasi'         => 'Bontang',
                 'tipe_pekerjaan' => 'Part Time',
                 'gaji'           => 'Rp 1.500.000 - Rp 2.200.000',
@@ -146,7 +146,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Staff Akuntansi - Surabaya
+        // Staff Akuntansi - Tenggarongkpapan
         JobListing::updateOrCreate(
             ['slug' => 'staff-akuntansi-keuangan-toko-mas'],
             [
@@ -166,15 +166,15 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Admin & Kasir - Medan
+        // Admin & Kasir - Bontang
         JobListing::updateOrCreate(
             ['slug' => 'kasir-admin-toko-baju-medan'],
             [
                 'category_id'    => $catAdmin->id,
-                'nama_usaha'     => 'Boutique Cantik Medan',
+                'nama_usaha'     => 'Boutique Cantik Bontang',
                 'posisi'         => 'Kasir & Admin Toko',
                 'deskripsi'      => "Lowongan Kasir toko fashion online & offline.",
-                'syarat'         => "1. Wanita max 25 tahun\n2. Penampilan menarik & ramah\n3. Domisili Medan.",
+                'syarat'         => "1. Wanita max 25 tahun\n2. Penampilan menarik & ramah\n3. Domisili Bontang.",
                 'lokasi'         => 'Berau',
                 'tipe_pekerjaan' => 'Full Time',
                 'gaji'           => 'Rp 2.200.000',
@@ -186,15 +186,15 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Content Creator Freelance - Bali
+        // Content Creator Freelance - Tenggarong
         JobListing::updateOrCreate(
             ['slug' => 'freelance-videographer-bali'],
             [
                 'category_id'    => $catFreelance->id,
-                'nama_usaha'     => 'Bali Villa & Resto',
+                'nama_usaha'     => 'Tenggarong Villa & Resto',
                 'posisi'         => 'Freelance Content Creator & Designer',
                 'deskripsi'      => "Membuat konten promosi berupa foto & video pendek untuk Instagram villa & cafe.",
-                'syarat'         => "1. Punya HP/Kamera mendukung\n2. Kreatif & menguasai CapCut/Canva\n3. Domisili Bali.",
+                'syarat'         => "1. Punya HP/Kamera mendukung\n2. Kreatif & menguasai CapCut/Canva\n3. Domisili Tenggarong.",
                 'lokasi'         => 'Penajam Paser Utara',
                 'tipe_pekerjaan' => 'Freelance',
                 'gaji'           => 'Rp 2.000.000 - Rp 3.500.000',

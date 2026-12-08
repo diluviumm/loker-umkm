@@ -93,7 +93,8 @@ class PruneDocuments extends Command
                 continue;
             }
 
-            $bytes += $disk->size($target['path']);
+            $fileBytes = (int) $disk->size($target['path']);
+            $bytes += $fileBytes;
             $disk->delete($target['path']);
             $deleted++;
 
@@ -101,7 +102,7 @@ class PruneDocuments extends Command
                 'type'   => $target['type'],
                 'path'   => $target['path'],
                 'reason' => $target['reason'],
-                'bytes'  => $bytes,
+                'bytes'  => $fileBytes,
             ]);
         }
 
