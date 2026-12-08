@@ -74,6 +74,16 @@ class AuditFixesTest extends TestCase
         $resp->assertDontSee('href="'.route('jobs.show', $expired->slug).'"');
     }
 
+    public function test_job_nomor_wa_dinormalkan_62(): void
+    {
+        $owner = $this->owner();
+        $owner->update(['phone' => '6281200000009']);
+        $this->postAsOwner($owner);
+
+        $job = JobListing::latest('id')->first();
+        $this->assertSame('6281200000009', $job->nomor_wa, 'nomor WA loker: '.$job->nomor_wa);
+    }
+
     public function test_only_pelamar_sees_job_whatsapp_number(): void
     {
         $owner = $this->owner();
@@ -184,6 +194,38 @@ class AuditFixesTest extends TestCase
         ]);
 
         $this->assertTrue($g->send('6281200000001', 'test'));
+    }
+
+    public function test_pemilik_ajukan_premium_via_form_bukti(): void
+    {
+        Storage::fake('local');
+        $owner = $this->owner();
+        $job = $this->makeJob($owner, ['status' => 'aktif']);
+
+        $this->actingAs($owner)->post(route('business.jobs.premium.request', $job), [
+            'bukti_pembayaran' => UploadedFile::fake()->image('bukti.jpg', 800, 600),
+        ])->assertSessionHasNoErrors();
+
+        $job->refresh();
+        $this->assertTrue((bool) $job->premium_requested);
+        $this->assertFalse((bool) $job->is_premium);
+        $this->assertNotEmpty($job->bukti_pembayaran);
+    }
+
+    public function test_pemilik_bisa_ajukan_premium_untuk_loker_non_aktif(): void
+    {
+        Storage::fake('local');
+        $owner = $this->owner();
+        $job = $this->makeJob($owner, ['status' => 'pending']);
+
+        $resp = $this->actingAs($owner)->post(route('business.jobs.premium.request', $job), [
+            'bukti_pembayaran' => UploadedFile::fake()->image('bukti.jpg', 800, 600),
+        ]);
+        $resp->assertSessionHasNoErrors();
+        $resp->assertRedirect();
+
+        $job->refresh();
+        $this->assertFalse((bool) $job->premium_requested);
     }
 
     public function test_admin_premium_page_and_request_flow(): void
