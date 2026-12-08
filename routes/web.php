@@ -87,6 +87,8 @@ Route::middleware(['auth', 'role:pemilik_usaha'])->prefix('usaha')->name('busine
     Route::post('/loker/{job}/renew', [JobPostController::class, 'renew'])->name('jobs.renew');
     Route::post('/loker/{job}/close', [JobPostController::class, 'close'])->name('jobs.close');
     Route::post('/loker/{job}/premium', [JobPostController::class, 'requestPremium'])->name('jobs.premium.request');
+    Route::get('/lamaran', [\App\Http\Controllers\Business\ApplicationInboxController::class, 'index'])->name('applications.index');
+    Route::post('/lamaran/{application}/status', [\App\Http\Controllers\Business\ApplicationInboxController::class, 'updateStatus'])->name('applications.status');
     Route::get('/loker/{job}/edit', [JobPostController::class, 'edit'])->name('jobs.edit');
     Route::put('/loker/{job}', [JobPostController::class, 'update'])->name('jobs.update');
 });
@@ -98,6 +100,9 @@ Route::middleware(['auth', 'role:pelamar'])->prefix('pelamar')->name('pelamar.')
     Route::post('/profil', [PelamarProfile::class, 'update'])->name('profile.update');
     Route::post('/simpan/{job}', [SavedJobController::class, 'store'])->name('saved.store');
     Route::delete('/simpan/{job}', [SavedJobController::class, 'destroy'])->name('saved.destroy');
+    Route::get('/lamaran', [\App\Http\Controllers\Pelamar\ApplicationController::class, 'index'])->name('applications.index');
+    Route::post('/loker/{job}/lamar', [\App\Http\Controllers\Pelamar\ApplicationController::class, 'store'])->name('applications.store');
+    Route::delete('/lamaran/{application}', [\App\Http\Controllers\Pelamar\ApplicationController::class, 'destroy'])->name('applications.destroy');
 });
 
 // ─── ADMIN ─────────────────────────────────────────────────────────────

@@ -106,4 +106,9 @@ class JobListing extends Model
 
         return "https://wa.me/{$phone}?text=" . urlencode($pesan);
     }
+
+    public function applications()
+    {
+        return $this->hasMany(\App\Models\Application::class);
+    }
 }

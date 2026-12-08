@@ -35,7 +35,9 @@ class DocumentController extends Controller
         $allowed = $user->isSuperAdmin()
             || in_array($path, $ownDocuments, true)
             || $user->jobListings()->where('bukti_pembayaran', $path)->exists()
-            || ($user->seekerProfile?->cv_path === $path);
+            || ($user->seekerProfile?->cv_path === $path)
+            || $user->applications()->where('cv_path', $path)->exists()
+            || $user->jobListings()->whereHas('applications', fn ($q) => $q->where('cv_path', $path))->exists();
 
         abort_unless($allowed, 403);
 

@@ -19,6 +19,9 @@
                 <a href="{{ route('business.jobs.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-pink-600 font-bold rounded-xl hover:bg-pink-50 transition-all shadow-md text-xs">
                     <i class="fa-solid fa-plus-circle"></i> Pasang Loker Baru
                 </a>
+                <a href="{{ route('business.applications.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-pink-600 font-bold rounded-xl hover:bg-pink-50 transition-all shadow-md text-xs">
+                    <i class="fa-solid fa-inbox"></i> Inbox Pelamar
+                </a>
                 <a href="{{ route('business.profile.edit') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white/20 text-white font-bold rounded-xl hover:bg-white/30 transition-all border border-white/40 text-xs">
                     <i class="fa-solid fa-pen-to-square"></i> Edit Profil
                 </a>

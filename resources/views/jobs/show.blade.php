@@ -78,7 +78,7 @@
                         <span>Buat akun untuk lihat WA</span>
                     </a>
                     <p class="text-[10px] text-slate-500 font-semibold mt-2">Gratis · cukup email &amp; password</p>
-                @endauth
+                @endif
 
                 <div class="flex items-center gap-2 w-full mt-3">
                     @php
@@ -195,8 +195,50 @@
                             <span>Buat Akun Pelamar (Gratis)</span>
                         </a>
                         <p class="text-[11px] text-pink-900/70 font-semibold mt-2">Sudah punya akun? <a href="{{ route('login') }}" class="underline font-extrabold">Masuk</a></p>
-                    @endauth
+                    @endif
                 </div>
+
+                @if(auth()->check() && auth()->user()->isPelamar())
+                    <div class="mt-6 p-5 sm:p-6 bg-white rounded-2xl border-2 border-emerald-200 shadow-md">
+                        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-paper-plane text-emerald-700"></i> Lamar via Website
+                        </h3>
+                        @if($myApplication)
+                            @php
+                                $myBadge = [
+                                    'menunggu' => 'text-amber-700', 'diproses' => 'text-blue-700',
+                                    'diterima' => 'text-emerald-700', 'ditolak' => 'text-rose-700',
+                                ][$myApplication->status] ?? 'text-slate-700';
+                            @endphp
+                            <p class="text-sm text-slate-600 font-semibold mt-2">
+                                Anda sudah melamar pada {{ $myApplication->created_at->translatedFormat('d M Y') }}.
+                                Status: <span class="font-black {{ $myBadge }}">{{ ucfirst($myApplication->status) }}</span> ·
+                                <a href="{{ route('pelamar.applications.index') }}" class="underline font-bold text-emerald-700">Lihat Lamaran Saya</a>
+                            </p>
+                        @else
+                            <p class="text-xs text-slate-500 font-semibold mt-1">Kirim lamaran resmi (tidak perlu buka WhatsApp). Pemilik usaha akan meninjau di inbox-nya.</p>
+                            <form action="{{ route('pelamar.applications.store', $job) }}" method="POST" enctype="multipart/form-data" class="mt-3 space-y-3">
+                                @csrf
+                                <div>
+                                    <label for="pesan" class="block text-[11px] font-bold text-slate-700 mb-1 uppercase tracking-wide">Pesan singkat (opsional)</label>
+                                    <textarea name="pesan" id="pesan" rows="2" maxlength="1000" placeholder="Perkenalan singkat, pengalaman relevan..."
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-400 focus:outline-none focus:ring-4 focus:ring-emerald-100 font-semibold text-slate-800 text-sm">{{ old('pesan') }}</textarea>
+                                    @error('pesan')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
+                                </div>
+                                <div>
+                                    <label for="cv" class="block text-[11px] font-bold text-slate-700 mb-1 uppercase tracking-wide">CV PDF (opsional, maks 5MB)</label>
+                                    <input type="file" name="cv" id="cv" accept="application/pdf"
+                                        class="block w-full text-xs font-semibold text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-100 file:text-emerald-900 file:font-bold">
+                                    <p class="text-[11px] text-slate-400 font-medium mt-1">Kosongkan untuk memakai CV di profil Anda.</p>
+                                    @error('cv')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
+                                </div>
+                                <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-600/25 transition-all active:scale-95">
+                                    <i class="fa-solid fa-paper-plane"></i> Kirim Lamaran
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+                @endif
 
             </article>
         </div>
@@ -244,7 +286,7 @@
                         <a href="{{ route('register.pelamar') }}" class="block text-[10px] font-bold text-pink-600 hover:text-pink-700 mt-1">
                             <i class="fa-solid fa-lock mr-1"></i>Buat akun untuk membuka
                         </a>
-                    @endauth
+                    @endif
                 </div>
 
                 <div class="flex items-center gap-3 pt-2 border-t border-slate-100 text-xs font-semibold text-slate-500">

@@ -21,6 +21,9 @@
                 @endif
             </div>
             <div class="flex flex-wrap gap-2">
+                <a href="{{ route('pelamar.applications.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-emerald-700 font-bold rounded-xl hover:bg-emerald-50 transition-all text-xs shadow-md">
+                    <i class="fa-solid fa-paper-plane"></i> Lamaran Saya
+                </a>
                 <a href="{{ route('pelamar.profile.edit') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white/20 text-white font-bold rounded-xl hover:bg-white/30 border border-white/40 transition-all text-xs">
                     <i class="fa-solid fa-id-badge"></i> Profil Saya
                 </a>

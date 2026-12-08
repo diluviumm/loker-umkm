@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers\Pelamar;
+
+use App\Http\Controllers\Controller;
+use App\Models\Application;
+use App\Models\JobListing;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * Lamaran dari sisi pencari kerja: kirim lamaran + halaman "Lamaran Saya".
+ */
+class ApplicationController extends Controller
+{
+    public function index()
+    {
+        $applications = Application::with(['job.category'])
+            ->where('user_id', auth()->id())
+            ->latest()
+            ->paginate(10);
+
+        return view('pelamar.applications', compact('applications'));
+    }
+
+    public function store(Request $request, JobListing $job)
+    {
+        if ($job->status !== 'aktif' || ($job->expires_at && $job->expires_at->isPast())) {
+            return back()->with('error', 'Loker ini sudah tidak aktif.');
+        }
+
+        if (Application::where('job_listing_id', $job->id)->where('user_id', auth()->id())->exists()) {
+            return back()->with('error', 'Anda sudah pernah melamar loker ini.');
+        }
+
+        $request->validate([
+            'pesan' => 'nullable|string|max:1000',
+            'cv'    => 'nullable|file|mimes:pdf|max:5120',
+        ], [
+            'pesan.max' => 'Pesan maksimal 1000 karakter.',
+            'cv.mimes'  => 'CV harus berformat PDF.',
+            'cv.max'    => 'Ukuran CV maksimal 5MB.',
+        ]);
+
+        $cvPath = $request->hasFile('cv')
+            ? $request->file('cv')->store('private/cv', 'local')
+            : auth()->user()->seekerProfile?->cv_path;
+
+        Application::create([
+            'job_listing_id' => $job->id,
+            'user_id'        => auth()->id(),
+            'cv_path'        => $cvPath,
+            'pesan'          => $request->input('pesan'),
+            'status'         => 'menunggu',
+        ]);
+
+        return redirect()->route('pelamar.applications.index')
+            ->with('success', "Lamaran untuk '{$job->posisi}' terkirim. Status akan diperbarui pemilik usaha.");
+    }
+
+    public function destroy(Application $application)
+    {
+        if ((int) $application->user_id !== (int) auth()->id()) {
+            abort(403, 'Anda bukan pemilik lamaran ini.');
+        }
+
+        if ($application->status !== 'menunggu') {
+            return back()->with('error', 'Lamaran yang sudah diproses tidak bisa dibatalkan.');
+        }
+
+        $profileCv = auth()->user()->seekerProfile?->cv_path;
+        if ($application->cv_path && $application->cv_path !== $profileCv) {
+            // CV unggahan khusus lamaran ikut dibersihkan.
+            Storage::disk('local')->delete($application->cv_path);
+        }
+
+        $application->delete();
+
+        return back()->with('success', 'Lamaran dibatalkan dan dihapus.');
+    }
+}

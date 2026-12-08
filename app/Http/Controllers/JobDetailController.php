@@ -30,6 +30,11 @@ class JobDetailController extends Controller
             $job->increment('views_count');
         }
 
+        // Status lamaran saya (jika pelamar) untuk ditampilkan di halaman detail.
+        $myApplication = auth()->check() && auth()->user()->isPelamar()
+            ? $job->applications()->where('user_id', auth()->id())->first()
+            : null;
+
         // Rekomendasi loker serupa dari kategori yang sama.
         $relatedJobs = JobListing::aktif()
             ->where('id', '!=', $job->id)
@@ -37,6 +42,6 @@ class JobDetailController extends Controller
             ->limit(3)
             ->get();
 
-        return view('jobs.show', compact('job', 'relatedJobs'));
+        return view('jobs.show', compact('job', 'relatedJobs', 'myApplication'));
     }
 }

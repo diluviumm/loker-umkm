@@ -80,4 +80,9 @@ class User extends Authenticatable
         return $this->belongsToMany(JobListing::class, 'saved_jobs')
             ->withTimestamps();
     }
+
+    public function applications()
+    {
+        return $this->hasMany(\App\Models\Application::class);
+    }
 }

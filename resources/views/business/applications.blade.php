@@ -1,0 +1,113 @@
+@extends('layouts.app')
+
+@section('title', 'Inbox Pelamar - LokerUMKM')
+
+@section('content')
+<div class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-8">
+
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <a href="{{ route('business.dashboard') }}" class="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-pink-600 transition-colors mb-2">
+                <i class="fa-solid fa-arrow-left"></i> Kembali ke Dashboard
+            </a>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Inbox Pelamar <i class="fa-solid fa-inbox text-pink-500 text-base ml-1"></i></h1>
+            <p class="text-xs text-slate-500 font-semibold mt-0.5">Lamaran yang masuk ke loker milik usaha Anda.</p>
+        </div>
+    </div>
+
+    @if(session('success'))
+        <div class="mb-4 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-800"><i class="fa-solid fa-circle-check mr-1.5"></i>{{ session('success') }}</div>
+    @endif
+    @if(session('error'))
+        <div class="mb-4 p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs font-bold text-rose-800"><i class="fa-solid fa-circle-exclamation mr-1.5"></i>{{ session('error') }}</div>
+    @endif
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+        @foreach([
+            'menunggu' => ['Menunggu', 'text-amber-800 bg-amber-50 border-amber-200', 'fa-clock'],
+            'diproses' => ['Diproses', 'text-blue-800 bg-blue-50 border-blue-200', 'fa-spinner'],
+            'diterima' => ['Diterima', 'text-emerald-800 bg-emerald-50 border-emerald-200', 'fa-circle-check'],
+            'ditolak'  => ['Ditolak', 'text-rose-800 bg-rose-50 border-rose-200', 'fa-circle-xmark'],
+        ] as $key => [$label, $cls, $icon])
+            <a href="{{ route('business.applications.index', ['status' => $key]) }}" class="rounded-2xl border p-3.5 {{ $cls }} {{ $status === $key ? 'ring-2 ring-pink-400' : '' }} hover:opacity-90 transition-all">
+                <div class="flex items-center justify-between"><span class="text-[10px] font-black uppercase tracking-wider">{{ $label }}</span><i class="fa-solid {{ $icon }} text-xs"></i></div>
+                <div class="text-2xl font-extrabold mt-1">{{ $stats[$key] }}</div>
+            </a>
+        @endforeach
+    </div>
+
+    @if($status !== '')
+        <div class="mb-4"><a href="{{ route('business.applications.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-pink-600"><i class="fa-solid fa-filter-circle-xmark"></i>Hapus filter ({{ $status }})</a></div>
+    @endif
+
+    <div class="bg-white rounded-2xl border border-pink-200/80 shadow-sm overflow-hidden">
+        @if($applications->isEmpty())
+            <div class="p-10 text-center">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-pink-50 flex items-center justify-center text-pink-300 text-2xl mb-4"><i class="fa-solid fa-inbox"></i></div>
+                <p class="text-sm font-extrabold text-slate-700">Belum ada lamaran.</p>
+                <p class="text-xs text-slate-500 font-semibold mt-1">Lamaran pelamar akan tampil di sini.</p>
+            </div>
+        @else
+            <div class="divide-y divide-slate-100">
+                @foreach($applications as $app)
+                    @php
+                        $badge = [
+                            'menunggu' => 'bg-amber-100 text-amber-800 border-amber-200',
+                            'diproses' => 'bg-blue-100 text-blue-800 border-blue-200',
+                            'diterima' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                            'ditolak'  => 'bg-rose-100 text-rose-800 border-rose-200',
+                        ][$app->status] ?? 'bg-slate-100 text-slate-700 border-slate-200';
+                    @endphp
+                    <div class="p-4 sm:p-5">
+                        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap mb-0.5">
+                                    <h2 class="font-black text-slate-900 text-sm">{{ $app->user?->name ?? '(pelamar dihapus)' }}</h2>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black border {{ $badge }}">{{ ucfirst($app->status) }}</span>
+                                </div>
+                                <p class="text-xs text-slate-500 font-semibold">
+                                    Melamar <strong class="text-pink-700">{{ $app->job?->posisi }}</strong> · {{ $app->job?->nama_usaha }} · {{ $app->created_at->translatedFormat('d M Y H:i') }}
+                                </p>
+                                @if($app->user?->seekerProfile)
+                                    <p class="text-[11px] text-slate-500 font-medium mt-1">
+                                        <i class="fa-solid fa-user mr-1"></i>{{ $app->user->seekerProfile->nama_lengkap ?? $app->user->name }}
+                                        @if($app->user->seekerProfile->kota_domisili ?? null) · {{ $app->user->seekerProfile->kota_domisili }} @endif
+                                    </p>
+                                @endif
+                                @if($app->pesan)
+                                    <p class="text-xs text-slate-600 font-medium mt-2 bg-slate-50 rounded-lg px-3 py-2 border border-slate-100 whitespace-pre-line">{{ $app->pesan }}</p>
+                                @endif
+                                @if($app->cvUrl())
+                                    <a href="{{ $app->cvUrl() }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 text-xs font-bold text-emerald-700 hover:text-emerald-800">
+                                        <i class="fa-solid fa-file-pdf"></i> Lihat CV
+                                    </a>
+                                @else
+                                    <p class="text-[11px] font-semibold text-amber-700 mt-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Pelamar tidak melampirkan CV.</p>
+                                @endif
+                            </div>
+
+                            <div class="shrink-0 w-full lg:w-64">
+                                <form action="{{ route('business.applications.status', $app) }}" method="POST" class="space-y-2">
+                                    @csrf
+                                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide">Ubah status</label>
+                                    <select name="status" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-bold text-slate-800 text-xs bg-white">
+                                        @foreach(['menunggu' => 'Menunggu', 'diproses' => 'Diproses', 'diterima' => 'Diterima', 'ditolak' => 'Ditolak'] as $val => $label)
+                                            <option value="{{ $val }}" {{ $app->status === $val ? 'selected' : '' }}>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    <input type="text" name="catatan_employer" maxlength="500" value="{{ $app->catatan_employer }}" placeholder="Catatan untuk pelamar (opsional)"
+                                        class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-semibold text-slate-800 text-xs">
+                                    <button type="submit" class="w-full px-3 py-2 bg-gradient-to-r from-pink-600 to-rose-600 text-white font-black rounded-xl text-xs hover:from-pink-700 hover:to-rose-700 transition-all">
+                                        <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            <div class="p-4 border-t border-slate-100">{{ $applications->links() }}</div>
+        @endif
+    </div>
+</div>
+@endsection
