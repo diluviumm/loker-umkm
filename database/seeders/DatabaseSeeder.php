@@ -249,5 +249,8 @@ class DatabaseSeeder extends Seeder
                 'updated_at' => now()->subDays($days),
             ]);
         }
+
+        // Loker yang tercipta tanpa pemilik (data lama) di-backfill ke pemilik utama.
+        JobListing::whereNull('user_id')->update(['user_id' => $pemilikUser->id]);
     }
 }
