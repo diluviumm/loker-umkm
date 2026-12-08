@@ -42,8 +42,23 @@ class SecurityHeaders
 
         // Cegah Cloudflare menyuntik skrip tambahan (Web Analytics/JS detections)
         // ke HTML: no-transform membuat edge tidak mengubah body.
+        //
+        // Bug 9 Des (Mael): setelah login, tombol MUNDUR browser menampilkan
+        // halaman login dari back/forward cache (bfcache). Perbaikan dua lapis:
+        // (1) no-store untuk permukaan auth — Chrome/Safari mengecualikan
+        //     halaman no-store dari bfcache; (2) pageshow guard di app.js.
+        // Halaman publik SENGAJA tetap no-cache: Cache API (SW PWA) menolak
+        // menyimpan respons no-store, jadi offline fallback halaman publik
+        // harus tetap bisa ter-cache.
         if (str_starts_with((string) $response->headers->get('Content-Type'), 'text/html')) {
-            $response->headers->set('Cache-Control', 'no-cache, no-transform');
+            $authSurface = $request->is(
+                'login*', 'daftar*', 'register*', 'lupa-password*', 'reset-password*',
+                'verify-email*', 'admin*', 'logout*'
+            ) || auth()->check();
+            $response->headers->set(
+                'Cache-Control',
+                $authSurface ? 'no-store, no-transform' : 'no-cache, no-transform'
+            );
         }
 
         if ($request->isSecure()) {

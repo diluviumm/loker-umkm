@@ -287,3 +287,13 @@ document.addEventListener('DOMContentLoaded', () => {
     initMapPickers();
     initJobMaps();
 });
+
+// ── 9) bfcache guard (bug 9 Des: tombol mundur → halaman login dari cache) ──
+// Halaman ber-Cache-Control no-store tidak masuk back/forward cache di
+// Chrome/Safari, tetapi browser lain bisa saja menyimpannya; listener ini
+// memaksa revalidasi saat halaman dipulihkan dari bfcache (event.persisted).
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+        location.reload();
+    }
+});

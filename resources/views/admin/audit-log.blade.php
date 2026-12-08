@@ -14,9 +14,9 @@
     </div>
 </div>
 
-<x-admin-nav active="admin.audit-log" />
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 mb-12 relative z-20">
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 mb-12 relative z-20">
+    <x-admin-nav active="admin.audit-log" />
     <div class="bg-white rounded-2xl p-5 shadow-lg border border-pink-200/90">
 
         <form method="GET" action="{{ route('admin.audit-log') }}" class="flex flex-col sm:flex-row gap-2.5 mb-5">

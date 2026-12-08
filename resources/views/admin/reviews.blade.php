@@ -14,9 +14,9 @@
     </div>
 </div>
 
-<x-admin-nav active="admin.reviews" />
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 mb-12 relative z-20">
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 mb-12 relative z-20">
+    <x-admin-nav active="admin.reviews" />
 
     <div class="grid grid-cols-3 gap-3 mb-6">
         @foreach(['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'] as $st => $label)

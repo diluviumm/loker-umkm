@@ -26,7 +26,7 @@
     ];
 @endphp
 
-<nav aria-label="Navigasi admin" class="bg-white rounded-2xl border border-pink-200/90 shadow-sm p-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-6">
+<nav aria-label="Navigasi admin" class="bg-white rounded-2xl border border-pink-200/90 shadow-sm p-2 flex items-center gap-1.5 flex-wrap mb-6">
     @foreach($links as $link)
         @php($isActive = $active === $link['match'] || str_starts_with($currentRoute, $link['match']))
         <a href="{{ route($link['route']) }}"

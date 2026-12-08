@@ -14,9 +14,9 @@
     </div>
 </div>
 
-<x-admin-nav active="admin.reports" />
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 mb-12 relative z-20">
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 mb-12 relative z-20">
+    <x-admin-nav active="admin.reports" />
 
     {{-- Statistik status --}}
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
