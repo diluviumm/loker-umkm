@@ -127,9 +127,9 @@ Buka `http://127.0.0.1:8000`. Untuk mode pengembangan aset: `npm run dev` (Vite 
 
 | Peran | Email | Password | WhatsApp |
 |---|---|---|---|
-| Super Admin | `admin@loker.com` | `password123` (lokal) · **demo publik sudah dirotasi** → `~/.hermes/.secrets/loker-umkm-admin.txt` | `6281100000001` |
-| Pemilik Usaha | `umkm@loker.com` | *dirotasi 8 Des 2026 — lihat berkas privat di server* | `6281234567890` |
-| Pelamar | `pelamar@loker.com` | *dirotasi 8 Des 2026 — lihat berkas privat di server* | `6285555555555` |
+| Super Admin | `admin@loker.com` | *tidak dipublikasikan — lihat `.env` server; rotasi disarankan* | `6281100000001` |
+| Pemilik Usaha | `umkm@loker.com` | *dirotasi 8 Des 2026 — berkas privat `/home/mael/loker-demo-credentials.txt` di server* | `6281234567890` |
+| Pelamar | `pelamar@loker.com` | *dirotasi 8 Des 2026 — berkas privat `/home/mael/loker-demo-credentials.txt` di server* | `6285555555555` |
 
 Seeder juga membuat 11 kategori, 7 loker contoh (2 premium, 1 pending), dan 2 loker tersimpan untuk akun pelamar.
 
