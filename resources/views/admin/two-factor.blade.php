@@ -14,9 +14,12 @@
     </div>
 </div>
 
-<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 mb-12 relative z-20">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
 
     <x-admin-nav active="admin.security" />
+</div>
+
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 relative z-10">
 
     @if(session('success'))
         <div class="mb-5 p-4 bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-2xl shadow-sm flex items-start gap-3">
