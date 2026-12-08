@@ -45,7 +45,7 @@ class PruneDocuments extends Command
         BusinessProfile::where(function ($q) {
             $q->whereNotNull('foto_ktp')
                 ->orWhereNotNull('foto_selfie_ktp')
-                ->orWhereNotNull('foto_sim');
+                ->orWhereNotNull('foto_usaha');
         })
             ->where('updated_at', '<', $cutoff)
             ->whereHas('user.jobListings', fn ($q) => $q->where('status', 'aktif'))
@@ -53,7 +53,7 @@ class PruneDocuments extends Command
             ->each(function (BusinessProfile $profile) use ($push) {
                 $push('identity', $profile->foto_ktp, "profil #{$profile->id} sudah dimoderasi");
                 $push('identity', $profile->foto_selfie_ktp, "profil #{$profile->id} sudah dimoderasi");
-                $push('identity', $profile->foto_sim, "profil #{$profile->id} sudah dimoderasi");
+                $push('identity', $profile->foto_usaha, "profil #{$profile->id} sudah dimoderasi");
             });
 
         // 3. CV pelamar yang tidak diperbarui lagi.
@@ -127,7 +127,7 @@ class PruneDocuments extends Command
 
         BusinessProfile::all()->each(function (BusinessProfile $profile) use ($exists) {
             $dirty = [];
-            foreach (['foto_ktp', 'foto_selfie_ktp', 'foto_sim'] as $column) {
+            foreach (['foto_ktp', 'foto_selfie_ktp', 'foto_usaha'] as $column) {
                 if ($profile->{$column} && ! $exists($profile->{$column})) {
                     $dirty[$column] = null;
                 }

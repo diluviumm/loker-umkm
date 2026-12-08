@@ -76,7 +76,7 @@ class JobPostController extends Controller
             'lokasi'            => $request->input('lokasi'),
             'tipe_pekerjaan'    => $request->input('tipe_pekerjaan'),
             'gaji'              => $request->input('gaji'),
-            'nomor_wa'          => $profile->no_hp,
+            'nomor_wa'          => $user->phone ?: $profile->no_hp,
             'status'            => 'pending',
             // Premium baru aktif setelah admin menyetujui (lihat AdminDashboardController@approve).
             'is_premium'        => false,
@@ -114,12 +114,52 @@ class JobPostController extends Controller
         }
 
         $job->update([
-            'status'      => 'pending',
-            'approved_at' => null,
-            'expires_at'  => null,
+            'status'            => 'pending',
+            'approved_at'       => null,
+            'expires_at'        => null,
+            // Cegah pemakaian ulang bukti bayar premium lama saat renew.
+            'is_premium'        => false,
+            'premium_requested' => false,
+            'bukti_pembayaran'  => null,
         ]);
 
         return back()->with('success', 'Permintaan perpanjangan loker berhasil dikirim ke Admin.');
+    }
+
+    /**
+     * Ajukan premium untuk loker yang sudah aktif (revisi #3-3.2).
+     */
+    public function requestPremium(Request $request, JobListing $job)
+    {
+        if ((int) $job->user_id !== (int) auth()->id()) {
+            abort(403, 'Anda bukan pemilik loker ini.');
+        }
+
+        if ($job->status !== 'aktif') {
+            return back()->with('error', 'Hanya loker aktif yang bisa diajukan premium.');
+        }
+
+        if ($job->is_premium) {
+            return back()->with('error', 'Loker ini sudah berstatus Premium.');
+        }
+
+        $request->validate([
+            'bukti_pembayaran' => 'required|image|mimes:jpeg,png,jpg,webp|max:4096',
+        ], [
+            'bukti_pembayaran.required' => 'Bukti pembayaran wajib diunggah.',
+            'bukti_pembayaran.image'   => 'Bukti pembayaran harus berupa gambar.',
+            'bukti_pembayaran.mimes'   => 'Bukti pembayaran harus JPG, PNG, atau WEBP.',
+            'bukti_pembayaran.max'     => 'Ukuran maksimal foto bukti adalah 4MB.',
+        ]);
+
+        $buktiPath = $request->file('bukti_pembayaran')->store('private/pembayaran', 'local');
+
+        $job->update([
+            'premium_requested' => true,
+            'bukti_pembayaran'  => $buktiPath,
+        ]);
+
+        return back()->with('success', 'Pengajuan premium terkirim. Menunggu verifikasi admin.');
     }
 
     public function close(JobListing $job)

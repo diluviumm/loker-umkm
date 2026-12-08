@@ -9,7 +9,7 @@ class SavedJobController extends Controller
 {
     public function store(JobListing $job)
     {
-        if ($job->status !== 'aktif') {
+        if ($job->status !== 'aktif' || ($job->expires_at && $job->expires_at->isPast())) {
             return back()->with('error', 'Loker ini tidak aktif, tidak bisa disimpan.');
         }
 

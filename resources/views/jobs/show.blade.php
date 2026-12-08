@@ -65,7 +65,7 @@
             <div class="bg-white/95 backdrop-blur-md p-5 rounded-2xl border border-pink-200 flex flex-col items-center shrink-0 text-center shadow-lg max-w-sm w-full lg:w-auto">
                 <span class="text-xs text-slate-600 font-semibold">Lamar pekerjaan ini</span>
 
-                @auth
+                @if(auth()->check() && auth()->user()->isPelamar())
                     <a href="{{ $job->wa_link }}" target="_blank" rel="noopener" data-track-job="{{ $job->id }}"
                        class="mt-3 inline-flex items-center gap-2 px-5 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-600/30 transition-all w-full justify-center">
                         <i class="fa-brands fa-whatsapp text-xl"></i>
@@ -182,7 +182,7 @@
                     <p class="text-sm text-pink-800 font-medium mt-1 max-w-lg mx-auto">
                         Kontak WhatsApp pemilik usaha hanya terbuka untuk pelamar yang sudah punya akun.
                     </p>
-                    @auth
+                    @if(auth()->check() && auth()->user()->isPelamar())
                         <a href="{{ $job->wa_link }}" target="_blank" rel="noopener" data-track-job="{{ $job->id }}"
                            class="inline-flex items-center gap-2.5 mt-4 px-6 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-600/30 transition-all">
                             <i class="fa-brands fa-whatsapp text-2xl"></i>
@@ -237,7 +237,7 @@
 
                 <div>
                     <span class="text-slate-500 font-bold text-[10px] uppercase tracking-wider block">Nomor WhatsApp</span>
-                    @auth
+                    @if(auth()->check() && auth()->user()->isPelamar())
                         <span class="font-mono font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 inline-block mt-1">{{ $job->nomor_wa }}</span>
                     @else
                         <span class="font-mono font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 inline-block mt-1 select-none">•••• •••• ••••</span>

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 class DocumentController extends Controller
 {
     /**
-     * Sajikan dokumen privat (selfie+KTP, SIM, bukti pembayaran).
+     * Sajikan dokumen privat (selfie+KTP, foto usaha, bukti pembayaran).
      * Hanya pemilik dokumen dan super admin yang boleh melihat.
      */
     public function show(string $path)
@@ -28,7 +28,7 @@ class DocumentController extends Controller
 
         $ownDocuments = array_filter([
             $profile?->foto_selfie_ktp,
-            $profile?->foto_sim,
+            $profile?->foto_usaha,
             $profile?->foto_ktp,
         ]);
 

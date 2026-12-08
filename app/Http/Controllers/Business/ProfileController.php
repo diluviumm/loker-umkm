@@ -32,7 +32,7 @@ class ProfileController extends Controller
             'website'          => 'nullable|url|max:255',
             // Revisi: unggah KTP diganti foto selfie bersama KTP.
             'foto_selfie_ktp'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
-            'foto_sim'         => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'foto_usaha'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
         ], [
             'nama_pemilik.required' => 'Nama pemilik wajib diisi.',
             'nama_usaha.required'   => 'Nama usaha wajib diisi.',
@@ -40,9 +40,9 @@ class ProfileController extends Controller
             'foto_selfie_ktp.image' => 'File selfie + KTP harus berupa gambar.',
             'foto_selfie_ktp.mimes' => 'Format selfie + KTP harus JPG, PNG, atau WEBP.',
             'foto_selfie_ktp.max'   => 'Ukuran foto selfie + KTP maksimal 4MB.',
-            'foto_sim.image'        => 'File SIM harus berupa gambar.',
-            'foto_sim.mimes'        => 'Format file SIM harus JPG, PNG, atau WEBP.',
-            'foto_sim.max'          => 'Ukuran file SIM maksimal 4MB.',
+            'foto_usaha.image'      => 'File foto usaha harus berupa gambar.',
+            'foto_usaha.mimes'      => 'Format foto usaha harus JPG, PNG, atau WEBP.',
+            'foto_usaha.max'        => 'Ukuran foto usaha maksimal 4MB.',
             'website.url'           => 'Format URL website tidak valid.',
         ]);
 
@@ -60,7 +60,7 @@ class ProfileController extends Controller
 
         $uploads = [
             'foto_selfie_ktp' => 'private/selfie-ktp',
-            'foto_sim'        => 'private/sim',
+            'foto_usaha'      => 'private/foto-usaha',
         ];
 
         foreach ($uploads as $field => $folder) {
@@ -83,6 +83,7 @@ class ProfileController extends Controller
             && filled($data['nama_usaha'] ?? null)
             && filled($data['no_hp'] ?? null);
 
+        // Tidak mengisi password/role/email: hanya data profil usaha.
         $user->businessProfile()->updateOrCreate(
             ['user_id' => $user->id],
             $data

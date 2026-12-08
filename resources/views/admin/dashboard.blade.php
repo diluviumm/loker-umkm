@@ -14,9 +14,14 @@
                 <h1 class="text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight">Dashboard Verifikasi Lowongan Kerja</h1>
                 <p class="text-sm text-slate-700 font-semibold mt-1">Kelola permohonan loker pending, setujui status Gratis/Premium, atau tolak loker tidak layak.</p>
             </div>
-            <a href="{{ route('admin.users') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-amber-900 font-bold rounded-xl border-2 border-amber-300 hover:bg-amber-50 transition-all text-xs sm:text-sm">
-                <i class="fa-solid fa-users"></i> Pengguna &amp; Traffic
-            </a>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('admin.premium') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-amber-900 font-bold rounded-xl border-2 border-amber-300 hover:bg-amber-50 transition-all text-xs sm:text-sm">
+                    <i class="fa-solid fa-crown"></i> Kelola Premium
+                </a>
+                <a href="{{ route('admin.users') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-amber-900 font-bold rounded-xl border-2 border-amber-300 hover:bg-amber-50 transition-all text-xs sm:text-sm">
+                    <i class="fa-solid fa-users"></i> Pengguna &amp; Traffic
+                </a>
+            </div>
         </div>
     </div>
 </div>
@@ -40,10 +45,10 @@
             <div class="text-2xl font-extrabold text-emerald-950 mt-1">{{ $stats['aktif'] }}</div>
         </a>
 
-        <div class="bg-yellow-50 p-4 rounded-2xl border border-yellow-300 shadow-sm text-center">
+        <a href="{{ route('admin.premium') }}" class="bg-yellow-50 p-4 rounded-2xl border border-yellow-300 shadow-sm text-center hover:bg-yellow-100/80 transition-all">
             <span class="text-xs font-black text-yellow-900 uppercase tracking-wider">Fitur Premium</span>
             <div class="text-2xl font-extrabold text-yellow-950 mt-1">{{ $stats['premium'] }}</div>
-        </div>
+        </a>
 
         <a href="{{ route('admin.dashboard', ['status' => 'ditolak']) }}" class="bg-rose-50 p-4 rounded-2xl border border-rose-300 shadow-sm text-center hover:bg-rose-100/80 transition-all {{ $statusFilter == 'ditolak' ? 'ring-4 ring-rose-400' : '' }}">
             <span class="text-xs font-black text-rose-800 uppercase tracking-wider">Ditolak</span>
@@ -149,9 +154,9 @@
                                 <button @click="showModal = true" class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black rounded-2xl text-xs shadow-md transition-all transform hover:-translate-y-0.5">
                                     <i class="fa-solid fa-id-card text-sm"></i>
                                     <span>🔍 Cek Data & Dokumen Pemilik Usaha</span>
-                                    @if($ownerProfile?->foto_selfie_ktp || $ownerProfile?->foto_sim)
+                                    @if($ownerProfile?->foto_selfie_ktp || $ownerProfile?->foto_usaha)
                                         <span class="px-2 py-0.5 bg-emerald-400 text-slate-950 font-bold rounded-full text-[10px]">
-                                            <i class="fa-solid fa-file-circle-check"></i> Selfie+KTP / SIM Ada
+                                            <i class="fa-solid fa-file-circle-check"></i> Selfie+KTP / Foto Usaha Ada
                                         </span>
                                     @endif
                                 </button>
@@ -337,7 +342,7 @@
                                         </div>
                                     @endif
 
-                                    <!-- Dokumen Identitas KTP / SIM -->
+                                    <!-- Dokumen Identitas KTP / Foto Usaha -->
                                     <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
                                         <p class="text-xs font-black text-pink-600 uppercase tracking-wide mb-3"><i class="fa-solid fa-id-card mr-1"></i> Dokumen Identitas Terupload</p>
                                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -359,19 +364,19 @@
                                                 @endif
                                             </div>
 
-                                            <!-- SIM -->
+                                            <!-- Foto Usaha UMKM -->
                                             <div class="bg-white p-3 rounded-xl border border-slate-200 text-center">
-                                                <p class="text-xs font-black text-slate-700 mb-2">Foto SIM</p>
-                                                @if($ownerProfile?->foto_sim)
-                                                    <a href="{{ route('documents.show', ['path' => $ownerProfile->foto_sim]) }}" target="_blank" rel="noopener" class="block group relative">
-                                                        <img src="{{ route('documents.show', ['path' => $ownerProfile->foto_sim]) }}" alt="Foto SIM" class="w-full h-36 object-cover rounded-lg border border-slate-200 group-hover:opacity-90 transition-opacity">
+                                                <p class="text-xs font-black text-slate-700 mb-2">Foto Usaha UMKM</p>
+                                                @if($ownerProfile?->foto_usaha)
+                                                    <a href="{{ route('documents.show', ['path' => $ownerProfile->foto_usaha]) }}" target="_blank" rel="noopener" class="block group relative">
+                                                        <img src="{{ route('documents.show', ['path' => $ownerProfile->foto_usaha]) }}" alt="Foto usaha UMKM" class="w-full h-36 object-cover rounded-lg border border-slate-200 group-hover:opacity-90 transition-opacity">
                                                         <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 rounded-lg flex items-center justify-center text-white font-black text-xs transition-opacity">
                                                             <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Lihat Gambar Penuh
                                                         </div>
                                                     </a>
                                                 @else
                                                     <div class="py-8 bg-slate-100 rounded-lg text-slate-400 font-bold text-xs">
-                                                        <i class="fa-solid fa-file-excel text-2xl mb-1 block"></i> Belum ada foto SIM
+                                                        <i class="fa-solid fa-file-excel text-2xl mb-1 block"></i> Belum ada foto usaha
                                                     </div>
                                                 @endif
                                             </div>

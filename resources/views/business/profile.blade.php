@@ -179,13 +179,13 @@
                     @error('foto_selfie_ktp')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
                 </div>
 
-                {{-- SIM --}}
+                {{-- Foto Usaha UMKM (revisi #3-3.1: mengganti Foto SIM) --}}
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-2 uppercase tracking-wide">Foto SIM (opsional)</label>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-2 uppercase tracking-wide">Foto Usaha / UMKM (opsional)</label>
 
-                    @if($profile->foto_sim)
+                    @if($profile->foto_usaha)
                         <div class="mb-3 relative">
-                            <img src="{{ route('documents.show', ['path' => $profile->foto_sim]) }}" alt="Foto SIM" class="w-full h-32 object-cover rounded-xl border-2 border-emerald-300">
+                            <img src="{{ route('documents.show', ['path' => $profile->foto_usaha]) }}" alt="Foto usaha" class="w-full h-32 object-cover rounded-xl border-2 border-emerald-300">
                             <span class="absolute top-2 right-2 px-2 py-0.5 bg-emerald-500 text-white text-[10px] font-bold rounded-md">
                                 <i class="fa-solid fa-check"></i> Terunggah
                             </span>
@@ -193,16 +193,17 @@
                         <p class="text-[11px] font-semibold text-slate-400 mb-2">Unggah ulang untuk mengganti:</p>
                     @endif
 
-                    <label for="foto_sim" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-pink-300 rounded-xl cursor-pointer hover:bg-pink-50 transition-colors">
+                    <label for="foto_usaha" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-pink-300 rounded-xl cursor-pointer hover:bg-pink-50 transition-colors">
                         <div class="text-center px-2">
                             <i class="fa-solid fa-id-card text-pink-400 text-xl mb-1"></i>
-                            <p class="text-[11px] font-bold text-slate-600">Pilih foto SIM</p>
+                            <p class="text-[11px] font-bold text-slate-600">Pilih foto usaha</p>
                             <p class="text-[10px] text-slate-400 font-medium">JPG, PNG, WEBP · maks 4MB</p>
                         </div>
-                        <input type="file" name="foto_sim" id="foto_sim" accept="image/jpeg,image/png,image/webp" class="hidden">
+                        <input type="file" name="foto_usaha" id="foto_usaha" accept="image/jpeg,image/png,image/webp" class="hidden">
                     </label>
-                    <p class="text-[11px] text-slate-400 font-medium mt-1.5" id="sim-filename"></p>
-                    @error('foto_sim')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
+                    <p class="text-[11px] text-slate-400 font-medium mt-1.5">Foto tempat usaha / produk Anda — bukan dokumen identitas.</p>
+                    <p class="text-[11px] text-slate-400 font-medium mt-1.5" id="usaha-filename"></p>
+                    @error('foto_usaha')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
                 </div>
             </div>
         </div>
@@ -229,6 +230,6 @@
     }
 
     bindFilePreview('foto_selfie_ktp', 'selfie-filename');
-    bindFilePreview('foto_sim', 'sim-filename');
+    bindFilePreview('foto_usaha', 'usaha-filename');
 </script>
 @endsection

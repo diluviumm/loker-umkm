@@ -155,6 +155,82 @@ class AdminDashboardController extends Controller
         return view('admin.users', compact('users', 'stats', 'role', 'q'));
     }
 
+    /**
+     * Verifikasi manual nomor WA oleh admin (revisi #3 / temuan 2.3-B).
+     * Hanya pemilik usaha yang boleh diverifikasi manual.
+     */
+    public function verifyPhone(User $user)
+    {
+        if (! $user->isPemilikUsaha()) {
+            return back()->with('error', 'Hanya akun pemilik usaha yang bisa diverifikasi manual.');
+        }
+
+        if (! $user->phone) {
+            return back()->with('error', 'Pengguna belum punya nomor WA untuk diverifikasi.');
+        }
+
+        $user->forceFill(['phone_verified_at' => now()])->save();
+
+        return back()->with('success', "Nomor WA '{$user->name}' berhasil diverifikasi manual oleh admin.");
+    }
+
+    /**
+     * Halaman premium admin (revisi #3-3.2): daftar loker yang mengajukan
+     * premium + bukti bayar, untuk diperiksa admin. Tidak mengubah alur
+     * approve yang sudah ada.
+     */
+    public function premium(Request $request)
+    {
+        $tab = (string) $request->input('tab', 'menunggu');
+        $allowed = ['menunggu', 'aktif', 'berakhir', 'riwayat'];
+
+        $base = JobListing::with(['category', 'user.businessProfile']);
+
+        $query = match ($tab) {
+            'aktif'   => (clone $base)->where('is_premium', true)->where('status', 'aktif'),
+            'berakhir'=> (clone $base)->where('is_premium', true)
+                            ->whereNotNull('expires_at')
+                            ->where('expires_at', '<=', now()->addDays(7)),
+            'riwayat' => (clone $base)->where(function ($q) {
+                            $q->where('premium_requested', true)->orWhere('is_premium', true);
+                         }),
+            default   => (clone $base)->where('premium_requested', true)
+                            ->where('is_premium', false)
+                            ->whereNotNull('bukti_pembayaran'),
+        };
+
+        $jobs = $query->latest()->paginate(15)->withQueryString();
+
+        $stats = [
+            'menunggu' => JobListing::where('premium_requested', true)->where('is_premium', false)->whereNotNull('bukti_pembayaran')->count(),
+            'aktif'    => JobListing::where('is_premium', true)->count(),
+            'berakhir' => JobListing::where('is_premium', true)->whereNotNull('expires_at')->where('expires_at', '<=', now()->addDays(7))->count(),
+        ];
+
+        return view('admin.premium', compact('jobs', 'tab', 'stats'));
+    }
+
+    /**
+     * Admin menerima pengajuan premium dari pemilik untuk loker aktif
+     * (revisi #3-3.2 poin 5). Premium hanya aktif bila bukti bayar ada.
+     */
+    public function requestPremium(JobListing $job)
+    {
+        if ($job->status !== 'aktif') {
+            return back()->with('error', 'Hanya loker aktif yang bisa diajukan premium.');
+        }
+
+        if ($job->is_premium) {
+            return back()->with('error', 'Loker ini sudah berstatus Premium.');
+        }
+
+        $job->update([
+            'premium_requested' => true,
+        ]);
+
+        return back()->with('success', "Pengajuan premium untuk loker '{$job->posisi}' tercatat. Tunggu bukti pembayaran dari pemilik, lalu verifikasi di halaman Premium.");
+    }
+
     public function approve(Request $request, JobListing $job)
     {
         $paidPremium = $job->hasPaidPremium();

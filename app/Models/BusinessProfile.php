@@ -24,6 +24,7 @@ class BusinessProfile extends Model
         'foto_ktp',
         'foto_selfie_ktp',
         'foto_sim',
+        'foto_usaha',
         'profil_lengkap',
     ];
 
@@ -51,8 +52,8 @@ class BusinessProfile extends Model
         return $this->foto_selfie_ktp ? route('documents.show', ['path' => $this->foto_selfie_ktp]) : null;
     }
 
-    public function getFotoSimUrlAttribute(): ?string
+    public function getFotoUsahaUrlAttribute(): ?string
     {
-        return $this->foto_sim ? route('documents.show', ['path' => $this->foto_sim]) : null;
+        return $this->foto_usaha ? route('documents.show', ['path' => $this->foto_usaha]) : null;
     }
 }

@@ -160,6 +160,25 @@
                                         </button>
                                     </form>
                                 @endif
+                                @if($loker->status === 'aktif' && ! $loker->is_premium && ! $loker->premium_requested)
+                                    <details class="relative">
+                                        <summary class="px-3.5 py-2.5 bg-amber-50 text-amber-700 font-black rounded-xl text-xs border border-amber-300 hover:bg-amber-100 transition-colors cursor-pointer list-none inline-flex items-center gap-1.5">
+                                            <i class="fa-solid fa-crown text-amber-500"></i> Ajukan Premium
+                                        </summary>
+                                        <form action="{{ route('business.jobs.premium.request', $loker) }}" method="POST" enctype="multipart/form-data" class="absolute right-0 bottom-full mb-2 w-72 bg-white p-4 rounded-2xl border border-amber-300 shadow-xl z-20">
+                                            @csrf
+                                            <p class="text-xs font-bold text-amber-900 mb-1">Premium — Rp {{ number_format(config('loker.premium.price'), 0, ',', '.') }}</p>
+                                            @if(config('loker.premium.bank_info'))
+                                                <p class="text-[11px] text-slate-600 font-semibold mb-2">Transfer ke <strong>{{ config('loker.premium.bank_info') }}</strong>, lalu unggah bukti.</p>
+                                            @else
+                                                <p class="text-[11px] text-slate-600 font-semibold mb-2">Hubungi admin untuk info pembayaran, lalu unggah bukti transfer.</p>
+                                            @endif
+                                            <input type="file" name="bukti_pembayaran" accept="image/jpeg,image/png,image/webp" required class="block w-full text-xs font-semibold text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-100 file:text-amber-900 file:font-bold">
+                                            @error('bukti_pembayaran')<p class="text-rose-600 text-[11px] font-bold mt-1">{{ $message }}</p>@enderror
+                                            <button type="submit" class="mt-2.5 w-full py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs transition-colors">Kirim Pengajuan</button>
+                                        </form>
+                                    </details>
+                                @endif
                                 @if(in_array($loker->status, ['pending', 'ditolak']))
                                     <form action="{{ route('business.jobs.destroy', $loker) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus loker ini?')">
                                         @csrf @method('DELETE')

@@ -62,14 +62,20 @@ class WhatsAppGateway
                     'message' => $message,
                 ]);
 
-            if (! $response->successful()) {
+            $bodyStatus = $response->json('status');
+
+            if (! $response->successful() || $bodyStatus !== true) {
                 Log::warning('Fonnte menolak pengiriman pesan', [
                     'phone'  => $target,
                     'status' => $response->status(),
+                    'body_status' => $bodyStatus,
+                    'reason' => $response->json('reason'),
                 ]);
+
+                return false;
             }
 
-            return $response->successful();
+            return true;
         } catch (\Throwable $e) {
             Log::warning('Gagal mengirim WhatsApp', [
                 'phone' => $target,

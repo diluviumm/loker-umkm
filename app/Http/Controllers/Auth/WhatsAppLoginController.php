@@ -35,25 +35,25 @@ class WhatsAppLoginController extends Controller
         if (! $result['user']) {
             return back()
                 ->withInput()
-                ->withErrors(['phone' => 'Nomor ini belum terdaftar. Silakan daftar terlebih dahulu.']);
+                ->withErrors(['phone' => 'Nomor WhatsApp atau kode tidak valid.']);
         }
 
         if ($result['throttled']) {
             return back()->withInput()->withErrors(['phone' => 'Kode sudah dikirim. Tunggu 60 detik sebelum meminta lagi.']);
         }
 
-        $request->session()->put('otp_phone', $result['phone']);
-
         if ($result['sent']) {
+            $request->session()->put('otp_phone', $result['phone']);
             $message = 'Kode OTP sudah dikirim ke WhatsApp Anda.';
         } elseif (app()->environment('local', 'testing') && $result['code']) {
-            // Mode demo lokal: tampilkan kode agar alur bisa diuji tanpa Fonnte.
+            // Mode demo lokal: tampilkan kode agar alur bisa diuji tanpa Fonnte + tetap beri sesi.
+            $request->session()->put('otp_phone', $result['phone']);
             $message = 'Fonnte belum dikonfigurasi. Kode demo: ' . $result['code'];
         } else {
             $message = 'Layanan OTP WhatsApp belum aktif. Silakan masuk dengan email & password.';
         }
 
-        return back()->with('success', $message);
+        return back()->with($result['sent'] || (app()->environment('local', 'testing') && $result['code']) ? 'success' : 'error', $message);
     }
 
     public function verify(Request $request)

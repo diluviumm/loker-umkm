@@ -86,6 +86,7 @@ Route::middleware(['auth', 'role:pemilik_usaha'])->prefix('usaha')->name('busine
     Route::delete('/loker/{job}', [JobPostController::class, 'destroy'])->name('jobs.destroy');
     Route::post('/loker/{job}/renew', [JobPostController::class, 'renew'])->name('jobs.renew');
     Route::post('/loker/{job}/close', [JobPostController::class, 'close'])->name('jobs.close');
+    Route::post('/loker/{job}/premium', [JobPostController::class, 'requestPremium'])->name('jobs.premium.request');
 });
 
 // ─── PELAMAR (pencari kerja) ───────────────────────────────────────────
@@ -101,8 +102,11 @@ Route::middleware(['auth', 'role:pelamar'])->prefix('pelamar')->name('pelamar.')
 Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'dashboard'])->name('dashboard');
     Route::get('/pengguna', [AdminDashboardController::class, 'users'])->name('users');
+    Route::post('/pengguna/{user}/verifikasi-wa', [AdminDashboardController::class, 'verifyPhone'])->name('users.verify-phone');
+    Route::get('/premium', [AdminDashboardController::class, 'premium'])->name('premium');
     Route::post('/loker/{job}/approve', [AdminDashboardController::class, 'approve'])->name('jobs.approve');
     Route::post('/loker/{job}/reject', [AdminDashboardController::class, 'reject'])->name('jobs.reject');
+    Route::post('/loker/{job}/request-premium', [App\Http\Controllers\AdminDashboardController::class, 'requestPremium'])->name('jobs.premium.request');
     Route::post('/loker/{job}/toggle-premium', [AdminDashboardController::class, 'togglePremium'])->name('jobs.toggle-premium');
     Route::delete('/loker/{job}', [AdminDashboardController::class, 'destroy'])->name('jobs.destroy');
 });

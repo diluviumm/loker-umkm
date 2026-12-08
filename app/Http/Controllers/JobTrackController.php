@@ -13,7 +13,7 @@ class JobTrackController extends Controller
      */
     public function trackClick(Request $request, JobListing $job)
     {
-        if ($job->status !== 'aktif') {
+        if ($job->status !== 'aktif' || ($job->expires_at && $job->expires_at->isPast())) {
             return response()->json([
                 'success' => false,
                 'message' => 'Loker tidak aktif.',

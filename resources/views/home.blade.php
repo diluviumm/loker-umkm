@@ -213,7 +213,7 @@
                         <a href="{{ route('jobs.show', $job->slug) }}" class="py-2.5 px-3 bg-white hover:bg-pink-100/60 text-pink-950 text-xs font-bold rounded-lg border border-pink-200 text-center transition-colors">
                             Detail
                         </a>
-                        @auth
+                        @if(auth()->check() && auth()->user()->isPelamar())
                             <a href="{{ $job->wa_link }}" target="_blank" rel="noopener" data-track-job="{{ $job->id }}"
                                class="inline-flex items-center justify-center gap-2 py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow-sm shadow-emerald-600/30 transition-all">
                                 <i class="fa-brands fa-whatsapp text-sm"></i>
