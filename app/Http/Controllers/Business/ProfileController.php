@@ -47,10 +47,11 @@ class ProfileController extends Controller
         ]);
 
         $user = auth()->user();
+
         $data = $request->only([
             'nama_pemilik', 'nama_usaha', 'no_hp', 'alamat_usaha',
             'kategori_usaha', 'deskripsi_usaha', 'medsos_instagram',
-            'medsos_tiktok', 'medsos_facebook', 'website',
+            'medsos_tiktok', 'medsos_facebook', 'website', 'email_usaha',
         ]);
 
         // Nomor disimpan dalam format 62xxx agar konsisten untuk WA link & OTP.
