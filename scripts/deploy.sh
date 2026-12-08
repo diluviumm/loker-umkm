@@ -31,8 +31,9 @@ ssh dilu 'cd /srv/loker-umkm && \
 echo "==> [4/6] re-apply izin DB (WAL SQLite)"
 ssh dilu 'sudo chgrp www-data /srv/loker-umkm/database && sudo chmod 770 /srv/loker-umkm/database && sudo chmod 660 /srv/loker-umkm/database/database.sqlite'
 
-echo "==> [5/6] health check"
-CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'Host: loker.naygars.site' http://127.0.0.1/api/health || echo 000)
+echo "==> [5/6] health check (via SSH ke server)"
+CODE=$(ssh dilu 'curl -s -o /dev/null -w "%{http_code}" --max-time 20 -H "Host: loker.naygars.site" http://127.0.0.1/api/health' 2>/dev/null || true)
+CODE=${CODE:-000}
 echo "    /api/health → $CODE"
 if [ "$CODE" != "200" ]; then
   echo "==> DEPLOY GAGAL: health $CODE. Cek: ssh dilu 'tail -50 /srv/loker-umkm/storage/logs/laravel.log'"
@@ -41,7 +42,7 @@ fi
 
 echo "==> [6/6] sweep route publik"
 for path in / /faq /sitemap.xml /robots.txt /.well-known/security.txt; do
-  C=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 -H 'Host: loker.naygars.site' "http://127.0.0.1$path")
+  C=$(ssh dilu "curl -s -o /dev/null -w '%{http_code}' --max-time 15 -H 'Host: loker.naygars.site' http://127.0.0.1$path" 2>/dev/null || echo 000)
   echo "    $path → $C"
   [ "$C" = "200" ] || { echo "DEPLOY GAGAL: $path bukan 200"; exit 1; }
 done
