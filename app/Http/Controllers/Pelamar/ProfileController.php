@@ -25,7 +25,7 @@ class ProfileController extends Controller
             'skills'   => 'nullable|string|max:1000',
             'cv'       => 'nullable|file|mimes:pdf|max:5120',
             // Batch 2026-12-09 (F18 profil lebih kaya + F26 talent pool).
-            'pendidikan'         => 'nullable|in:Tidak Ada,SMP,SMK,D1,D2,S1,S2,S3',
+            'pendidikan'         => 'nullable|in:Tidak Ada,SMP,SMA,SMK,D1,D2,S1,S2,S3',
             'pengalaman_tahun'   => 'nullable|integer|min:0|max:50',
             'expected_salary'    => 'nullable|integer|min:0|max:100000000',
             'availability'       => 'nullable|in:segera,1_minggu,1_bulan,fleksibel',

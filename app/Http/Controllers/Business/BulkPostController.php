@@ -66,9 +66,16 @@ class BulkPostController extends Controller
             }
         }
 
-        // Baris pertama = header (jika terlihat seperti header).
+        // Baris pertama = header (jika terlihat seperti header) → peta kolom.
+        // Baris CSV bersifat POSISIONAL, jadi lookup memakai peta ini.
+        $colMap = [];
+
         if ($lines && $this->looksLikeHeader($lines[0])) {
-            array_shift($lines);
+            $header = array_map(fn ($h) => Str::slug(mb_strtolower(trim((string) $h))), array_shift($lines));
+
+            foreach ($header as $idx => $name) {
+                $colMap[$name] = $idx;
+            }
         }
 
         if (count($lines) > 50) {
@@ -83,9 +90,26 @@ class BulkPostController extends Controller
         $errors = [];
 
         foreach (array_values($lines) as $i => $row) {
-            $get = fn (...$keys) => collect($keys)
-                ->map(fn ($k) => is_array($row) ? ($row[$k] ?? null) : ($row[Str::slug($k)] ?? null))
-                ->first(fn ($v) => filled($v));
+            // Baris CSV = array numerik (lookup via peta header);
+            // baris mode-teks = array asosiatif (kunci sudah di-slug parser).
+            $get = function (...$keys) use ($row, $colMap) {
+                foreach ($keys as $key) {
+                    $slug = Str::slug($key);
+
+                    if (array_is_list($row)) {
+                        $idx = $colMap[$slug] ?? null;
+                        $value = $idx !== null ? ($row[$idx] ?? null) : null;
+                    } else {
+                        $value = $row[$slug] ?? null;
+                    }
+
+                    if (filled($value)) {
+                        return is_string($value) ? trim($value) : $value;
+                    }
+                }
+
+                return null;
+            };
 
             $no = $i + 1;
 
@@ -97,6 +121,10 @@ class BulkPostController extends Controller
             $deskripsi = (string) $get('deskripsi', 'description');
             $syarat = (string) $get('syarat', 'requirements', 'persyaratan');
             $gaji = (string) $get('gaji', 'salary');
+            $salaryMinRaw = $get('gaji_min', 'salary_min');
+            $salaryMaxRaw = $get('gaji_max', 'salary_max');
+            $salaryMin = ctype_digit((string) $salaryMinRaw) ? (int) $salaryMinRaw : null;
+            $salaryMax = ctype_digit((string) $salaryMaxRaw) ? (int) $salaryMaxRaw : null;
 
             if (mb_strlen($posisi) < 3) {
                 $errors[] = "Baris {$no}: posisi wajib diisi.";
@@ -142,6 +170,10 @@ class BulkPostController extends Controller
                 'lokasi'              => $lokasi,
                 'tipe_pekerjaan'      => $tipe,
                 'tipe_kerja'          => $tipeKerja,
+                'pendidikan'          => $get('pendidikan'),
+                'pengalaman'          => $get('pengalaman'),
+                'salary_min'          => $salaryMin,
+                'salary_max'          => $salaryMax,
                 'gaji'                => $gaji ?: null,
                 'nomor_wa'            => auth()->user()->phone ?: $profile->no_hp,
                 'status'              => 'pending',

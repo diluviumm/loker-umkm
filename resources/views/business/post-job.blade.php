@@ -116,7 +116,7 @@
                     <select name="pendidikan" id="pendidikan"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-semibold text-slate-800 text-sm transition-all bg-white cursor-pointer">
                         <option value="">— Tidak ditentukan —</option>
-                        @foreach(['Tidak Ada', 'SMP', 'SMK', 'D1', 'D2', 'S1', 'S2', 'S3'] as $opt)
+                        @foreach(['Tidak Ada', 'SMP', 'SMA', 'SMK', 'D1', 'D2', 'S1', 'S2', 'S3'] as $opt)
                             <option value="{{ $opt }}" {{ old('pendidikan', $prefill['pendidikan'] ?? '') === $opt ? 'selected' : '' }}>{{ $opt }}</option>
                         @endforeach
                     </select>

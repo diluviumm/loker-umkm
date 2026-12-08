@@ -15,7 +15,7 @@ class JobFilterService
 
     public const TIPE_KERJA_OPTIONS = ['Onsite', 'Hybrid', 'Remote'];
 
-    public const PENDIDIKAN_OPTIONS = ['Tidak Ada', 'SMP', 'SMK', 'D1', 'D2', 'S1', 'S2', 'S3'];
+    public const PENDIDIKAN_OPTIONS = ['Tidak Ada', 'SMP', 'SMA', 'SMK', 'D1', 'D2', 'S1', 'S2', 'S3'];
 
     public const PENGALAMAN_OPTIONS = ['Tidak Perlu', '<1 Tahun', '1-3 Tahun', '>3 Tahun'];
 

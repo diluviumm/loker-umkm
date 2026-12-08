@@ -33,7 +33,7 @@ class AuthFlowsTest extends TestCase
 
         // Token di DB = hash SHA-256; token PLAIN hanya ada di email —
         // ambil lewat broker seperti yang diterima user dari tautan email.
-        $token = \Illuminate\Support\Facades\Password::create($user);
+        $token = \Illuminate\Support\Facades\Password::createToken($user);
 
         // Reset dengan token valid.
         $this->post(route('password.update'), [

@@ -69,7 +69,7 @@
                     <select name="pendidikan" id="pendidikan"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100 font-semibold text-slate-800 text-sm bg-white cursor-pointer transition-all">
                         <option value="">— Pilih —</option>
-                        @foreach(['Tidak Ada', 'SMP', 'SMK', 'D1', 'D2', 'S1', 'S2', 'S3'] as $opt)
+                        @foreach(['Tidak Ada', 'SMP', 'SMA', 'SMK', 'D1', 'D2', 'S1', 'S2', 'S3'] as $opt)
                             <option value="{{ $opt }}" {{ old('pendidikan', $profile->pendidikan) === $opt ? 'selected' : '' }}>{{ $opt }}</option>
                         @endforeach
                     </select>

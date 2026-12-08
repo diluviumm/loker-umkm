@@ -69,7 +69,7 @@ class JobPostController extends Controller
             'bukti_pembayaran' => 'nullable|required_if:is_premium,1|image|mimes:jpeg,png,jpg,webp|max:4096',
             // Batch 2026-12-09 (F14 field filter + F25 draft/template).
             'tipe_kerja'   => 'nullable|in:Onsite,Hybrid,Remote',
-            'pendidikan'   => 'nullable|in:Tidak Ada,SMP,SMK,D1,D2,S1,S2,S3',
+            'pendidikan'   => 'nullable|in:Tidak Ada,SMP,SMA,SMK,D1,D2,S1,S2,S3',
             'pengalaman'   => 'nullable|in:Tidak Perlu,<1 Tahun,1-3 Tahun,>3 Tahun',
             'salary_min'   => 'nullable|integer|min:0|max:100000000',
             'salary_max'   => 'nullable|integer|min:0|max:100000000|gte:salary_min',
@@ -210,7 +210,7 @@ class JobPostController extends Controller
             'tipe_pekerjaan' => 'required|in:Full Time,Part Time,Freelance,Magang',
             'gaji'           => 'nullable|string|max:100',
             'tipe_kerja'     => 'nullable|in:Onsite,Hybrid,Remote',
-            'pendidikan'     => 'nullable|in:Tidak Ada,SMP,SMK,D1,D2,S1,S2,S3',
+            'pendidikan'     => 'nullable|in:Tidak Ada,SMP,SMA,SMK,D1,D2,S1,S2,S3',
             'pengalaman'     => 'nullable|in:Tidak Perlu,<1 Tahun,1-3 Tahun,>3 Tahun',
             'salary_min'     => 'nullable|integer|min:0|max:100000000',
             'salary_max'     => 'nullable|integer|min:0|max:100000000|gte:salary_min',
