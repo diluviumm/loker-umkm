@@ -62,7 +62,7 @@ Setiap butir menyebut file dan alasan.
 - Semua file PHP lolos `php -l`; semua Blade lolos `php artisan view:cache`.
 - Smoke test HTTP: `/` 200, detail aktif 200, **detail pending 404**, `/admin/reset-admin-password` 404, aset 200.
 - Verifikasi visual: screenshot desktop 1440px & mobile 390px untuk beranda, detail, login, register, dashboard usaha, form loker, profil, admin.
-- `hermes verify --json` (recipe Laravel di `.hermes/environment.json`): **ok=true** — bootstrap `composer install`, build `npm ci && npm run build`, test `php artisan test` (22 passed), start `php artisan serve` + readiness `/` HTTP 200.
+- Verifikasi build end-to-end: bootstrap `composer install`, build `npm ci && npm run build`, test `php artisan test` (22 passed), start `php artisan serve` + readiness `/` HTTP 200: **ok=true**.
 - Build aset Vite kini benar-benar jalan (`npm run build` → `public/build`), walau tampilan masih memakai Tailwind CDN.
 
 ## F. Polish setelah audit visual (browser + kontras)
@@ -253,7 +253,7 @@ Bug yang muncul saat pindah host (dan perbaikannya):
 | S1 | Halaman detail loker **500** | SQLite `attempt to write a readonly database` (increment `views_count`) | `database/` + `database.sqlite` grup `www-data`, `775/664` |
 | S2 | Log Laravel kosong padahal 500 | `storage/logs` tidak bisa ditulis `www-data` | `chgrp -R www-data storage bootstrap/cache` + `g+rwX` |
 | S3 | `/storage/*` rusak | symlink `public/storage` hasil rsync menunjuk path laptop | `storage:link` ulang di server |
-| S4 | 12 file KTP/selfie lama masih di disk publik | sisa skema lama (sebelum dokumen privat) | dihapus dari `storage/app/public/{dokumen,pembayaran}` (arsip lokal di `~/.hermes/backups/`); probe `/storage/...` → **404** |
+| S4 | 12 file KTP/selfie lama masih di disk publik | sisa skema lama (sebelum dokumen privat) | dihapus dari `storage/app/public/{dokumen,pembayaran}` (arsip lokal di server); probe `/storage/...` → **404** |
 
 ## T. Repo publik + backup privat
 
@@ -392,7 +392,7 @@ aturan wilayah/premium, keamanan & privasi, troubleshooting, informasi teknis, c
 Verifikasi: `pdfinfo` 16 halaman A4, `pdftotext` memuat seluruh judul bagian & kredensial,
 semua halaman menghasilkan render non-kosong, dan pemeriksaan bounding-box tidak menemukan teks keluar margin.
 
-> Kredensial **hanya ada di PDF dan di server** (`~/.hermes/.secrets/`), tidak pernah masuk repositori.
+> Kredensial **hanya ada di PDF dan di server** (folder secrets privat di server), tidak pernah masuk repositori.
 ---
 
 # Sesi 7 — aksesibilitas, SEO, halaman legal, audit kasus tepi (1 November 2026)

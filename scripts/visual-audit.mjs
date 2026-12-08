@@ -25,7 +25,7 @@ let OWNER_SLUG = process.env.OWNER_SLUG || OWNER_SLUG_DEFAULT;
 let FIRST_JOB = process.env.FIRST_JOB || FIRST_JOB_DEFAULT;
 let JOB_ID = process.env.FIRST_JOB_ID || '1';
 {
-    const ctxPath = '/home/mael/.hermes/cache/scratch/loker-gas/audit-context.json';
+    const ctxPath = '/tmp/loker-audit-context.json';
     if (fs.existsSync(ctxPath)) {
         const c = JSON.parse(fs.readFileSync(ctxPath, 'utf8'));
         OWNER_SLUG = c.owner_slug || OWNER_SLUG;

@@ -87,7 +87,7 @@ CSP ketat (self-host font/ikon, tanpa CDN; `unsafe-eval` hanya karena Alpine —
 | Remote | Repo | Fungsi |
 |---|---|---|
 | `origin` | `diluviumm/loker-umkm-backup` (**private**) | backup, sumber kebenaran |
-| `public` | `diluviumm/loker-umkm` (**public**) | repo publik (tanpa mention AI/Hermes) |
+| `public` | `diluviumm/loker-umkm` (**public**) | repo publik (dibagikan) |
 | `upstream` | `2411102441058-blip/pkl` | sumber asli (read-only) |
 
 ```bash
