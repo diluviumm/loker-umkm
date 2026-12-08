@@ -33,6 +33,9 @@ class PublicProfileController extends Controller
             ->limit(10)
             ->get();
 
-        return view('business.public-profile', compact('profile', 'jobs', 'reviews'));
+        $ratingAvg = $profile->averageRating();
+        $ratingCount = $profile->ratingCount();
+
+        return view('business.public-profile', compact('profile', 'jobs', 'reviews', 'ratingAvg', 'ratingCount'));
     }
 }

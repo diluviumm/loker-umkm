@@ -26,8 +26,29 @@ class JobApiController extends Controller
             ->latest('approved_at')
             ->paginate(min((int) $request->input('per_page', 20), 50));
 
+        // PRIVASI: hanya field publik yang dikirim — nomor WA, path dokumen
+        // internal, dan kolom lain TIDAK pernah keluar dari feed.
+        $data = $jobs->getCollection()->map(fn ($job) => [
+            'posisi'         => $job->posisi,
+            'nama_usaha'     => $job->nama_usaha,
+            'deskripsi'      => \Illuminate\Support\Str::limit(strip_tags((string) $job->deskripsi), 300),
+            'lokasi'         => $job->lokasi,
+            'tipe_pekerjaan' => $job->tipe_pekerjaan,
+            'tipe_kerja'     => $job->tipe_kerja,
+            'gaji'           => $job->gaji,
+            'salary_min'     => $job->salary_min,
+            'salary_max'     => $job->salary_max,
+            'pendidikan'     => $job->pendidikan,
+            'pengalaman'     => $job->pengalaman,
+            'is_premium'     => $job->is_premium,
+            'slug'           => $job->slug,
+            'kategori'       => $job->category?->nama,
+            'approved_at'    => $job->approved_at,
+            'expires_at'     => $job->expires_at,
+        ])->all();
+
         return response()->json([
-            'data' => $jobs->items(),
+            'data' => $data,
             'meta' => [
                 'current_page' => $jobs->currentPage(),
                 'last_page'    => $jobs->lastPage(),

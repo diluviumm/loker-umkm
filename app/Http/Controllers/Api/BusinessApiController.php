@@ -24,7 +24,7 @@ class BusinessApiController extends Controller
             ->paginate(min((int) $request->input('per_page', 20), 50));
 
         return response()->json([
-            'data' => $jobs->items()->map(fn ($job) => [
+            'data' => $jobs->getCollection()->map(fn ($job) => [
                 'id'          => $job->id,
                 'posisi'      => $job->posisi,
                 'slug'        => $job->slug,
@@ -58,7 +58,7 @@ class BusinessApiController extends Controller
             ->paginate(min((int) $request->input('per_page', 20), 50));
 
         return response()->json([
-            'data' => $applications->items()->map(fn ($app) => [
+            'data' => $applications->getCollection()->map(fn ($app) => [
                 'id'         => $app->id,
                 'status'     => $app->status,
                 'posisi'     => $app->job?->posisi,

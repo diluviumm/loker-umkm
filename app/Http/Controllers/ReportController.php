@@ -17,16 +17,6 @@ class ReportController extends Controller
     {
         $job = JobListing::where('slug', $slug)->firstOrFail();
 
-        // Anti-spam sederhana: IP+loker sama dalam 24 jam → tolak.
-        $recent = JobReport::where('job_listing_id', $job->id)
-            ->where('ip', $request->ip())
-            ->where('created_at', '>', now()->subDay())
-            ->exists();
-
-        if ($recent) {
-            return back()->with('error', 'Laporan untuk loker ini sudah pernah dikirim dari jaringan Anda dalam 24 jam terakhir.');
-        }
-
         $data = $request->validate([
             'reason'  => 'required|in:' . implode(',', array_keys(JobReport::REASONS)),
             'details' => 'nullable|string|max:1000',
@@ -38,6 +28,17 @@ class ReportController extends Controller
         // F8: captcha (gated).
         if (! app(\App\Services\TurnstileService::class)->verify($request->input('cf-turnstile-response'), $request->ip())) {
             return back()->withErrors(['cf-turnstile-response' => 'Verifikasi captcha gagal.'])->withInput();
+        }
+
+        // Anti-spam sederhana: IP+loker sama dalam 24 jam → tolak.
+        // (Setelah validasi — input invalid tidak boleh tertutup guard duplikat.)
+        $recent = JobReport::where('job_listing_id', $job->id)
+            ->where('ip', $request->ip())
+            ->where('created_at', '>', now()->subDay())
+            ->exists();
+
+        if ($recent) {
+            return back()->with('error', 'Laporan untuk loker ini sudah pernah dikirim dari jaringan Anda dalam 24 jam terakhir.');
         }
 
         JobReport::create([
