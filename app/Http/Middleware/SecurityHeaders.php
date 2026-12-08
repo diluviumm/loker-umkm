@@ -40,8 +40,13 @@ class SecurityHeaders
 
         $response->headers->set('Content-Security-Policy', $this->buildCsp());
 
-        // Cegah Cloudflare menyuntik skrip tambahan (Web Analytics/JS detections)
-        // ke HTML: no-transform membuat edge tidak mengubah body.
+        // 9 Des 2026 (optimisasi final): 'no-transform' DIHAPUS dari Cache-Control HTML.
+        // Terbukti via probe origin: directive itu membuat Caddy `encode` MELEWATI
+        // kompresi HTML (CSS/JS gzip OK, HTML 107KB tanpa Content-Encoding) dan
+        // mematikan kompresi edge Cloudflare. Proteksi terhadap suntingan body CF
+        // (insiden M1 28 Okt: beacon static.cloudflareinsights.com disuntik ke HTML)
+        // kini ditopang CSP script-src 'self' — skrip suntikan tetap diblokir
+        // eksekusinya; diverifikasi ulang pasca-deploy bahwa beacon tidak muncul.
         //
         // Bug 9 Des (Mael): setelah login, tombol MUNDUR browser menampilkan
         // halaman login dari back/forward cache (bfcache). Perbaikan dua lapis:
@@ -57,7 +62,7 @@ class SecurityHeaders
             ) || auth()->check();
             $response->headers->set(
                 'Cache-Control',
-                $authSurface ? 'no-store, no-transform' : 'no-cache, no-transform'
+                $authSurface ? 'no-store' : 'no-cache'
             );
         }
 

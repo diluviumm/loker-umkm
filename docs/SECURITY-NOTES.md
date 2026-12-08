@@ -30,7 +30,7 @@ worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests;
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
 - `Permissions-Policy: geolocation=(self), microphone=(), camera=()` — geolocation HANYA untuk origin sendiri (fitur jarak F12, jalan hanya atas klik user + prompt browser; tidak ada tracking pasif).
 - COOP/CORP `same-origin`.
-- HTML: `Cache-Control: no-cache, no-transform` (mencegah Cloudflare menyuntik body).
+- HTML: `Cache-Control: no-cache` (publik) / `no-store` (permukaan auth — bfcache fix 9 Des). `no-transform` DIHAPUS 9 Des 2026: memblokir kompresi Caddy `encode` + edge CF (HTML 107KB → ~20KB gzip); suntingan body CF (insiden M1 28 Okt) ditopang CSP `script-src 'self'`.
 
 ## Enkripsi at-rest dokumen (F9)
 
