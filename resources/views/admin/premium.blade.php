@@ -12,7 +12,7 @@
                     Premium Per Loker
                 </span>
                 <h1 class="text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight">Kelola Pengajuan Premium</h1>
-                <p class="text-sm text-slate-700 font-semibold mt-1">Periksa bukti pembayaran, setujui premium, atau cabut bila perlu. Premium hanya aktif dengan bukti bayar yang valid.</p>
+                <p class="text-sm text-slate-700 font-semibold mt-1">Dua cara mengaktifkan premium: <b>(1)</b> tab "Menunggu Verifikasi" — periksa bukti bayar lalu klik "Setujui Premium"; <b>(2)</b> tombol "Set Premium" di setiap baris (semua tab) — aktivasi manual admin, tercatat di Audit Log. Tombol "Cabut Premium" mengembalikan loker ke status gratis.</p>
             </div>
             <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-amber-900 font-bold rounded-xl border-2 border-amber-300 hover:bg-amber-50 transition-all text-xs sm:text-sm">
                 <i class="fa-solid fa-arrow-left"></i> Kembali ke Moderasi

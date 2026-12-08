@@ -29,6 +29,20 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 mb-10 relative z-20">
 
     <x-admin-nav active="admin.dashboard" />
+
+    {{-- B1 (revisi 9 Des): banner pengajuan premium — hanya tampil bila ada antrean --}}
+    @if(($stats['premium_pending'] ?? 0) > 0)
+    <a href="{{ route('admin.premium', ['tab' => 'menunggu']) }}" class="block bg-amber-50 border border-amber-300 rounded-2xl p-4 mb-6 shadow-sm hover:bg-amber-100/80 transition-all">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-crown text-amber-600 text-xl shrink-0"></i>
+            <div class="flex-1 min-w-0">
+                <span class="text-sm font-black text-amber-900">{{ $stats['premium_pending'] }} pengajuan premium menunggu verifikasi</span>
+                <p class="text-xs font-semibold text-amber-800 mt-0.5">Periksa bukti pembayaran lalu klik "Setujui Premium" — atau pakai tombol "Set Premium" di setiap baris untuk aktivasi manual (tercatat di Audit Log).</p>
+            </div>
+            <span class="px-3 py-1.5 bg-amber-500 text-slate-950 text-xs font-black rounded-xl whitespace-nowrap shrink-0">Tinjau <i class="fa-solid fa-arrow-right ml-1"></i></span>
+        </div>
+    </a>
+    @endif
     
     <!-- Top Stat Cards Large -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
@@ -50,6 +64,7 @@
         <a href="{{ route('admin.premium') }}" class="bg-yellow-50 p-4 rounded-2xl border border-yellow-300 shadow-sm text-center hover:bg-yellow-100/80 transition-all">
             <span class="text-xs font-black text-yellow-900 uppercase tracking-wider">Fitur Premium</span>
             <div class="text-2xl font-extrabold text-yellow-950 mt-1">{{ $stats['premium'] }}</div>
+            <div class="text-[10px] font-bold mt-1 {{ ($stats['premium_pending'] ?? 0) > 0 ? 'text-amber-700' : 'text-yellow-800/60' }}">{{ ($stats['premium_pending'] ?? 0) > 0 ? $stats['premium_pending'] . ' menunggu verifikasi' : 'aktif · klik untuk kelola' }}</div>
         </a>
 
         <a href="{{ route('admin.dashboard', ['status' => 'ditolak']) }}" class="bg-rose-50 p-4 rounded-2xl border border-rose-300 shadow-sm text-center hover:bg-rose-100/80 transition-all {{ $statusFilter == 'ditolak' ? 'ring-4 ring-rose-400' : '' }}">

@@ -104,6 +104,12 @@ class AdminDashboardController extends Controller
             'ditolak'    => JobListing::where('status', 'ditolak')->count(),
             'kadaluarsa' => JobListing::where('status', 'kadaluarsa')->count(),
             'premium'    => JobListing::where('is_premium', true)->count(),
+            // B1 (revisi 9 Des): hitungan sama dengan badge nav admin —
+            // pengajuan premium berserta bukti bayar (siap ditindak admin).
+            'premium_pending' => JobListing::where('premium_requested', true)
+                ->where('is_premium', false)
+                ->whereNotNull('bukti_pembayaran')
+                ->count(),
         ];
 
         $query = JobListing::moderatable()->with(['category', 'user.businessProfile'])->latest();
