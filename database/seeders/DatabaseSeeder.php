@@ -40,7 +40,8 @@ class DatabaseSeeder extends Seeder
                 'name'     => 'Sari Pemilik',
                 'email'    => 'umkm@loker.com',
                 'phone'    => '6281234567890',
-                'password' => Hash::make('password123'),
+                // Kredensial stabil dari .env (jangan pernah default publik di produksi).
+                'password' => Hash::make(env('DEMO_OWNER_PASSWORD') ?: 'password123'),
                 'role'     => 'pemilik_usaha',
             ]
         );
@@ -67,7 +68,7 @@ class DatabaseSeeder extends Seeder
                 'name'     => 'Rina Pelamar',
                 'email'    => 'pelamar@loker.com',
                 'phone'    => '6285555555555',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make(env('DEMO_SEEKER_PASSWORD') ?: 'password123'),
                 'role'     => 'pelamar',
             ]
         );
