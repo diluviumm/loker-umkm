@@ -216,12 +216,16 @@ class AuditFixesTest extends TestCase
         $this->actingAs($other)->post(route('admin.users.verify-phone', $owner))->assertForbidden();
     }
 
-    public function test_profile_email_usaha_dilewati(): void
+    public function test_email_usaha_accepted_in_form_payload(): void
     {
-        // Form profil tidak lagi memakai field email_usaha (sengaja dihapus: tidak ada kolom di tabel).
+        // Form usaha tidak mengirim email_usaha (sengaja dihapus: tidak ada kolom di tabel).
+        // Pastikan request lama tidak merusak alur saat field tidak ada.
         $owner = $this->owner();
         $this->actingAs($owner)->post(route('business.profile.update'), [
             'nama_pemilik' => 'P', 'nama_usaha' => 'U', 'no_hp' => '6281200000001',
+            'email_usaha' => 'faktur@usaha.com',
         ])->assertRedirect();
+
+        $this->assertNull($owner->businessProfile()->first()->email_usaha ?? null);
     }
 }
