@@ -43,16 +43,47 @@ class ApplicationController extends Controller
         ]);
 
         $cvPath = $request->hasFile('cv')
-            ? $request->file('cv')->store('private/cv', 'local')
+            ? app(\App\Services\DocumentVault::class)->store($request->file('cv'), 'private/cv')
             : auth()->user()->seekerProfile?->cv_path;
 
-        Application::create([
+        $application = Application::create([
             'job_listing_id' => $job->id,
             'user_id'        => auth()->id(),
             'cv_path'        => $cvPath,
             'pesan'          => $request->input('pesan'),
             'status'         => 'menunggu',
         ]);
+
+        \App\Models\JobStatDaily::bump($job->id, 'applications');
+
+        // Notifikasi owner usaha (in-app + email; WA bila token aktif).
+        try {
+            $owner = $job->user;
+
+            if ($owner) {
+                $owner->notify(new \App\Notifications\ApplicationReceived($application));
+
+                $phone = $owner->phone ?? $owner->businessProfile?->no_hp;
+
+                if ($phone && app(\App\Services\WhatsAppGateway::class)->isConfigured()) {
+                    app(\App\Services\WhatsAppGateway::class)->send(
+                        $phone,
+                        "Lamaran baru untuk *{$job->posisi}* ({$job->nama_usaha}): pelamar "
+                            . ($application->user?->name ?? '-') . ". Buka inbox dashboard untuk detail & CV."
+                    );
+                }
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Gagal notifikasi lamaran baru', ['error' => $e->getMessage()]);
+        }
+
+        // F28: webhook ke sistem eksternal owner.
+        \App\Services\WebhookDispatcher::fire('application.created', [
+            'application_id' => $application->id,
+            'job_id'         => $job->id,
+            'posisi'         => $job->posisi,
+            'pelamar'        => $application->user?->name,
+        ], $job->user_id);
 
         return redirect()->route('pelamar.applications.index')
             ->with('success', "Lamaran untuk '{$job->posisi}' terkirim. Status akan diperbarui pemilik usaha.");

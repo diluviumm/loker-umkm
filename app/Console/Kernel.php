@@ -19,6 +19,21 @@ class Kernel extends ConsoleKernel
         $schedule->command($prune)
             ->monthlyOn(1, '03:15')
             ->withoutOverlapping();
+
+        // F15: job alerts per jam.
+        $schedule->command('loker:send-alerts')
+            ->hourly()
+            ->withoutOverlapping();
+
+        // F38/F28: proses queue database (webhook, notifikasi) tiap 5 menit.
+        $schedule->command('queue:work --stop-when-empty --max-time=240')
+            ->everyFiveMinutes()
+            ->withoutOverlapping();
+
+        // F34: restore drill mingguan (dekripsi + integrity check backup).
+        $schedule->command('loker:verify-backup')
+            ->weeklyOn(7, '04:30')
+            ->withoutOverlapping();
     }
 
     protected function commands(): void

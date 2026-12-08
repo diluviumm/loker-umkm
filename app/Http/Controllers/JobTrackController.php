@@ -21,6 +21,7 @@ class JobTrackController extends Controller
         }
 
         $job->increment('clicks_count');
+        \App\Models\JobStatDaily::bump($job->id, 'clicks');
 
         return response()->json([
             'success'      => true,

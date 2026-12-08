@@ -12,6 +12,21 @@ class SeekerProfile extends Model
         'city',
         'skills',
         'cv_path',
+        // Batch 2026-12-09 (F18 profil kaya / F26 talent pool)
+        'pendidikan',
+        'pengalaman_tahun',
+        'expected_salary',
+        'availability',
+        'portfolio_url',
+        'bio',
+        'photo_path',
+        'job_search_visible',
+    ];
+
+    protected $casts = [
+        'pengalaman_tahun'   => 'integer',
+        'expected_salary'    => 'integer',
+        'job_search_visible' => 'boolean',
     ];
 
     public function user()
@@ -22,5 +37,11 @@ class SeekerProfile extends Model
     public function isComplete(): bool
     {
         return filled($this->headline) && filled($this->city) && filled($this->skills);
+    }
+
+    /** F26: hanya profil opt-in yang muncul di talent pool employer. */
+    public function scopeVisibleInTalentPool($query)
+    {
+        return $query->where('job_search_visible', true);
     }
 }

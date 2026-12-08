@@ -67,5 +67,6 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'role'     => \App\Http\Middleware\RoleMiddleware::class,
+        'admin2fa' => \App\Http\Middleware\EnsureAdmin2FA::class,
     ];
 }

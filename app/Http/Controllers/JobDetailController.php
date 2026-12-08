@@ -14,12 +14,16 @@ class JobDetailController extends Controller
      */
     public function show($slug)
     {
-        $job = JobListing::with('category')
+        $job = JobListing::with([
+                'category',
+                'user:id,name,phone,phone_verified_at',
+                'businessProfile:id,nama_usaha,public_slug,kyc_status,foto_publik',
+            ])
             ->where('slug', $slug)
             ->where('status', 'aktif')
             ->where(function ($q) {
                 $q->whereNull('expires_at')
-                  ->orWhere('expires_at', '>', now());
+                    ->orWhere('expires_at', '>', now());
             })
             ->firstOrFail();
 
@@ -28,6 +32,7 @@ class JobDetailController extends Controller
         if (! session()->has($viewedKey)) {
             session()->put($viewedKey, true);
             $job->increment('views_count');
+            \App\Models\JobStatDaily::bump($job->id, 'views');
         }
 
         // Status lamaran saya (jika pelamar) untuk ditampilkan di halaman detail.
@@ -42,6 +47,14 @@ class JobDetailController extends Controller
             ->limit(3)
             ->get();
 
-        return view('jobs.show', compact('job', 'relatedJobs', 'myApplication'));
+        // F13/F19: profil usaha + ringkasan rating untuk sidebar.
+        $profile = $job->businessProfile ?? $job->user?->businessProfile;
+        $ratingAvg = $profile?->averageRating();
+        $ratingCount = $profile ? $profile->ratingCount() : 0;
+
+        // F16: daftar alasan untuk modal "Laporkan lowongan".
+        $reportReasons = \App\Models\JobReport::REASONS;
+
+        return view('jobs.show', compact('job', 'relatedJobs', 'myApplication', 'profile', 'ratingAvg', 'ratingCount', 'reportReasons'));
     }
 }

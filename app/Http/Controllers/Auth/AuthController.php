@@ -99,6 +99,13 @@ class AuthController extends Controller
             'role'     => 'pelamar',
         ]);
 
+        // F2: verifikasi email soft — notifikasi dikirim, akses tidak diblokir.
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Email verifikasi gagal dikirim', ['error' => $e->getMessage()]);
+        }
+
         Auth::login($user);
         $request->session()->regenerate();
 
@@ -154,6 +161,13 @@ class AuthController extends Controller
             'password' => Hash::make($data['password']),
             'role'     => 'pemilik_usaha',
         ]);
+
+        // F2: verifikasi email soft untuk owner juga.
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Email verifikasi gagal dikirim', ['error' => $e->getMessage()]);
+        }
 
         // Verifikasi WA wajib bila Fonnte aktif; tanpa token, akun tetap dibuat
         // dan admin bisa memverifikasi manual saat menelepon/meninjau.

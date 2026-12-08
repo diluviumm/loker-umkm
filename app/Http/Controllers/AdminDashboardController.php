@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Mail\JobStatusMail;
+use App\Models\AdminAuditLog;
 use App\Models\JobListing;
+use App\Models\PremiumInvoice;
 use App\Models\User;
 use App\Services\WhatsAppGateway;
+use App\Services\WebhookDispatcher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -60,6 +63,11 @@ class AdminDashboardController extends Controller
 
             $request->session()->regenerate();
 
+            // F4: admin dengan 2FA aktif wajib lolos challenge TOTP dulu.
+            if (Auth::user()->hasTotp()) {
+                return redirect()->route('admin.2fa.challenge');
+            }
+
             return redirect()->route('admin.dashboard')
                 ->with('success', 'Selamat datang kembali, Admin!');
         }
@@ -98,7 +106,7 @@ class AdminDashboardController extends Controller
             'premium'    => JobListing::where('is_premium', true)->count(),
         ];
 
-        $query = JobListing::with(['category', 'user.businessProfile'])->latest();
+        $query = JobListing::moderatable()->with(['category', 'user.businessProfile'])->latest();
 
         if (in_array($statusFilter, $allowed, true)) {
             $query->where('status', $statusFilter);
@@ -170,6 +178,8 @@ class AdminDashboardController extends Controller
         }
 
         $user->forceFill(['phone_verified_at' => now()])->save();
+
+        AdminAuditLog::record(Auth::id(), 'user.wa_verified_manual', $user);
 
         return back()->with('success', "Nomor WA '{$user->name}' berhasil diverifikasi manual oleh admin.");
     }
@@ -256,6 +266,27 @@ class AdminDashboardController extends Controller
 
         $this->notifyOwner($job, $paidPremium ? 'approved_premium' : 'approved_gratis');
 
+        // F23: tandai invoice premium pending → lunas saat premium disetujui.
+        if ($paidPremium) {
+            $invoice = PremiumInvoice::where('job_listing_id', $job->id)
+                ->where('status', 'pending')
+                ->latest('id')
+                ->first();
+
+            $invoice?->markPaid();
+        }
+
+        // F28: webhook + F5: audit log.
+        WebhookDispatcher::fire('job.approved', [
+            'job_id'     => $job->id,
+            'posisi'     => $job->posisi,
+            'usaha'      => $job->nama_usaha,
+            'premium'    => $paidPremium,
+            'expires_at' => (string) $job->expires_at,
+        ], $job->user_id);
+
+        AdminAuditLog::record(Auth::id(), 'job.approved', $job, ['premium' => $paidPremium]);
+
         $statusText = $paidPremium ? 'Aktif (PREMIUM)' : 'Aktif (Gratis)';
 
         return back()->with('success', "Lowongan '{$job->posisi}' di '{$job->nama_usaha}' berhasil disetujui dengan status: {$statusText}.");
@@ -270,6 +301,14 @@ class AdminDashboardController extends Controller
 
         $this->notifyOwner($job, 'rejected');
 
+        WebhookDispatcher::fire('job.rejected', [
+            'job_id' => $job->id,
+            'posisi' => $job->posisi,
+            'usaha'  => $job->nama_usaha,
+        ], $job->user_id);
+
+        AdminAuditLog::record(Auth::id(), 'job.rejected', $job);
+
         return back()->with('success', "Lowongan '{$job->posisi}' di '{$job->nama_usaha}' telah ditolak.");
     }
 
@@ -281,6 +320,8 @@ class AdminDashboardController extends Controller
         $job->update([
             'is_premium' => ! $job->is_premium,
         ]);
+
+        AdminAuditLog::record(Auth::id(), 'job.premium_toggled', $job, ['is_premium' => $job->is_premium]);
 
         $statusStr = $job->is_premium
             ? 'diaktifkan sebagai Premium'
@@ -294,9 +335,42 @@ class AdminDashboardController extends Controller
      */
     public function destroy(JobListing $job)
     {
+        AdminAuditLog::record(Auth::id(), 'job.deleted', $job, ['posisi' => $job->posisi, 'usaha' => $job->nama_usaha]);
+
         $job->delete();
 
         return back()->with('success', 'Data lowongan kerja berhasil dihapus.');
+    }
+
+    /**
+     * F37 KYC/KYB: admin memperbarui status verifikasi usaha.
+     */
+    public function updateKyc(Request $request, User $user)
+    {
+        $profile = $user->businessProfile;
+
+        if (! $profile) {
+            return back()->with('error', 'Pengguna ini belum punya profil usaha.');
+        }
+
+        $data = $request->validate([
+            'kyc_status' => 'required|in:belum_verifikasi,dokumen_diterima,terverifikasi,ditolak',
+            'kyc_notes'  => 'nullable|string|max:1000',
+        ], [
+            'kyc_status.required' => 'Pilih status verifikasi.',
+        ]);
+
+        $profile->update([
+            'kyc_status' => $data['kyc_status'],
+            'kyc_notes'  => $data['kyc_notes'] ?? null,
+        ]);
+
+        AdminAuditLog::record(Auth::id(), 'business.kyc_updated', $profile, [
+            'user_id'     => $user->id,
+            'kyc_status'  => $profile->kyc_status,
+        ]);
+
+        return back()->with('success', "Status verifikasi usaha '{$profile->nama_usaha}' → {$profile->kyc_status}.");
     }
 
     /**

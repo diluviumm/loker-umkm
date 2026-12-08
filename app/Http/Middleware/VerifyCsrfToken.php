@@ -12,6 +12,8 @@ class VerifyCsrfToken extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        //
+        // F31: webhook Midtrans dipanggil server-ke-server (signature key
+        // diverifikasi manual di PaymentController@webhook).
+        'payment/midtrans/webhook',
     ];
 }

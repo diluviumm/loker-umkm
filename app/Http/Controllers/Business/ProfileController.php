@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Business;
 
 use App\Http\Controllers\Controller;
 use App\Models\BusinessProfile;
+use App\Services\DocumentVault;
+use App\Services\ImageSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -33,6 +35,12 @@ class ProfileController extends Controller
             // Revisi: unggah KTP diganti foto selfie bersama KTP.
             'foto_selfie_ktp'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
             'foto_usaha'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            // Batch 2026-12-09: F12 pin peta, F13 consent foto publik, F37 izin usaha.
+            'latitude'           => 'nullable|numeric|between:-90,90',
+            'longitude'          => 'nullable|numeric|between:-180,180',
+            'foto_publik'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'tampil_foto_publik' => 'nullable|boolean',
+            'izin_usaha'         => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:4096',
         ], [
             'nama_pemilik.required' => 'Nama pemilik wajib diisi.',
             'nama_usaha.required'   => 'Nama usaha wajib diisi.',
@@ -52,6 +60,7 @@ class ProfileController extends Controller
             'nama_pemilik', 'nama_usaha', 'no_hp', 'alamat_usaha',
             'kategori_usaha', 'deskripsi_usaha', 'medsos_instagram',
             'medsos_tiktok', 'medsos_facebook', 'website', 'email_usaha',
+            'latitude', 'longitude',
         ]);
 
         // Nomor disimpan dalam format 62xxx agar konsisten untuk WA link & OTP.
@@ -59,12 +68,16 @@ class ProfileController extends Controller
             $data['no_hp'] = app(\App\Services\WhatsAppOtpService::class)->normalize($data['no_hp']);
         }
 
-        $uploads = [
+        // F9: gambar dinormalisasi (resize + strip EXIF) lalu dienkripsi at-rest.
+        $sanitizer = app(ImageSanitizer::class);
+        $vault = app(DocumentVault::class);
+
+        $privateImages = [
             'foto_selfie_ktp' => 'private/selfie-ktp',
             'foto_usaha'      => 'private/foto-usaha',
         ];
 
-        foreach ($uploads as $field => $folder) {
+        foreach ($privateImages as $field => $folder) {
             if (! $request->hasFile($field)) {
                 continue;
             }
@@ -76,7 +89,37 @@ class ProfileController extends Controller
                 Storage::disk('public')->delete($oldPath);
             }
 
-            $data[$field] = $request->file($field)->store($folder, 'local');
+            $data[$field] = $vault->storeBytes(
+                $sanitizer->encodeToBytes($request->file($field), 1600, 85),
+                $folder
+            );
+        }
+
+        // F13/F41: foto PUBLIK — hanya dengan consent eksplisit owner,
+        // disimpan sebagai salinan ternormalisasi di disk public.
+        $oldPublik = $user->businessProfile?->foto_publik;
+
+        if ($request->hasFile('foto_publik')) {
+            if ($oldPublik) {
+                Storage::disk('public')->delete($oldPublik);
+            }
+
+            $data['foto_publik'] = $sanitizer->storePublic($request->file('foto_publik'), 'foto-usaha-publik');
+        } elseif (! $request->boolean('tampil_foto_publik') && $oldPublik) {
+            // Consent dicabut → hapus salinan publik.
+            Storage::disk('public')->delete($oldPublik);
+            $data['foto_publik'] = null;
+        }
+
+        // F37 KYC: dokumen izin usaha (NIB) — privat, terenkripsi.
+        if ($request->hasFile('izin_usaha')) {
+            $oldIzin = $user->businessProfile?->izin_usaha_path;
+
+            if ($oldIzin) {
+                Storage::disk('local')->delete($oldIzin);
+            }
+
+            $data['izin_usaha_path'] = $vault->store($request->file('izin_usaha'), 'private/izin-usaha');
         }
 
         // Profil dianggap lengkap bila data wajib terisi.
@@ -85,10 +128,19 @@ class ProfileController extends Controller
             && filled($data['no_hp'] ?? null);
 
         // Tidak mengisi password/role/email: hanya data profil usaha.
-        $user->businessProfile()->updateOrCreate(
+        $profileModel = $user->businessProfile()->updateOrCreate(
             ['user_id' => $user->id],
             $data
         );
+
+        // F13: generate slug publik sekali (permanen).
+        $profileModel->ensurePublicSlug();
+
+        // F37: ada dokumen identitas/izin → status KYC naik otomatis.
+        if ($profileModel->kyc_status === 'belum_verifikasi'
+            && (filled($profileModel->foto_selfie_ktp) || filled($profileModel->izin_usaha_path))) {
+            $profileModel->update(['kyc_status' => 'dokumen_diterima']);
+        }
 
         if (! $user->phone && ! empty($data['no_hp'])) {
             $taken = \App\Models\User::where('phone', $data['no_hp'])

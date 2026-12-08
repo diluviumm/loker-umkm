@@ -30,6 +30,16 @@ class JobListing extends Model
         'expires_at',
         'views_count',
         'clicks_count',
+        // Batch 2026-12-09 (F12 GPS / F14 filter / F24 member / F25 draft)
+        'latitude',
+        'longitude',
+        'tipe_kerja',
+        'pendidikan',
+        'pengalaman',
+        'salary_min',
+        'salary_max',
+        'business_profile_id',
+        'is_draft',
     ];
 
     protected $casts = [
@@ -37,6 +47,11 @@ class JobListing extends Model
         'premium_requested' => 'boolean',
         'approved_at'       => 'datetime',
         'expires_at'        => 'datetime',
+        'latitude'          => 'decimal:7',
+        'longitude'         => 'decimal:7',
+        'salary_min'        => 'integer',
+        'salary_max'        => 'integer',
+        'is_draft'          => 'boolean',
     ];
 
     // ─── Relasi ─────────────────────────────────────────────────────
@@ -59,6 +74,7 @@ class JobListing extends Model
     public function scopeAktif($query)
     {
         return $query->where('status', 'aktif')
+            ->where('is_draft', false)
             ->where(function ($q) {
                 $q->whereNull('expires_at')
                   ->orWhere('expires_at', '>', now());
@@ -66,6 +82,12 @@ class JobListing extends Model
             ->orderBy('is_premium', 'desc')
             ->orderBy('approved_at', 'desc')
             ->orderBy('created_at', 'desc');
+    }
+
+    /** Query admin/moderasi: kecualikan draft kecuali filter eksplisit. */
+    public function scopeModeratable($query)
+    {
+        return $query->where('is_draft', false);
     }
 
     // ─── Helpers ────────────────────────────────────────────────────
@@ -110,5 +132,38 @@ class JobListing extends Model
     public function applications()
     {
         return $this->hasMany(\App\Models\Application::class);
+    }
+
+    public function businessProfile()
+    {
+        return $this->belongsTo(BusinessProfile::class);
+    }
+
+    public function reports()
+    {
+        return $this->hasMany(JobReport::class, 'job_listing_id');
+    }
+
+    public function invoices()
+    {
+        return $this->hasMany(PremiumInvoice::class, 'job_listing_id');
+    }
+
+    public function statDaily()
+    {
+        return $this->hasMany(JobStatDaily::class, 'job_listing_id');
+    }
+
+    public function hasGeo(): bool
+    {
+        return $this->latitude !== null && $this->longitude !== null
+            && (float) $this->latitude !== 0.0 && (float) $this->longitude !== 0.0;
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === 'aktif'
+            && ! $this->is_draft
+            && (! $this->expires_at || $this->expires_at->isFuture());
     }
 }

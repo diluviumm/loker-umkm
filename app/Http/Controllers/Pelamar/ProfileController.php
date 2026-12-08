@@ -24,10 +24,22 @@ class ProfileController extends Controller
             'city'     => 'nullable|string|max:100',
             'skills'   => 'nullable|string|max:1000',
             'cv'       => 'nullable|file|mimes:pdf|max:5120',
+            // Batch 2026-12-09 (F18 profil lebih kaya + F26 talent pool).
+            'pendidikan'         => 'nullable|in:Tidak Ada,SMP,SMK,D1,D2,S1,S2,S3',
+            'pengalaman_tahun'   => 'nullable|integer|min:0|max:50',
+            'expected_salary'    => 'nullable|integer|min:0|max:100000000',
+            'availability'       => 'nullable|in:segera,1_minggu,1_bulan,fleksibel',
+            'portfolio_url'      => 'nullable|url|max:255',
+            'bio'                => 'nullable|string|max:1000',
+            'photo'              => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'job_search_visible' => 'nullable|boolean',
         ], [
-            'headline.max' => 'Headline maksimal 120 karakter.',
-            'cv.mimes'     => 'CV harus berformat PDF.',
-            'cv.max'       => 'Ukuran CV maksimal 5MB.',
+            'headline.max'       => 'Headline maksimal 120 karakter.',
+            'cv.mimes'           => 'CV harus berformat PDF.',
+            'cv.max'             => 'Ukuran CV maksimal 5MB.',
+            'portfolio_url.url'  => 'Format URL portofolio tidak valid.',
+            'photo.image'        => 'Foto profil harus berupa gambar.',
+            'photo.max'          => 'Ukuran foto maksimal 4MB.',
         ]);
 
         $user = auth()->user();
@@ -37,10 +49,25 @@ class ProfileController extends Controller
                 Storage::disk('local')->delete($user->seekerProfile->cv_path);
             }
 
-            $data['cv_path'] = $request->file('cv')->store('private/cv', 'local');
+            // F9: CV dienkripsi at-rest (DocumentVault).
+            $data['cv_path'] = app(\App\Services\DocumentVault::class)->store($request->file('cv'), 'private/cv');
         }
 
         unset($data['cv']);
+
+        // F18: foto profil — dinormalisasi (resize + strip EXIF) lalu disimpan privat.
+        if ($request->hasFile('photo')) {
+            if ($user->seekerProfile?->photo_path) {
+                Storage::disk('local')->delete($user->seekerProfile->photo_path);
+            }
+
+            $data['photo_path'] = app(\App\Services\ImageSanitizer::class)->store($request->file('photo'), 'private/foto-pelamar');
+        }
+
+        unset($data['photo']);
+
+        // F26: opt-in talent pool (default false — privasi).
+        $data['job_search_visible'] = $request->boolean('job_search_visible');
 
         $user->seekerProfile()->updateOrCreate(
             ['user_id' => $user->id],

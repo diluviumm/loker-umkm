@@ -26,11 +26,16 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'totp_secret',
+        'backup_codes',
     ];
 
     protected $casts = [
         'phone_verified_at' => 'datetime',
         'email_verified_at' => 'datetime',
+        'totp_confirmed_at' => 'datetime',
+        'totp_secret'       => 'encrypted',
+        'backup_codes'      => 'encrypted:array',
     ];
 
     // ─── Role Helpers ───────────────────────────────────────────────
@@ -84,5 +89,45 @@ class User extends Authenticatable
     public function applications()
     {
         return $this->hasMany(\App\Models\Application::class);
+    }
+
+    /** F4: apakah 2FA TOTP sudah aktif untuk akun ini. */
+    public function hasTotp(): bool
+    {
+        return filled($this->totp_secret) && filled($this->totp_confirmed_at);
+    }
+
+    /** F24: usaha tempat user menjadi staff (bukan pemilik). */
+    public function staffBusinesses()
+    {
+        return $this->belongsToMany(BusinessProfile::class, 'business_members')
+            ->withPivot(['role', 'accepted_at'])
+            ->withTimestamps()
+            ->wherePivot('role', 'staff');
+    }
+
+    public function memberships()
+    {
+        return $this->hasMany(BusinessMember::class);
+    }
+
+    public function webhooks()
+    {
+        return $this->hasMany(BusinessWebhook::class);
+    }
+
+    public function reviewsWritten()
+    {
+        return $this->hasMany(EmployerReview::class);
+    }
+
+    public function reportsFiled()
+    {
+        return $this->hasMany(JobReport::class, 'user_id');
+    }
+
+    public function auditLogsAsAdmin()
+    {
+        return $this->hasMany(AdminAuditLog::class, 'admin_id');
     }
 }

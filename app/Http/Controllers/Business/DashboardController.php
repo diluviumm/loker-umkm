@@ -12,20 +12,34 @@ class DashboardController extends Controller
         $user    = auth()->user();
         $profile = $user->businessProfile;
 
+        // F24: owner melihat loker miliknya + loker usaha tempat ia staff.
+        $profileIds = $this->accessibleBusinessProfileIds();
+
+        $jobScope = fn () => \App\Models\JobListing::query()->where(function ($q) use ($user, $profileIds) {
+            $q->where('user_id', $user->id);
+
+            if ($profileIds) {
+                $q->orWhereIn('business_profile_id', $profileIds);
+            }
+        });
+
         $stats = [
-            'total'      => $user->jobListings()->count(),
-            'aktif'      => $user->jobListings()->where('status', 'aktif')->count(),
-            'pending'    => $user->jobListings()->where('status', 'pending')->count(),
-            'ditolak'    => $user->jobListings()->where('status', 'ditolak')->count(),
-            'kadaluarsa' => $user->jobListings()->where('status', 'kadaluarsa')->count(),
-            'premium'    => $user->jobListings()->where('is_premium', true)->count(),
+            'total'      => $jobScope()->count(),
+            'aktif'      => $jobScope()->where('status', 'aktif')->count(),
+            'pending'    => $jobScope()->where('status', 'pending')->count(),
+            'ditolak'    => $jobScope()->where('status', 'ditolak')->count(),
+            'kadaluarsa' => $jobScope()->where('status', 'kadaluarsa')->count(),
+            'premium'    => $jobScope()->where('is_premium', true)->count(),
         ];
 
-        $lokers = $user->jobListings()
+        $lokers = $jobScope()
             ->with('category')
             ->latest()
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('business.dashboard', compact('user', 'profile', 'lokers', 'stats'));
+        $unreadNotifications = $user->unreadNotifications()->count();
+
+        return view('business.dashboard', compact('user', 'profile', 'lokers', 'stats', 'unreadNotifications'));
     }
 }
