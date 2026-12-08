@@ -58,7 +58,9 @@ class SecurityHeaders
         $scriptSrc  = ["'self'", "'unsafe-eval'"];
         $frameSrc   = ["'self'"];
         $connectSrc = ["'self'"];
-        $imgSrc     = ["'self'", 'data:', 'blob:', 'https://*.tile.openstreetmap.org'];
+        // CATATAN CSP: wildcard *.tile.openstreetmap.org TIDAK match apex
+        // domain — kedua bentuk harus dicantumkan eksplisit.
+        $imgSrc     = ["'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org'];
 
         // F8: Cloudflare Turnstile (widget + verifikasi).
         if (filled(config('loker.turnstile.site_key'))) {

@@ -1,113 +1,26 @@
 # Info Loker UMKM
 
-Portal lowongan kerja **khusus UMKM Kalimantan Timur** — mirip JobStreet/KitaLulus tetapi fokus usaha mikro, kecil, dan menengah di Kaltim. Tamu bisa melihat daftar loker, tetapi **nomor WhatsApp pemilik usaha hanya terbuka setelah membuat akun pelamar** (gratis, cukup email + password).
+Portal lowongan kerja **khusus UMKM Kalimantan Timur** — pencari kerja melihat loker secara publik, nomor WhatsApp pemilik terbuka setelah membuat akun pelamar (gratis), lamaran bisa via WhatsApp **atau** lewat website (inbox employer + tracking status), premium per-loker dengan verifikasi bukti bayar, dan seluruh operasional dimoderasi admin.
 
-- **Stack:** Laravel 12 · PHP ≥ 8.2 · Blade · Tailwind (build Vite) · Alpine.js · SQLite/MySQL
-- **Repo publik:** `diluviumm/loker-umkm` · **backup privat:** `diluviumm/loker-umkm-backup`
-- **Live:** <https://loker.naygars.site> (Cloudflare Tunnel → server `dilu`, PHP-FPM 8.3 + Caddy)
-- **Sumber awal:** `2411102441058-blip/pkl` (commit `b864841`)
+- **Stack:** Laravel **12.76** · PHP **8.5** FPM (server) · Blade · Tailwind (Vite) · Alpine.js · Leaflet (peta OSM) · SQLite (WAL) · Caddy · Cloudflare
+- **Live:** <https://loker.naygars.site> (Cloudflare → Caddy `dilu:/srv/loker-umkm`)
+- **Repo publik:** `diluviumm/loker-umkm` · **backup privat:** `diluviumm/loker-umkm-backup` · **sumber PKL awal:** `2411102441058-blip/pkl`
+- **Dokumen teknis:** [`docs/API.md`](docs/API.md) · [`docs/SCALING.md`](docs/SCALING.md) · [`docs/BACKUP-RESTORE.md`](docs/BACKUP-RESTORE.md) · [`docs/SECURITY-NOTES.md`](docs/SECURITY-NOTES.md)
 
 ---
 
-## 1. Ringkasan produk
+## 1. Peran & kemampuan
 
-| Peran | Bisa apa |
+| Peran | Kemampuan |
 |---|---|
-| **Super Admin** | Login di `/admin/login`, memoderasi semua loker (setujui/tolak), menetapkan premium, menghapus loker, melihat data & dokumen pemilik usaha |
-| **Pemilik Usaha** | Daftar sekali, melengkapi profil usaha, memasang loker, memantau status, menutup/menghapus/memperpanjang loker |
-| **Pelamar** | Daftar dengan **email + password** (tanpa nomor HP), melihat kontak WhatsApp pemilik usaha, menyimpan loker, mengunggah CV, melamar via WhatsApp |
-| **Publik / tamu** | Mencari & memfilter loker Kaltim, melihat detail dan gaji — **tombol WhatsApp terkunci** sampai membuat akun pelamar |
+| **Super Admin** | `/admin/login` + **2FA TOTP**; nav admin lengkap: Moderasi loker, Premium (verifikasi bukti + invoice), Pengguna (+verifikasi WA manual + **KYC usaha**), Laporan penipuan, Moderasi ulasan, **Pengaturan Premium** (harga/rekening/kontak), **Audit Log**, Keamanan 2FA |
+| **Pemilik Usaha** | Profil usaha (+pin peta, foto publik ber-consent, izin usaha/NIB untuk KYC), pasang loker (draft/template/clone, mode kerja, pendidikan, pengalaman, rentang gaji), edit/tutup/perpanjang/hapus, **inbox pelamar** (ubah status + catatan), **ajukan premium** loker aktif, **pembayaran/invoice PDF** (+bayar otomatis Midtrans bila diaktifkan), **staf** (multi-user), **bulk posting CSV**, **cari kandidat** (talent pool opt-in), **laporan performa** per loker (funnel + tren + CSV/PDF), **webhook** + **API token** (Sanctum) |
+| **Pelamar** | Profil kaya (pendidikan, pengalaman, ekspektasi gaji, ketersediaan, portofolio, foto, visibilitas talent pool), CV terenkripsi, lamar via website/WA, **Lamaran Saya** (tracking status), loker tersimpan, **job alerts/saved search**, notifikasi in-app, **review employer** (setelah melamar), **ekspor/hapus akun** (UU PDP) |
+| **Tamu/publik** | Cari + filter loker (keyword, kategori, lokasi, tipe, mode kerja, pendidikan, pengalaman, gaji), urut terbaru/populer/terlama/**terdekat** (geolocation atas klik user), detail loker (peta + jarak + rating usaha + lapor lowongan + bagikan WA/Telegram/LinkedIn/salin), **profil usaha publik** (`/usaha/{slug}`), landing SEO `/kota/{slug}` & `/kategori/{slug}`, FAQ, sitemap, JSON-LD JobPosting |
 
-Alur inti: pemilik usaha memasang loker → status `pending` → admin meninjau (dan memverifikasi bukti bayar bila premium) → `aktif` 30 hari → otomatis `kadaluarsa` setelah lewat masa tayang.
+Alur loker: posting → `pending` (review admin; **draft** tidak masuk antrean) → `aktif` 30 hari (premium di atas) → `kadaluarsa` otomatis (`loker:check-expired` harian). Edit loker aktif → kembali `pending` (re-review).
 
-### Pendaftaran & akses kontak WhatsApp
-
-| Jalur | Isian | Hasil |
-|---|---|---|
-| `/daftar/pelamar` | nama, email, password | langsung masuk dashboard pelamar |
-| `/daftar/usaha` | nama, email, nomor WhatsApp, password | verifikasi OTP Fonnte bila token aktif; tanpa token akun tetap dibuat dan admin memverifikasi manual |
-| Tamu di detail loker | — | nomor WA disamarkan `••••`, tombol menjadi **Buat akun untuk lihat WA** |
-| Pelamar login | — | nomor WA asli + tombol **Lamar via WhatsApp**; klik tercatat di statistik |
-| Admin `/admin/pengguna` | — | daftar pendaftar pelamar & pemilik usaha + statistik kunjungan/klik |
-
-Wilayah layanan dibatasi **Kalimantan Timur** (`config/wilayah.php`, 10 kota/kabupaten); form pasang loker menolak lokasi di luar daftar itu.
-
----
-
-## 2. Kesesuaian dengan konsep
-
-| Butir konsep | Status | Keterangan |
-|---|---|---|
-| Setujui gratis → urutan biasa | ✅ | Loker gratis masuk daftar normal |
-| Setujui premium → selalu di halaman atas | ✅ | `scopeAktif()` mengurutkan `is_premium DESC` lalu `approved_at DESC` |
-| Data pemilik usaha tersimpan, tidak perlu daftar ulang | ✅ | `business_profiles` 1-1 ke `users`; form loker mengisi otomatis nama usaha + WA |
-| Data diri: nama pemilik, nama usaha, no. HP, medsos, KTP/SIM (opsional) | ✅ | Profil usaha + unggah dokumen opsional |
-| 3 role pengguna | ✅ | `super_admin`, `pemilik_usaha`, `pelamar` |
-| Referensi JobStreet/KitaLulus untuk UMKM | ✅ | Kategori, pencarian, filter lokasi, kartu loker, lamaran WA |
-| Login pemilik usaha via nomor WhatsApp (Fonnte) | ✅ kode siap | Endpoint + OTP + tabel `otp_codes`. **Butuh `FONNTE_TOKEN`** untuk benar-benar mengirim; tanpa token, OTP hanya di log (lokal) |
-
-### Revisi yang diminta → sudah dieksekusi
-
-| Revisi | Implementasi |
-|---|---|
-| **PR persetujuan premium** hanya muncul sesuai status pembayaran | `JobListing::hasPaidPremium()`. Bila bukti bayar ada → hanya **Setujui Premium** aktif; bila tidak ada → hanya **Setujui Gratis**. Server menolak kombinasi yang salah. |
-| **UI/UX terlalu besar** | Skala layout & tombol diturunkan (header 112 → 64/80px, hero `text-8xl` → `text-5xl`, container 1700 → 1280px). |
-| **Halaman login admin khusus** | `/admin/login` (tema gelap), akun non-admin ditolak. |
-| **Unggah KTP → foto selfie bersama KTP** | Kolom `foto_selfie_ktp`, preview di profil, tampil di modal verifikasi admin. |
-
----
-
-## 3. Aturan premium
-
-1. Pemilik mencentang **Ajukan Premium (Rp 50.000)** dan **wajib** mengunggah bukti transfer.
-2. Tersimpan sebagai `premium_requested = true`, `bukti_pembayaran = private/pembayaran/...`, `is_premium = false`, status `pending`.
-3. Admin melihat status pembayaran: hanya satu tombol persetujuan yang aktif.
-4. `approve()` menetapkan `is_premium` **berdasarkan bukti bayar**, bukan parameter request.
-5. Loker aktif 30 hari; command harian `loker:check-expired` menandai `kadaluarsa`.
-
-> Pembayaran masih manual (transfer + unggah bukti). Payment gateway belum ada — lihat §9.
-
----
-
-## 4. Skema database
-
-| Tabel | Kolom penting |
-|---|---|
-| `users` | `name`, `email`, **`phone`** (unik, format 62xxx), `password`, `role` (`super_admin`/`pemilik_usaha`/`pelamar`) |
-| `business_profiles` | `user_id`, `nama_pemilik`, `nama_usaha`, `no_hp`, alamat, kategori, deskripsi, medsos, `website`, `foto_ktp` (legacy), **`foto_selfie_ktp`**, `foto_sim`, `profil_lengkap` |
-| `categories` | `nama`, `slug`, `icon` |
-| `job_listings` | `user_id`, `category_id`, `posisi`, `slug`, `deskripsi`, `syarat`, `lokasi`, `tipe_pekerjaan`, `gaji`, `nomor_wa`, `is_premium`, **`premium_requested`**, `bukti_pembayaran`, `status`, `approved_at`, `expires_at`, `views_count`, `clicks_count` |
-| **`saved_jobs`** | `user_id`, `job_listing_id` (unik berpasangan) — loker tersimpan pelamar |
-| **`otp_codes`** | `phone`, `code_hash`, `expires_at`, `attempts`, `consumed_at`, `ip` — OTP login WhatsApp |
-
-Status loker: `pending` → `aktif` / `ditolak` → `kadaluarsa`.
-Semua dokumen (selfie+KTP, SIM, bukti bayar) disimpan di **disk privat**, bukan `public/`.
-
----
-
-## 5. Rute utama
-
-| Method | URL | Middleware | Fungsi |
-|---|---|---|---|
-| GET | `/` | – | Beranda + pencarian + filter |
-| GET | `/loker/{slug}` | – | Detail loker (hanya `aktif` & belum kedaluwarsa) |
-| POST | `/loker/{job}/track-click` | throttle 30/menit | Analitik klik WhatsApp |
-| GET/POST | `/login`, `/daftar` | guest + throttle 5/menit | Auth email/password (3 role) |
-| GET/POST | `/login-wa`, `/login-wa/kirim`, `/login-wa/verifikasi` | guest + throttle | Login OTP WhatsApp |
-| GET | `/usaha/dashboard` | auth + role pemilik | Dashboard pemilik |
-| GET/POST | `/usaha/profil` | auth + role pemilik | Profil + selfie KTP |
-| GET/POST | `/usaha/pasang-loker` | auth + role pemilik | Form & simpan loker |
-| POST | `/usaha/loker/{job}/close\|renew` · DELETE | auth + role pemilik | Tutup / perpanjang / hapus |
-| GET | `/pelamar/dashboard` | auth + role pelamar | Loker tersimpan |
-| GET/POST | `/pelamar/profil` | auth + role pelamar | Profil pelamar + CV (PDF) |
-| POST/DELETE | `/pelamar/simpan/{job}` | auth + role pelamar | Simpan / hapus loker |
-| GET | `/admin/login` · `/admin/dashboard` | guest / auth + super_admin | Login & moderasi |
-| POST | `/admin/loker/{job}/approve\|reject\|toggle-premium` | auth + super_admin | Keputusan admin |
-| GET | `/dokumen/{path}` | auth | Dokumen privat (pemilik atau admin) |
-
----
-
-## 6. Menjalankan lokal
+## 2. Menjalankan lokal
 
 ```bash
 composer install
@@ -115,107 +28,74 @@ npm install
 cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
-php artisan migrate:fresh --seed
+php artisan migrate:fresh --seed     # data demo lokal
 php artisan storage:link
-npm run build            # WAJIB: CSS/JS disajikan lewat @vite
-php artisan serve
+npm run build                        # WAJIB: aset via @vite
+php artisan serve                    # http://127.0.0.1:8000
 ```
 
-Buka `http://127.0.0.1:8000`. Untuk mode pengembangan aset: `npm run dev` (Vite dev server).
+Kredensial demo lokal: seeder membuat `admin@loker.com` (password dari `ADMIN_PASSWORD` .env), `umkm@loker.com` & `pelamar@loker.com` (`DEMO_OWNER_PASSWORD`/`DEMO_SEEKER_PASSWORD`, default `password123` di lokal). **Produksi:** kredensial hanya di `/home/mael/loker-demo-credentials.txt` (server, mode 600) — jangan pernah dicantumkan di repo/dokumen publik.
 
-### Kredensial demo (hasil seeder)
+Fitur yang butuh layanan eksternal (gated — tanpa kunci, alur manual tetap jalan):
 
-| Peran | Email | Password | WhatsApp |
-|---|---|---|---|
-| Super Admin | `admin@loker.com` | *tidak dipublikasikan — lihat `.env` server; rotasi disarankan* | `6281100000001` |
-| Pemilik Usaha | `umkm@loker.com` | *dirotasi 8 Des 2026 — berkas privat `/home/mael/loker-demo-credentials.txt` di server* | `6281234567890` |
-| Pelamar | `pelamar@loker.com` | *dirotasi 8 Des 2026 — berkas privat `/home/mael/loker-demo-credentials.txt` di server* | `6285555555555` |
+| Env | Fitur | Tanpa nilai |
+|---|---|---|
+| `FONNTE_TOKEN` | OTP login WA + notifikasi WA | OTP log-only (lokal), notifikasi WA nonaktif |
+| `MAIL_*` (SMTP) | email reset/verifikasi/status | `MAIL_MAILER=log` |
+| `TURNSTILE_SITE_KEY*** + `TURNSTILE_SECRET_KEY` | captcha login/daftar/lapor/bulk | form tanpa widget |
+| `MIDTRANS_SERVER_KEY` + `MIDTRANS_CLIENT_KEY` (+`MIDTRANS_PRODUCTION`) | bayar otomatis premium | transfer manual + bukti |
+| `PREMIUM_PRICE` / pengaturan admin | harga & rekening premium | admin atur di `/admin/pengaturan-premium` |
 
-Seeder juga membuat 11 kategori, 7 loker contoh (2 premium, 1 pending), dan 2 loker tersimpan untuk akun pelamar.
+## 3. Penjadwalan (scheduler Laravel, cron `schedule:run` per menit)
 
-### Login WhatsApp (opsional)
+| Job | Jadwal | Fungsi |
+|---|---|---|
+| `loker:check-expired` | harian | kadaluarsa 30 hari |
+| `documents:prune` | bulanan tgl 1 03:15 | retensi dokumen privat (365 hari; `--force` bila `DOCUMENT_RETENTION_ENFORCE=true`) |
+| `loker:send-alerts` | per jam | job alerts saved search (notifikasi in-app/email/WA) |
+| `queue:work --stop-when-empty` | 5 menit | proses queue database (webhook, notifikasi, mail) — set `QUEUE_CONNECTION=database` |
+| `loker:verify-backup` | Minggu 04:30 | restore drill: dekripsi backup + integrity check |
 
-Isi `FONNTE_TOKEN` (dan `FONNTE_URL` bila self-host) di `.env`. Tanpa token:
-- di `local`/`testing`: kode OTP ditulis ke `storage/logs/laravel.log` dan ditampilkan sebagai "Kode demo" di halaman,
-- di produksi: OTP **tidak** dikirim dan kode **tidak** dicatat (hanya warning).
+Backup harian **terenkripsi** (openssl AES-256-CBC + PBKDF2, kunci `/home/mael/.loker-backup-key` mode 600) → `~/backups/loker/`, retensi 14 hari. Detail restore: [`docs/BACKUP-RESTORE.md`](docs/BACKUP-RESTORE.md). Dokumen privat dienkripsi at-rest oleh aplikasi (`DocumentVault`, prefix `LOKERENC1`); migrasi file lama: `php artisan loker:encrypt-documents` (idempoten).
 
----
-
-## 7. Penjadwalan & email
-
-- **Auto-kadaluarsa:** `php artisan loker:check-expired` (harian, `withoutOverlapping`).
-  Produksi: `* * * * * cd /path/app && php artisan schedule:run >> /dev/null 2>&1`
-- **Email status loker:** `App\Mail\JobStatusMail`. Kegagalan SMTP dicatat ke log, tidak membuat 500.
-- Default `.env.example` memakai `MAIL_MAILER=log`.
-
----
-
-## 8. Testing
+## 4. Testing & CI
 
 ```bash
-php artisan test
+php artisan test    # 154 test / 630 assertion (hijau per batch 2026-12-09)
 ```
 
-**59 test / 166 assertion** mencakup: loker pending & kedaluwarsa tidak bocor, urutan premium, counter klik (wajib login), otorisasi role, aturan persetujuan premium, validasi selfie+KTP, bukti bayar, pendaftaran pelamar (email+password) dan pemilik usaha (WA wajib), kunci kontak WA untuk tamu, whitelist lokasi Kalimantan Timur, halaman traffic admin, simpan/hapus loker, OTP WhatsApp, retensi dokumen, dan akses dokumen privat.
+Cakupan termasuk: gating privasi (nomor WA tamu/pelamar, feed API tanpa WA), role/IDOR, CSRF, aturan premium (bukti bayar), enkripsi dokumen + EXIF strip, 2FA + backup codes, audit log, throttle, SSR-guard webhook, signature HMAC webhook, KYC, draft/template/bulk, talent pool opt-in, reset password + verifikasi email, ekspor/hapus akun (UU PDP), CSP header, dan alur lamaran→inbox→status→notifikasi.
 
----
+CI: `.github/workflows/ci.yml` — test + build assets pada tiap push/PR ke `main`.
 
-## 9. Gap & rekomendasi lanjutan
+## 5. Deployment produksi
 
-1. **Payment gateway** (Midtrans/Xendit) — belum ada; verifikasi transfer masih manual. Butuh akun merchant + kunci API.
-2. **Upgrade framework** — Laravel 10 sudah EOL dan 5 advisory terbuka (lihat `docs/PERBAIKAN-20261028.md`). Mitigasi sudah dipasang; upgrade ke Laravel 12 adalah pekerjaan terpisah.
-3. **Fonnte** — kode OTP siap, tinggal isi token & verifikasi pengiriman nyata.
-4. **Retensi dokumen** — belum ada kebijakan hapus otomatis untuk selfie+KTP/bukti bayar.
-5. **Seeder produksi** — jalankan `php artisan db:seed --class=ProductionSeeder` dengan `ADMIN_EMAIL`/`ADMIN_PASSWORD`; jangan pakai kredensial demo.
+```bash
+bash scripts/deploy.sh
+```
 
----
+Urutan: snapshot DB → rsync (tanpa vendor/.env/storage/db/cache) → `composer install --no-dev` + `migrate --force` + `view:cache` + `optimize` + **reload php8.5-fpm** (opcache `validate_timestamps=0`) → re-apply izin `www-data` → health check `/api/health` → sweep route publik. Gagal di mana pun = exit non-zero.
 
-## 10. Repositori (dua remote)
+Server `dilu` (Ubuntu 26.04): Caddy vhost `http://loker.naygars.site` → `php_fastcgi unix//run/php/php8.5-fpm.sock`; Cloudflare di depan (HTTPS/WAF); `TrustProxies` dibatasi loopback/tailscale; `APP_DEBUG=false`; `SESSION_SECURE_COOKIE=true`.
+
+## 6. Keamanan (ringkas — detail: [`docs/SECURITY-NOTES.md`](docs/SECURITY-NOTES.md))
+
+CSP ketat (self-host font/ikon, tanpa CDN; `unsafe-eval` hanya karena Alpine — dikompensasi tanpa skrip inline/eksternal), HSTS preload, COOP/CORP, Permissions-Policy `geolocation=(self)`, rate limiting di semua form sensitif, 2FA admin + backup codes, audit log append-only, dokumen terenkripsi at-rest + EXIF dibuang, webhook SSR-guard, privasi data sesuai UU PDP 27/2022 (ekspor/hapus mandiri, talent pool opt-in, disclosure cookie/banner consent), `composer audit` 0 advisory.
+
+## 7. Repositori (dua remote — selalu kirim keduanya)
 
 | Remote | Repo | Fungsi |
 |---|---|---|
 | `origin` | `diluviumm/loker-umkm-backup` (**private**) | backup, sumber kebenaran |
-| `public` | `diluviumm/loker-umkm` (**public**) | repo publik (utama, dibagikan) |
+| `public` | `diluviumm/loker-umkm` (**public**) | repo publik (tanpa mention AI/Hermes) |
 | `upstream` | `2411102441058-blip/pkl` | sumber asli (read-only) |
 
-Setiap perubahan **wajib** dikirim ke keduanya:
-
 ```bash
-./bin/ship.sh          # git push origin main && git push public main
+./bin/ship.sh   # push origin main && public main
 ```
 
----
+## 8. Riwayat
 
-## 11. Deployment produksi (server + PHP-FPM)
-
-| Komponen | Detail |
-|---|---|
-| URL | `https://loker.naygars.site` → Cloudflare Tunnel → Caddy server `dilu` |
-| Lokasi kode | `/srv/loker-umkm` (server `dilu`, Ubuntu 24.04) |
-| Runtime | **PHP 8.3 FPM** (`php8.3-fpm`) + Caddy vhost `http://loker.naygars.site` |
-| Dokumen root | `/srv/loker-umkm/public` |
-| Scheduler | cron `* * * * *` → `php artisan schedule:run` (cek kadaluarsa + retensi) |
-| Backup | cron `20 3 * * *` → `~/scripts/backup-loker.sh` (SQLite online backup + dokumen privat, retensi 14 hari) |
-| Tunnel | entri `loker.naygars.site → http://100.108.225.101:80` di `~/.cloudflared/config.yml` |
-| Env produksi | `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…`, `SESSION_SECURE_COOKIE=true`, `ALLOW_DEMO_SEED=true`, `DOCUMENT_RETENTION_ENFORCE=true` |
-| Cache | `php artisan optimize` setelah setiap deploy |
-| Proxy | `TrustProxies = *` + `URL::forceScheme('https')` agar aset tidak mixed-content |
-| Header | HSTS, nosniff, frame-options, referrer-policy, permissions-policy, tanpa `X-Powered-By` |
-
-Alur deploy ulang (jangan pernah menyinkronkan `bootstrap/cache` — cache dev memuat
-Collision yang tidak terpasang di server):
-
-```bash
-rsync -az --delete --exclude .git --exclude vendor --exclude node_modules \
-      --exclude 'database/*.sqlite*' --exclude 'storage/app/private/***' \
-      --exclude 'storage/logs/***' --exclude 'storage/framework/***' \
-      --exclude 'bootstrap/cache/***' --exclude .env --exclude public/build \
-      ./ server:/srv/loker-umkm/
-rsync -az --delete public/build/ server:/srv/loker-umkm/public/build/
-ssh server 'bash ~/scripts/deploy-loker.sh'
-```
-
-`~/scripts/deploy-loker.sh` di server: hapus cache config/route, `composer install --no-dev`,
-`package:discover`, `migrate --force`, `optimize`, lalu `loker-fix-perms.sh`.
-
-Izin wajib (sekali): `storage/` & `bootstrap/cache` grup `www-data` + `g+rwX`, dan **`database/` + `database.sqlite` harus bisa ditulis `www-data`** (SQLite menulis jurnal di folder yang sama).
+- **2026-12-09 (batch F1–F39):** upgrade Laravel 12.70→12.76 (31 advisory → 0), PHP server 8.3→8.5 (pemulihan upgrade OS Ubuntu 24.04→26.04), 2FA admin, audit log, CSP + self-host assets, enkripsi dokumen at-rest + EXIF strip, GPS/peta/jarak, filter lengkap, landing SEO + JSON-LD, profil usaha publik + KYC, laporan/review/moderasi, job alerts, notifikasi (in-app/email/WA-gated), multi-user staff, template/draft/clone, bulk CSV, talent pool, webhook + API Sanctum, laporan performa CSV/PDF, invoice premium + Midtrans gated, Turnstile gated, ekspor/hapus akun (UU PDP), cookie banner, PWA, reset password + verifikasi email, 154 test.
+- **2026-12-08:** perbaikan loker hilang, akun pemilik per usaha, lamaran via website + inbox, performa (WAL/index/opcache), hardening server, halaman premium admin, foto usaha (mengganti SIM di UI).
+- **Sebelumnya:** MVP portal (3 role, moderasi, premium, OTP WA siap kode, SEO dasar, legal, axe 0 pelanggaran).

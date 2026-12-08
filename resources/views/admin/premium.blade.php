@@ -63,9 +63,11 @@
         @if($jobs->isEmpty())
             <div class="text-center py-14 text-slate-400">
                 <i class="fa-solid fa-crown text-4xl mb-3 text-amber-300"></i>
-                <p class="text-sm font-extrabold text-slate-600">{{ ($q ?? '') !== '' ? 'Tidak ada hasil untuk pencarian "' . $q . '".' : 'Tidak ada loker pada tab ini.' }}</p>
-                @if(($q ?? '') === '')
-                    <p class="text-xs font-semibold mt-1 max-w-md mx-auto">Pengajuan premium masuk dari dashboard owner — tombol "Ajukan Premium" pada loker aktif, atau checkbox Premium saat posting loker + unggah bukti transfer. Verifikasi semuanya di tab "Menunggu Verifikasi".</p>
+                <p class="text-sm font-extrabold text-slate-600">{{ ($q ?? '') !== '' ? 'Tidak ada hasil untuk pencarian "' . $q . '".' : ($tab === 'menunggu' ? 'Antrean verifikasi kosong — tidak ada pengajuan premium yang menunggu.' : ($tab === 'aktif' ? 'Belum ada loker premium yang aktif.' : ($tab === 'berakhir' ? 'Tidak ada premium yang akan berakhir dalam 7 hari.' : 'Belum ada riwayat pengajuan premium.'))) }}</p>
+                @if(($q ?? '') === '' && $tab === 'menunggu')
+                    <p class="text-xs font-semibold mt-1 max-w-md mx-auto">Pengajuan masuk dari dashboard owner — tombol "Ajukan Premium" pada loker aktif, atau checkbox Premium saat posting loker + unggah bukti transfer. Cek juga tab "Premium Aktif" dan "Riwayat".</p>
+                @elseif(($q ?? '') === '')
+                    <p class="text-xs font-semibold mt-1 max-w-md mx-auto">Pindah tab di atas untuk melihat status premium lainnya.</p>
                 @endif
             </div>
         @else

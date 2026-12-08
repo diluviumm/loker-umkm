@@ -36,7 +36,7 @@ class Recommender
             ->all();
 
         $candidates = JobListing::aktif()
-            ->with('category')
+            ->with(['category', 'user:id,phone_verified_at', 'businessProfile:id,nama_usaha,public_slug,kyc_status'])
             ->when($exclude, fn ($q) => $q->whereNotIn('id', $exclude))
             ->get();
 
@@ -80,7 +80,7 @@ class Recommender
         // Bila kandidat sedikit, genapkan dengan loker populer (views terbanyak).
         if ($recommended->count() < $limit) {
             $filler = JobListing::aktif()
-                ->with('category')
+                ->with(['category', 'user:id,phone_verified_at', 'businessProfile:id,nama_usaha,public_slug,kyc_status'])
                 ->when($exclude, fn ($q) => $q->whereNotIn('id', $exclude))
                 ->whereNotIn('id', $recommended->pluck('id'))
                 ->orderByDesc('views_count')

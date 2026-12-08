@@ -44,10 +44,15 @@
             <div class="space-y-2">
                 @foreach($notifications as $note)
                     @php($data = $note->data)
+                    @php($noteIcon = match ($data['type'] ?? '') {
+                        'job_alert' => 'fa-bell',
+                        'application_status' => 'fa-arrows-rotate',
+                        default => 'fa-paper-plane',
+                    })
                     <a href="{{ route('notifications.read', $note->id) }}"
                        class="flex items-start gap-3 p-3.5 rounded-xl border transition-colors {{ $note->read_at ? 'border-slate-100 hover:bg-slate-50' : 'border-pink-200 bg-pink-50/50 hover:bg-pink-50' }}">
-                        <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 {{ ($data['type'] ?? '') === 'job_alert' ? 'bg-emerald-100 text-emerald-600' : (($data['type'] ?? '') === 'application_status' ? 'bg-sky-100 text-sky-600' : 'bg-pink-100 text-pink-600') }}">
-                            <i class="fa-solid {{ ($data['type'] ?? '') === 'job_alert' ? 'fa-bell' : ((( $data['type'] ?? '') === 'application_status') ? 'fa-arrows-rotate' : 'fa-paper-plane')) }} text-sm"></i>
+                        <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 {{ ($data['type'] ?? '') === 'job_alert' ? 'bg-emerald-100 text-emerald-600' : ((($data['type'] ?? '') === 'application_status') ? 'bg-sky-100 text-sky-600' : 'bg-pink-100 text-pink-600') }}">
+                            <i class="fa-solid {{ $noteIcon }} text-sm"></i>
                         </span>
                         <span class="min-w-0 flex-1">
                             <span class="block text-sm font-extrabold text-slate-900">{{ $data['title'] ?? 'Notifikasi' }}</span>

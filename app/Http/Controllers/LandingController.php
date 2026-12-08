@@ -22,7 +22,7 @@ class LandingController extends Controller
         abort_if($kota === null, 404);
 
         $jobs = JobListing::aktif()
-            ->with(['category', 'user:id,phone_verified_at'])
+            ->with(['category', 'user:id,phone_verified_at', 'businessProfile:id,nama_usaha,public_slug,kyc_status'])
             ->where('lokasi', $kota)
             ->paginate(12)
             ->withQueryString();
@@ -48,7 +48,7 @@ class LandingController extends Controller
         $category = Category::where('slug', $slug)->firstOrFail();
 
         $jobs = JobListing::aktif()
-            ->with(['category', 'user:id,phone_verified_at'])
+            ->with(['category', 'user:id,phone_verified_at', 'businessProfile:id,nama_usaha,public_slug,kyc_status'])
             ->where('category_id', $category->id)
             ->paginate(12)
             ->withQueryString();

@@ -20,10 +20,16 @@ class PublicProfileController extends Controller
             ->firstOrFail();
 
         $jobs = JobListing::aktif()
-            ->with('category')
+            ->with(['category', 'user:id,phone_verified_at', 'businessProfile:id,nama_usaha,public_slug,kyc_status'])
             ->where(function ($q) use ($profile) {
+                // Loker dengan profil usaha → match profil.
+                // Loker legacy (business_profile_id NULL) → hanya milik
+                // owner profil ini (bukan loker usaha lain).
                 $q->where('business_profile_id', $profile->id)
-                    ->orWhere('user_id', $profile->user_id);
+                    ->orWhere(function ($q2) use ($profile) {
+                        $q2->whereNull('business_profile_id')
+                            ->where('user_id', $profile->user_id);
+                    });
             })
             ->get();
 
