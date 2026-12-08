@@ -40,11 +40,19 @@ class EncryptLegacyDocuments extends Command
                 continue;
             }
 
+            // File tidak terbaca (permission) → lewati dengan warning, JANGAN
+            // gagalkan seluruh proses (satu file bermasalah ≠ backup gagal).
+            if (! $file->isReadable()) {
+                $skipped++;
+                $this->warn('Dilewati (tidak terbaca): ' . $file->getPathname());
+                continue;
+            }
+
             $path = $file->getPathname();
-            $raw = file_get_contents($path);
+            $raw = @file_get_contents($path);
 
             if ($raw === false) {
-                $failed++;
+                $skipped++;
                 continue;
             }
 
@@ -67,8 +75,10 @@ class EncryptLegacyDocuments extends Command
             }
         }
 
-        $this->info("Dokumen: {$encrypted} " . ($this->option('dry-run') ? 'akan dienkripsi (dry-run)' : 'dienkripsi') . " · {$skipped} dilewati (sudah enkripsi) · {$failed} gagal");
+        $this->info("Dokumen: {$encrypted} " . ($this->option('dry-run') ? 'akan dienkripsi (dry-run)' : 'dienkripsi') . " · {$skipped} dilewati (tidak terbaca/sudah enkripsi) · {$failed} gagal tulis");
 
+        // Gagal TULIS = masalah nyata (exit 1). Dilewati karena permission =
+        // warning operasional (tangani dengan chgrp/chown), bukan kegagalan.
         return $failed > 0 ? self::FAILURE : self::SUCCESS;
     }
 }
