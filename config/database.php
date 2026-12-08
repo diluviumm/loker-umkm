@@ -41,6 +41,11 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
+            // Performa SQLite: WAL + synchronous normal + cache 64MB + tunggu lock 5 dtk.
+            'journal_mode' => env('DB_JOURNAL_MODE', 'wal'),
+            'synchronous'  => env('DB_SYNCHRONOUS', 'normal'),
+            'busy_timeout' => env('DB_BUSY_TIMEOUT', 5000),
+            'pragmas'      => ['cache_size' => env('DB_CACHE_SIZE', -64000)],
         ],
 
         'mysql' => [
