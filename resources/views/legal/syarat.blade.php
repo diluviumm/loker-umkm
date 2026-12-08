@@ -64,6 +64,11 @@
         </section>
 
         <section>
+            <h2 class="text-base font-extrabold text-slate-900 mb-1.5">8. Paket Premium &amp; Refund</h2>
+            <p>Paket Premium berlaku per loker selama masa tayang yang ditentukan dan diaktifkan setelah admin memverifikasi bukti pembayaran. Refund dapat diajukan bila pembayaran ganda, pembayaran tanpa pengajuan, atau premium tidak aktif karena kesalahan sistem kami; ajukan maksimal 14 hari sejak pembayaran dengan bukti transfer. Refund tidak berlaku untuk premium yang sudah aktif/tayang atau karena loker ditolak akibat melanggar ketentuan. Dana dikembalikan ke rekening pengirim asal setelah ditinjau admin.</p>
+        </section>
+
+        <section>
             <h2 class="text-base font-extrabold text-slate-900 mb-1.5">8. Kontak</h2>
             <p>Pertanyaan mengenai ketentuan ini dapat disampaikan kepada admin melalui halaman <a href="{{ route('home') }}" class="text-pink-700 font-bold hover:underline">beranda</a> atau kontak pengelola yang tercantum pada saat serah terima.</p>
         </section>

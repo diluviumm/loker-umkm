@@ -67,8 +67,9 @@
         </section>
 
         <section>
-            <h2 class="text-base font-extrabold text-slate-900 mb-1.5">7. Cookie</h2>
+            <h2 class="text-base font-extrabold text-slate-900 mb-1.5">7. Cookie &amp; Layanan Pihak Ketiga</h2>
             <p>Situs menggunakan cookie sesi untuk menjaga status login dan token keamanan formulir. Kami tidak menggunakan cookie iklan pelacak.</p>
+            <p>Beberapa layanan pihak ketiga dapat memproses data terbatas: Cloudflare (CDN, keamanan, dan penyediaan situs), WhatsApp/Fonnte (pengiriman OTP &amp; notifikasi bila aktif), serta Google Workspace (email pengelola). Tautan WhatsApp membuka aplikasi WhatsApp di perangkat Anda sesuai kebijakan privasi WhatsApp. Tanpa persetujuan aktif, tidak ada iklan atau penjual data ke pihak ketiga.</p>
         </section>
 
         <section>
