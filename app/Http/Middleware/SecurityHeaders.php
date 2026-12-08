@@ -6,6 +6,19 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * F36: header keamanan including Content-Security-Policy ketat.
+ *
+ * Catatan 'unsafe-eval': Alpine.js (framework interaktif situs ini) mengevalu
+ * ekspresi via new Function(). Tanpa 'unsafe-eval' seluruh interaktivitas
+ * (modal, dropdown, x-data) mati. Kompensasi: SEMUA skrip inline & handler
+ * on* sudah dieksternalisasi ke bundle Vite (script-src 'self'), sehingga
+ * vektor XSS utama (injeksi <script>/onerror) tetap tertutup. Trade-off ini
+ * terdokumentasi di docs/SECURITY-NOTES.md.
+ *
+ * Domain eksternal HANYA ditambahkan bila fiturnya dikonfigurasi admin
+ * (Turnstile/Midtrans) — default site ini tidak memuat skrip dari luar.
+ */
 class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
@@ -16,7 +29,16 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+
+        // F12: geolocation DIIZINKAN untuk origin sendiri (fitur jarak/peta
+        // hanya jalan atas klik user); microphone & camera tetap diblokir.
+        $response->headers->set('Permissions-Policy', 'geolocation=(self), microphone=(), camera=()');
+
+        // COOP/CORP — isolasi browsing context & resource.
+        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+        $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
+
+        $response->headers->set('Content-Security-Policy', $this->buildCsp());
 
         // Cegah Cloudflare menyuntik skrip tambahan (Web Analytics/JS detections)
         // ke HTML: no-transform membuat edge tidak mengubah body.
@@ -25,9 +47,52 @@ class SecurityHeaders
         }
 
         if ($request->isSecure()) {
-            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
         }
 
         return $response;
+    }
+
+    protected function buildCsp(): string
+    {
+        $scriptSrc  = ["'self'", "'unsafe-eval'"];
+        $frameSrc   = ["'self'"];
+        $connectSrc = ["'self'"];
+        $imgSrc     = ["'self'", 'data:', 'blob:', 'https://*.tile.openstreetmap.org'];
+
+        // F8: Cloudflare Turnstile (widget + verifikasi).
+        if (filled(config('loker.turnstile.site_key'))) {
+            $scriptSrc[]  = 'https://challenges.cloudflare.com';
+            $frameSrc[]   = 'https://challenges.cloudflare.com';
+            $connectSrc[] = 'https://challenges.cloudflare.com';
+        }
+
+        // F31: Midtrans Snap (popup/iframe + API).
+        if (filled(config('loker.midtrans.server_key'))) {
+            foreach (['https://app.midtrans.com', 'https://api.midtrans.com',
+                      'https://app.sandbox.midtrans.com', 'https://api.sandbox.midtrans.com'] as $domain) {
+                $scriptSrc[]  = $domain;
+                $connectSrc[] = $domain;
+            }
+            $frameSrc[] = 'https://app.midtrans.com';
+            $frameSrc[] = 'https://app.sandbox.midtrans.com';
+        }
+
+        return implode('; ', [
+            "default-src 'self'",
+            'script-src ' . implode(' ', $scriptSrc),
+            "style-src 'self' 'unsafe-inline'",
+            'img-src ' . implode(' ', $imgSrc),
+            "font-src 'self' data:",
+            'connect-src ' . implode(' ', $connectSrc),
+            'frame-src ' . implode(' ', $frameSrc),
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'self'",
+            "worker-src 'self'",
+            "manifest-src 'self'",
+            'upgrade-insecure-requests',
+        ]);
     }
 }

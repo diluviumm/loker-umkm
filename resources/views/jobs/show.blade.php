@@ -16,6 +16,54 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $job->posisi }} di {{ $job->nama_usaha }}">
     <meta name="twitter:description" content="{{ Str::limit(strip_tags($job->deskripsi), 150) }}">
+
+    {{-- F22: structured data JobPosting (schema.org) — data block JSON-LD, bukan skrip eksekusi --}}
+    @php
+        $jsonLd = [
+            '@context'       => 'https://schema.org',
+            '@type'          => 'JobPosting',
+            'title'          => $job->posisi,
+            'description'    => Str::limit(strip_tags($job->deskripsi), 500),
+            'datePosted'     => ($job->approved_at ?? $job->created_at)->toIso8601String(),
+            'validThrough'   => $job->expires_at?->toIso8601String(),
+            'employmentType' => match ($job->tipe_pekerjaan) {
+                'Part Time' => 'PART_TIME',
+                'Freelance' => 'CONTRACTOR',
+                'Magang'    => 'INTERN',
+                default     => 'FULL_TIME',
+            },
+            'hiringOrganization' => [
+                '@type' => 'Organization',
+                'name'  => $job->nama_usaha,
+            ],
+            'jobLocation' => [
+                '@type'   => 'Place',
+                'address' => [
+                    '@type'           => 'PostalAddress',
+                    'addressLocality' => $job->lokasi,
+                    'addressRegion'   => 'Kalimantan Timur',
+                    'addressCountry'  => 'ID',
+                ],
+            ],
+        ];
+
+        if ($profile?->public_slug) {
+            $jsonLd['hiringOrganization']['sameAs'] = route('business.public', $profile->public_slug);
+        }
+
+        if ($job->hasGeo()) {
+            $jsonLd['jobLocation']['geo'] = [
+                '@type'     => 'GeoCoordinates',
+                'latitude'  => (float) $job->latitude,
+                'longitude' => (float) $job->longitude,
+            ];
+        }
+
+        if ($job->tipe_kerja === 'Remote') {
+            $jsonLd['jobLocationType'] = 'TELECOMMUTE';
+        }
+    @endphp
+    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endsection
 
 @section('content')
@@ -55,9 +103,19 @@
                     {{ $job->posisi }}
                 </h1>
 
-                <p class="text-base sm:text-lg font-bold text-pink-700 flex items-center gap-2">
+                <p class="text-base sm:text-lg font-bold text-pink-700 flex items-center gap-2 flex-wrap">
                     <i class="fa-solid fa-store text-pink-500"></i>
-                    <span>{{ $job->nama_usaha }}</span>
+                    @if($profile?->public_slug)
+                        <a href="{{ route('business.public', $profile->public_slug) }}" class="hover:underline">{{ $job->nama_usaha }}</a>
+                    @else
+                        <span>{{ $job->nama_usaha }}</span>
+                    @endif
+                    @if($profile?->isKycVerified())
+                        <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-black rounded-full border border-emerald-300"><i class="fa-solid fa-shield-halved mr-1"></i>KYC</span>
+                    @endif
+                    @if($job->user?->phone_verified_at)
+                        <span class="px-2.5 py-0.5 bg-white/90 text-emerald-700 text-[10px] font-black rounded-full border border-emerald-300"><i class="fa-brands fa-whatsapp mr-1"></i>WA Terverifikasi</span>
+                    @endif
                 </p>
             </div>
 
@@ -130,21 +188,36 @@
                     </button>
                     @endif
 
-                    <button
-                        x-data="{
-                            share() {
-                                const d = this.$el.dataset;
-                                const text = 'Lowongan ' + d.posisi + ' di ' + d.usaha + '\nLihat selengkapnya: ' + d.url;
-                                window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank');
-                            }
-                        }"
-                        data-posisi="{{ $job->posisi }}"
-                        data-usaha="{{ $job->nama_usaha }}"
-                        data-url="{{ route('jobs.show', $job->slug) }}"
-                        @click="share()"
-                        class="flex-1 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 rounded-xl font-bold text-xs transition-all inline-flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-share-nodes"></i> Bagikan
-                    </button>
+                    {{-- F20: bagikan ke WhatsApp / Telegram / LinkedIn / salin tautan --}}
+                    <details class="flex-1 relative">
+                        <summary class="w-full py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 rounded-xl font-bold text-xs transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer list-none select-none">
+                            <i class="fa-solid fa-share-nodes"></i> Bagikan
+                        </summary>
+                        <div class="absolute right-0 top-full mt-2 w-56 bg-white p-2 rounded-2xl border border-blue-200 shadow-xl z-30 space-y-1">
+                            <button type="button" data-share="whatsapp"
+                                data-share-url="{{ route('jobs.show', $job->slug) }}"
+                                data-share-text="Lowongan {{ $job->posisi }} di {{ $job->nama_usaha }}"
+                                class="w-full px-3 py-2 rounded-xl text-left text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition-colors inline-flex items-center gap-2">
+                                <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                            </button>
+                            <button type="button" data-share="telegram"
+                                data-share-url="{{ route('jobs.show', $job->slug) }}"
+                                data-share-text="Lowongan {{ $job->posisi }} di {{ $job->nama_usaha }}"
+                                class="w-full px-3 py-2 rounded-xl text-left text-xs font-bold text-sky-700 hover:bg-sky-50 transition-colors inline-flex items-center gap-2">
+                                <i class="fa-brands fa-telegram"></i> Telegram
+                            </button>
+                            <button type="button" data-share="linkedin"
+                                data-share-url="{{ route('jobs.show', $job->slug) }}"
+                                class="w-full px-3 py-2 rounded-xl text-left text-xs font-bold text-blue-700 hover:bg-blue-50 transition-colors inline-flex items-center gap-2">
+                                <i class="fa-brands fa-linkedin"></i> LinkedIn
+                            </button>
+                            <button type="button" data-share="copy"
+                                data-share-url="{{ route('jobs.show', $job->slug) }}"
+                                class="w-full px-3 py-2 rounded-xl text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors inline-flex items-center gap-2">
+                                <i class="fa-solid fa-link"></i> Salin tautan
+                            </button>
+                        </div>
+                    </details>
                 </div>
             </div>
         </div>
@@ -250,7 +323,14 @@
 
                 <div>
                     <span class="text-slate-500 font-bold text-[10px] uppercase tracking-wider block">Nama UMKM</span>
-                    <span class="font-extrabold text-slate-900">{{ $job->nama_usaha }}</span>
+                    @if($profile?->public_slug)
+                        <a href="{{ route('business.public', $profile->public_slug) }}" class="font-extrabold text-slate-900 hover:text-pink-600 hover:underline transition-colors">{{ $job->nama_usaha }}</a>
+                    @else
+                        <span class="font-extrabold text-slate-900">{{ $job->nama_usaha }}</span>
+                    @endif
+                    @if($profile?->isKycVerified())
+                        <span class="block mt-1 text-[10px] font-black text-emerald-700"><i class="fa-solid fa-shield-halved mr-1"></i>Usaha terverifikasi admin (KYC)</span>
+                    @endif
                 </div>
 
                 <div>
@@ -277,6 +357,39 @@
                     <span class="font-semibold text-slate-700">{{ $job->approved_at ? $job->approved_at->translatedFormat('d M Y') : $job->created_at->translatedFormat('d M Y') }}</span>
                 </div>
 
+                {{-- F19: rating usaha (ulasan termoderasi) --}}
+                @if($ratingCount > 0)
+                    <div>
+                        <span class="text-slate-500 font-bold text-[10px] uppercase tracking-wider block">Rating Usaha</span>
+                        <span class="flex items-center gap-1 mt-0.5">
+                            @for($i = 1; $i <= 5; $i++)
+                                <i class="fa-solid fa-star text-xs {{ $i <= round($ratingAvg) ? 'text-amber-400' : 'text-slate-300' }}"></i>
+                            @endfor
+                            <span class="text-xs font-black text-slate-800 ml-1">{{ $ratingAvg }}</span>
+                            <span class="text-[10px] font-semibold text-slate-500">({{ $ratingCount }} ulasan)</span>
+                        </span>
+                        @if($profile?->public_slug)
+                            <a href="{{ route('business.public', $profile->public_slug) }}" class="block text-[10px] font-bold text-pink-600 hover:underline mt-0.5">Lihat ulasan →</a>
+                        @endif
+                    </div>
+                @endif
+
+                {{-- F12: peta lokasi + jarak (dihitung hanya atas klik user) --}}
+                @if($job->hasGeo())
+                    <div>
+                        <span class="text-slate-500 font-bold text-[10px] uppercase tracking-wider block">Lokasi di Peta</span>
+                        <div data-job-map data-lat="{{ $job->latitude }}" data-lng="{{ $job->longitude }}"
+                             data-tile-url="{{ config('loker.map.tile_url') }}" data-attribution="{{ config('loker.map.attribution') }}"
+                             data-popup="{{ $job->nama_usaha }}"
+                             class="w-full h-40 rounded-xl border border-slate-200 mt-1.5 relative z-0" role="img" aria-label="Peta lokasi {{ $job->nama_usaha }}"></div>
+                        <button type="button" data-geo-distance="jarak-output" data-lat="{{ $job->latitude }}" data-lng="{{ $job->longitude }}"
+                            class="mt-2 px-3 py-2 rounded-xl bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 text-[11px] font-black transition-colors inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-location-crosshairs"></i> Hitung jarak dari lokasi saya
+                        </button>
+                        <p id="jarak-output" class="text-[11px] font-bold text-sky-800 mt-1.5" aria-live="polite"></p>
+                    </div>
+                @endif
+
                 <div>
                     <span class="text-slate-500 font-bold text-[10px] uppercase tracking-wider block">Nomor WhatsApp</span>
                     @if(auth()->check() && auth()->user()->isPelamar())
@@ -292,6 +405,37 @@
                 <div class="flex items-center gap-3 pt-2 border-t border-slate-100 text-xs font-semibold text-slate-500">
                     <span><i class="fa-solid fa-eye text-blue-500 mr-1"></i>{{ number_format($job->views_count) }} dilihat</span>
                     <span><i class="fa-brands fa-whatsapp text-emerald-500 mr-1"></i>{{ number_format($job->clicks_count) }} klik</span>
+                </div>
+
+                {{-- F16: laporkan lowongan (guest boleh; throttle di route) --}}
+                <div class="pt-2 border-t border-slate-100">
+                    <details class="relative">
+                        <summary class="text-[11px] font-bold text-slate-500 hover:text-rose-600 cursor-pointer list-none inline-flex items-center gap-1.5 transition-colors select-none">
+                            <i class="fa-solid fa-flag"></i> Laporkan lowongan ini
+                        </summary>
+                        <form action="{{ route('reports.store', $job->slug) }}" method="POST" class="mt-2 p-3.5 bg-white rounded-2xl border border-rose-200 shadow-lg space-y-2.5 text-left relative z-30">
+                            @csrf
+                            <div>
+                                <label for="report-reason" class="block text-[11px] font-bold text-slate-700 mb-1">Alasan</label>
+                                <select name="reason" id="report-reason" required
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white cursor-pointer focus:border-rose-400 focus:outline-none focus:ring-4 focus:ring-rose-100">
+                                    @foreach($reportReasons as $key => $label)
+                                        <option value="{{ $key }}">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                @error('reason')<p class="text-rose-600 text-[11px] font-bold mt-1">{{ $message }}</p>@enderror
+                            </div>
+                            <div>
+                                <label for="report-details" class="block text-[11px] font-bold text-slate-700 mb-1">Detail (opsional)</label>
+                                <textarea name="details" id="report-details" rows="2" maxlength="1000" placeholder="Jelaskan singkat apa yang tidak beres..."
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:border-rose-400 focus:outline-none focus:ring-4 focus:ring-rose-100 resize-y"></textarea>
+                            </div>
+                            @include('partials.turnstile')
+                            <button type="submit" class="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white font-black rounded-xl text-xs transition-colors">
+                                <i class="fa-solid fa-paper-plane mr-1"></i> Kirim Laporan
+                            </button>
+                        </form>
+                    </details>
                 </div>
             </div>
 

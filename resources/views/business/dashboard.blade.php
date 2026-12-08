@@ -29,6 +29,31 @@
         </div>
     </div>
 
+    {{-- Pintasan tools usaha (F23-F28) --}}
+    <div class="mb-6 bg-white rounded-2xl border border-slate-100 shadow-sm p-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Navigasi tools usaha">
+        <a href="{{ route('business.members.index') }}" class="px-3 py-2 rounded-xl text-[11px] font-black text-slate-700 hover:bg-pink-50 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-user-group text-pink-500"></i> Staf
+        </a>
+        <a href="{{ route('business.templates.index') }}" class="px-3 py-2 rounded-xl text-[11px] font-black text-slate-700 hover:bg-pink-50 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-copy text-pink-500"></i> Template
+        </a>
+        <a href="{{ route('business.jobs.bulk') }}" class="px-3 py-2 rounded-xl text-[11px] font-black text-slate-700 hover:bg-pink-50 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-file-csv text-pink-500"></i> Bulk CSV
+        </a>
+        <a href="{{ route('business.talent.index') }}" class="px-3 py-2 rounded-xl text-[11px] font-black text-slate-700 hover:bg-pink-50 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-magnifying-glass text-pink-500"></i> Cari Kandidat
+        </a>
+        <a href="{{ route('business.invoices.index') }}" class="px-3 py-2 rounded-xl text-[11px] font-black text-slate-700 hover:bg-pink-50 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-receipt text-amber-500"></i> Pembayaran
+        </a>
+        <a href="{{ route('business.webhooks.index') }}" class="px-3 py-2 rounded-xl text-[11px] font-black text-slate-700 hover:bg-pink-50 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-plug text-indigo-500"></i> Webhook
+        </a>
+        <a href="{{ route('business.api-tokens.index') }}" class="px-3 py-2 rounded-xl text-[11px] font-black text-slate-700 hover:bg-pink-50 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-key text-slate-500"></i> API Token
+        </a>
+    </div>
+
     {{-- ── Peringatan Profil Belum Lengkap ──────────────────────────── --}}
     @if(!$profile || !$profile->profil_lengkap)
         <div class="mb-5 p-4 bg-amber-50 border border-amber-300 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center gap-3">
@@ -106,6 +131,11 @@
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap mb-1">
                                     <h3 class="font-black text-slate-900 text-sm truncate">{{ $loker->posisi }}</h3>
+                                    @if($loker->is_draft)
+                                        <span class="px-2 py-0.5 bg-slate-200 text-slate-700 font-bold rounded-full text-[10px] border border-slate-300 flex items-center gap-1">
+                                            <i class="fa-solid fa-floppy-disk text-slate-500"></i> Draft
+                                        </span>
+                                    @endif
                                     @if($loker->is_premium)
                                         <span class="px-2 py-0.5 bg-amber-100 text-amber-700 font-bold rounded-full text-[10px] border border-amber-200 flex items-center gap-1">
                                             <i class="fa-solid fa-crown text-amber-500"></i> Premium aktif
@@ -137,13 +167,33 @@
                                         'ditolak'    => ['bg-rose-100 text-rose-700 border-rose-200', 'fa-circle-xmark', 'Ditolak'],
                                         'kadaluarsa' => ['bg-slate-100 text-slate-600 border-slate-200', 'fa-calendar-xmark', 'Kadaluarsa'],
                                     ];
-                                    [$badgeClass, $badgeIcon, $badgeLabel] = $statusConfig[$loker->status] ?? ['bg-slate-100 text-slate-600 border-slate-200', 'fa-circle', $loker->status];
+                                    [$badgeClass, $badgeIcon, $badgeLabel] = $loker->is_draft
+                                        ? ['bg-slate-100 text-slate-500 border-slate-200', 'fa-floppy-disk', 'Draft']
+                                        : ($statusConfig[$loker->status] ?? ['bg-slate-100 text-slate-600 border-slate-200', 'fa-circle', $loker->status]);
                                 @endphp
                                 <span class="px-3 py-1.5 {{ $badgeClass }} font-black rounded-xl text-xs border flex items-center gap-1.5">
                                     <i class="fa-solid {{ $badgeIcon }}"></i> {{ $badgeLabel }}
                                 </span>
 
+                                {{-- F29: laporan performa --}}
+                                <a href="{{ route('business.jobs.performance', $loker) }}" title="Laporan performa" aria-label="Laporan performa loker" class="px-3.5 py-2.5 bg-sky-50 text-sky-600 font-black rounded-xl text-xs border border-sky-200 hover:bg-sky-100 transition-colors">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                </a>
+
+                                {{-- F25: clone loker --}}
+                                <a href="{{ route('business.jobs.create', ['clone' => $loker->id]) }}" title="Clone loker (pasang salinan)" aria-label="Clone loker" class="px-3.5 py-2.5 bg-indigo-50 text-indigo-600 font-black rounded-xl text-xs border border-indigo-200 hover:bg-indigo-100 transition-colors">
+                                    <i class="fa-solid fa-clone"></i>
+                                </a>
+
                                 {{-- Aksi --}}
+                                @if($loker->is_draft)
+                                    <form action="{{ route('business.jobs.submit-draft', $loker) }}" method="POST" class="inline-block" data-confirm="Ajukan draft ini untuk review admin?">
+                                        @csrf
+                                        <button type="submit" title="Ajukan review" aria-label="Ajukan draft untuk review" class="px-3.5 py-2.5 bg-emerald-50 text-emerald-600 font-black rounded-xl text-xs border border-emerald-200 hover:bg-emerald-100 transition-colors">
+                                            <i class="fa-solid fa-paper-plane"></i> Ajukan
+                                        </button>
+                                    </form>
+                                @endif
                                 @if(in_array($loker->status, ['pending', 'aktif', 'ditolak'], true))
                                     <a href="{{ route('business.jobs.edit', $loker) }}" title="Edit Loker" aria-label="Edit loker" class="px-3.5 py-2.5 bg-slate-50 text-slate-700 font-black rounded-xl text-xs border border-slate-200 hover:bg-slate-100 transition-colors">
                                         <i class="fa-solid fa-pen"></i>

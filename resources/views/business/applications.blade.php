@@ -69,10 +69,34 @@
                                     Melamar <strong class="text-pink-700">{{ $app->job?->posisi }}</strong> · {{ $app->job?->nama_usaha }} · {{ $app->created_at->translatedFormat('d M Y H:i') }}
                                 </p>
                                 @if($app->user?->seekerProfile)
-                                    <p class="text-[11px] text-slate-500 font-medium mt-1">
-                                        <i class="fa-solid fa-user mr-1"></i>{{ $app->user->seekerProfile->nama_lengkap ?? $app->user->name }}
-                                        @if($app->user->seekerProfile->kota_domisili ?? null) · {{ $app->user->seekerProfile->kota_domisili }} @endif
-                                    </p>
+                                    @php($sp = $app->user->seekerProfile)
+                                    {{-- F18: data pendukung pelamar (headline, kota, pendidikan, pengalaman, availability, ekspektasi gaji) --}}
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px] font-bold">
+                                        @if($sp->headline)
+                                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">{{ $sp->headline }}</span>
+                                        @endif
+                                        @if($sp->city)
+                                            <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-location-dot mr-0.5"></i>{{ $sp->city }}</span>
+                                        @endif
+                                        @if($sp->pendidikan)
+                                            <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200"><i class="fa-solid fa-graduation-cap mr-0.5"></i>{{ $sp->pendidikan }}</span>
+                                        @endif
+                                        @if($sp->pengalaman_tahun !== null)
+                                            <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200"><i class="fa-solid fa-briefcase mr-0.5"></i>{{ $sp->pengalaman_tahun }} thn</span>
+                                        @endif
+                                        @if($sp->availability)
+                                            <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200"><i class="fa-solid fa-clock mr-0.5"></i>{{ ['segera' => 'Siap segera', '1_minggu' => '1 minggu', '1_bulan' => '1 bulan', 'fleksibel' => 'Fleksibel'][$sp->availability] ?? $sp->availability }}</span>
+                                        @endif
+                                        @if($sp->expected_salary)
+                                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">Ekspektasi Rp {{ number_format($sp->expected_salary, 0, ',', '.') }}</span>
+                                        @endif
+                                        @if($sp->portfolio_url)
+                                            <a href="{{ $sp->portfolio_url }}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-pink-50 text-pink-700 border border-pink-200 hover:bg-pink-100 transition-colors"><i class="fa-solid fa-link mr-0.5"></i>Portofolio</a>
+                                        @endif
+                                    </div>
+                                    @if($sp->bio)
+                                        <p class="text-[11px] text-slate-500 font-medium mt-1.5 line-clamp-3">{{ $sp->bio }}</p>
+                                    @endif
                                 @endif
                                 @if($app->pesan)
                                     <p class="text-xs text-slate-600 font-medium mt-2 bg-slate-50 rounded-lg px-3 py-2 border border-slate-100 whitespace-pre-line">{{ $app->pesan }}</p>
@@ -83,6 +107,11 @@
                                     </a>
                                 @else
                                     <p class="text-[11px] font-semibold text-amber-700 mt-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Pelamar tidak melampirkan CV.</p>
+                                @endif
+                                @if($app->user?->seekerProfile?->photo_path)
+                                    <a href="{{ route('documents.show', ['path' => $app->user->seekerProfile->photo_path]) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 ml-3 text-xs font-bold text-sky-700 hover:text-sky-900">
+                                        <i class="fa-solid fa-image"></i> Foto pelamar
+                                    </a>
                                 @endif
                             </div>
 

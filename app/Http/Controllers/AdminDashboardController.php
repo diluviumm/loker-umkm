@@ -145,6 +145,7 @@ class AdminDashboardController extends Controller
                 });
             })
             ->withCount(['jobListings', 'savedJobs'])
+            ->with('businessProfile:id,user_id,nama_usaha,kyc_status,kyc_notes')
             ->latest()
             ->paginate(20)
             ->withQueryString();
@@ -193,8 +194,19 @@ class AdminDashboardController extends Controller
     {
         $tab = (string) $request->input('tab', 'menunggu');
         $allowed = ['menunggu', 'aktif', 'berakhir', 'riwayat'];
+        $q = trim((string) $request->input('q', ''));
 
-        $base = JobListing::with(['category', 'user.businessProfile']);
+        $base = JobListing::with(['category', 'user.businessProfile', 'invoices']);
+
+        // §3.3: pencarian posisi/usaha/lokasi agar admin mudah menemukan pengajuan.
+        if ($q !== '') {
+            $needle = '%' . addcslashes($q, '%_\\') . '%';
+            $base->where(function ($w) use ($needle) {
+                $w->where('posisi', 'like', $needle)
+                    ->orWhere('nama_usaha', 'like', $needle)
+                    ->orWhere('lokasi', 'like', $needle);
+            });
+        }
 
         $query = match ($tab) {
             'aktif'   => (clone $base)->where('is_premium', true)->where('status', 'aktif'),
@@ -217,7 +229,7 @@ class AdminDashboardController extends Controller
             'berakhir' => JobListing::where('is_premium', true)->whereNotNull('expires_at')->where('expires_at', '<=', now()->addDays(7))->count(),
         ];
 
-        return view('admin.premium', compact('jobs', 'tab', 'stats'));
+        return view('admin.premium', compact('jobs', 'tab', 'stats', 'q'));
     }
 
     /**

@@ -83,6 +83,72 @@
                         placeholder="Rp 2.500.000 - Rp 3.200.000"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-semibold text-slate-800 text-sm transition-all">
                 </div>
+
+                {{-- F14: mode kerja + pendidikan + pengalaman + rentang gaji --}}
+                <div>
+                    <label for="tipe_kerja" class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Mode Kerja</label>
+                    <select name="tipe_kerja" id="tipe_kerja"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-semibold text-slate-800 text-sm bg-white transition-all cursor-pointer">
+                        @foreach(['Onsite' => 'Onsite (di lokasi usaha)', 'Hybrid' => 'Hybrid', 'Remote' => 'Remote (dari mana saja)'] as $val => $label)
+                            <option value="{{ $val }}" {{ old('tipe_kerja', $job->tipe_kerja) === $val ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="pendidikan" class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Pendidikan Minimal</label>
+                    <select name="pendidikan" id="pendidikan"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-semibold text-slate-800 text-sm bg-white transition-all cursor-pointer">
+                        <option value="">— Tidak ditentukan —</option>
+                        @foreach(['Tidak Ada', 'SMP', 'SMK', 'D1', 'D2', 'S1', 'S2', 'S3'] as $opt)
+                            <option value="{{ $opt }}" {{ old('pendidikan', $job->pendidikan) === $opt ? 'selected' : '' }}>{{ $opt }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="pengalaman" class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Pengalaman</label>
+                    <select name="pengalaman" id="pengalaman"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-semibold text-slate-800 text-sm bg-white transition-all cursor-pointer">
+                        <option value="">— Tidak ditentukan —</option>
+                        @foreach(['Tidak Perlu', '<1 Tahun', '1-3 Tahun', '>3 Tahun'] as $opt)
+                            <option value="{{ $opt }}" {{ old('pengalaman', $job->pengalaman) === $opt ? 'selected' : '' }}>{{ $opt }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="sm:col-span-2">
+                    <span class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Rentang Gaji (Rp, opsional)</span>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" name="salary_min" min="0" max="100000000" step="50000" value="{{ old('salary_min', $job->salary_min) }}" placeholder="Gaji minimal"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-semibold text-slate-800 text-sm transition-all">
+                        <input type="number" name="salary_max" min="0" max="100000000" step="50000" value="{{ old('salary_max', $job->salary_max) }}" placeholder="Gaji maksimal"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-semibold text-slate-800 text-sm transition-all">
+                    </div>
+                    @error('salary_min')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
+                    @error('salary_max')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
+                </div>
+
+                {{-- F12: pin lokasi loker --}}
+                <div class="sm:col-span-2">
+                    <span class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Pin Lokasi (opsional — peta & "terdekat")</span>
+                    <div data-map-picker
+                         data-lat-input="latitude" data-lng-input="longitude"
+                         data-tile-url="{{ config('loker.map.tile_url') }}"
+                         data-attribution="{{ config('loker.map.attribution') }}"
+                         data-default-lat="{{ config('loker.map.default_lat') }}" data-default-lng="{{ config('loker.map.default_lng') }}"
+                         data-zoom="{{ config('loker.map.default_zoom') }}">
+                        <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude', $job->latitude) }}">
+                        <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude', $job->longitude) }}">
+                        <div data-map class="w-full h-64 rounded-xl border border-slate-200 relative z-0"></div>
+                        <div class="flex flex-wrap items-center gap-2 mt-2.5">
+                            <button type="button" data-map-locate class="px-3.5 py-2 rounded-xl bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 text-[11px] font-black transition-colors">
+                                <i class="fa-solid fa-location-crosshairs mr-1"></i>Gunakan lokasi saya
+                            </button>
+                            <button type="button" data-map-clear class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 text-[11px] font-black transition-colors">
+                                <i class="fa-solid fa-eraser mr-1"></i>Hapus pin
+                            </button>
+                            <span data-map-output class="text-[11px] font-semibold text-slate-400">Belum ada pin.</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 

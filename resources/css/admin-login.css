@@ -1,0 +1,11 @@
+/* Entry CSS khusus halaman Login Admin (admin/login.blade.php).
+ * Sengaja TANPA Tailwind preflight — halaman ini punya <style> tulisan
+ * tangan sendiri; hanya font (Outfit) + FontAwesome yang di-self-host
+ * agar CDN Google Fonts/cdnjs bisa dihapus (F36) tanpa mengubah desain. */
+@import '@fontsource/outfit/400.css';
+@import '@fontsource/outfit/500.css';
+@import '@fontsource/outfit/600.css';
+@import '@fontsource/outfit/700.css';
+@import '@fontsource/outfit/800.css';
+@import '@fontsource/outfit/900.css';
+@import '@fortawesome/fontawesome-free/css/all.min.css';

@@ -23,6 +23,22 @@
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 mb-12 relative z-20">
 
+    <x-admin-nav active="admin.premium" />
+
+    {{-- §3.3: pencarian pengajuan premium --}}
+    <form method="GET" action="{{ route('admin.premium') }}" class="flex flex-col sm:flex-row gap-2.5 mb-6">
+        <input type="hidden" name="tab" value="{{ $tab }}">
+        <div class="relative flex-1">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-magnifying-glass text-sm"></i></span>
+            <input type="text" name="q" value="{{ $q ?? '' }}" placeholder="Cari posisi, nama usaha, atau lokasi..."
+                class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-semibold text-slate-800 text-sm bg-white">
+        </div>
+        <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-sm transition-all"><i class="fa-solid fa-filter mr-1"></i> Cari</button>
+        @if(filled($q ?? null))
+            <a href="{{ route('admin.premium', ['tab' => $tab]) }}" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm text-center transition-all">Reset</a>
+        @endif
+    </form>
+
     {{-- Tab --}}
     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar mb-6">
         @php
@@ -34,7 +50,7 @@
             ];
         @endphp
         @foreach($tabs as $key => $t)
-            <a href="{{ route('admin.premium', ['tab' => $key]) }}" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black whitespace-nowrap transition-all inline-flex items-center gap-2 {{ $tab === $key ? $t['active'] : 'bg-white text-slate-700 hover:bg-pink-50 border border-pink-200/60' }}">
+            <a href="{{ route('admin.premium', array_filter(['tab' => $key, 'q' => $q ?? null])) }}" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black whitespace-nowrap transition-all inline-flex items-center gap-2 {{ $tab === $key ? $t['active'] : 'bg-white text-slate-700 hover:bg-pink-50 border border-pink-200/60' }}">
                 <i class="fa-solid {{ $t['icon'] }}"></i> {{ $t['label'] }}
                 @if($t['count'] !== null)
                     <span class="px-2 py-0.5 text-[10px] font-black rounded-full {{ $tab === $key ? 'bg-black/15' : 'bg-pink-100 text-pink-800' }}">{{ $t['count'] }}</span>
@@ -47,7 +63,10 @@
         @if($jobs->isEmpty())
             <div class="text-center py-14 text-slate-400">
                 <i class="fa-solid fa-crown text-4xl mb-3 text-amber-300"></i>
-                <p class="text-sm font-extrabold">Tidak ada loker pada tab ini.</p>
+                <p class="text-sm font-extrabold text-slate-600">{{ ($q ?? '') !== '' ? 'Tidak ada hasil untuk pencarian "' . $q . '".' : 'Tidak ada loker pada tab ini.' }}</p>
+                @if(($q ?? '') === '')
+                    <p class="text-xs font-semibold mt-1 max-w-md mx-auto">Pengajuan premium masuk dari dashboard owner — tombol "Ajukan Premium" pada loker aktif, atau checkbox Premium saat posting loker + unggah bukti transfer. Verifikasi semuanya di tab "Menunggu Verifikasi".</p>
+                @endif
             </div>
         @else
             <div class="space-y-4">
@@ -73,6 +92,14 @@
                                 </a>
                             @else
                                 <p class="text-xs font-semibold text-amber-700 mt-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Belum ada bukti pembayaran terlampir.</p>
+                            @endif
+                            @if($job->invoices->isNotEmpty())
+                                @php($inv = $job->invoices->first())
+                                <p class="text-xs font-semibold text-slate-500 mt-1.5">
+                                    <i class="fa-solid fa-file-invoice mr-1"></i> Invoice <code class="font-mono font-bold text-slate-700">{{ $inv->invoice_number }}</code>
+                                    · Rp {{ number_format($inv->amount, 0, ',', '.') }}
+                                    · <span class="uppercase font-black {{ $inv->status === 'lunas' ? 'text-emerald-700' : ($inv->status === 'pending' ? 'text-amber-700' : 'text-slate-500') }}">{{ $inv->status }}</span>
+                                </p>
                             @endif
                         </div>
 

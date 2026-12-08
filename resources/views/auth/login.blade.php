@@ -4,10 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk - Info Loker UMKM</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     @vite('resources/css/app.css')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         .pink-gradient { background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 50%, #fecdd3 100%); }
         .card-shadow { box-shadow: 0 25px 60px -10px rgba(244,63,94,0.2); }
@@ -92,11 +89,17 @@
                     </div>
                 </div>
 
-                <!-- Remember me -->
-                <div class="flex items-center gap-2">
-                    <input type="checkbox" name="remember" id="remember" class="w-4 h-4 accent-pink-500">
-                    <label for="remember" class="text-sm font-semibold text-slate-600">Ingat saya</label>
+                <!-- Remember me + lupa password (F1) -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" name="remember" id="remember" class="w-4 h-4 accent-pink-500">
+                        <label for="remember" class="text-sm font-semibold text-slate-600">Ingat saya</label>
+                    </div>
+                    <a href="{{ route('password.request') }}" class="text-sm font-bold text-pink-600 hover:underline">Lupa password?</a>
                 </div>
+
+                <!-- F8: captcha Turnstile (hanya tampil bila dikonfigurasi admin) -->
+                @include('partials.turnstile')
 
                 <!-- Submit -->
                 <button type="submit" id="btn-login" class="w-full py-3 bg-gradient-to-r from-pink-600 to-rose-600 text-white font-bold rounded-xl hover:from-pink-700 hover:to-rose-700 shadow-lg shadow-pink-500/35 hover:shadow-pink-500/50 transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-sm">

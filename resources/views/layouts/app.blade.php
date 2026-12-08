@@ -8,6 +8,7 @@
     <meta name="description" content="@yield('description', 'Portal lowongan kerja UMKM Kalimantan Timur. Temukan lowongan di Samarinda, Balikpapan, Bontang, dan kota lainnya, lalu lamar langsung via WhatsApp.')">
     <meta name="theme-color" content="#db2777">
     <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 
     @hasSection('meta')
         @yield('meta')
@@ -23,15 +24,9 @@
         <meta name="twitter:card" content="summary_large_image">
     @endif
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    {{-- F36: font (Outfit + Plus Jakarta Sans) &FontAwesome di-self-host via Vite (@import di app.css) — tanpa CDN, CSP ketat. --}}
 </head>
 <body class="flex flex-col min-h-full font-sans antialiased text-slate-800 bg-pink-50/50 selection:bg-pink-400 selection:text-white">
 
@@ -86,6 +81,17 @@
                     @else
                         <a href="{{ route('login') }}" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:text-pink-600 hover:bg-pink-100/60 transition-all hidden md:inline-flex items-center gap-2">
                             <i class="fa-solid fa-right-to-bracket text-pink-500"></i> Masuk
+                        </a>
+                    @endauth
+
+                    <!-- Notifikasi (bell) — F15/F2 -->
+                    @auth
+                        @php($unreadCount = auth()->user()->unreadNotifications()->count())
+                        <a href="{{ route('notifications.index') }}" class="relative px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-pink-600 hover:bg-pink-100/60 transition-all inline-flex items-center gap-2 border border-slate-200" title="Notifikasi" aria-label="Notifikasi{{ $unreadCount > 0 ? ' — ' . $unreadCount . ' belum dibaca' : '' }}">
+                            <i class="fa-solid fa-bell"></i>
+                            @if($unreadCount > 0)
+                                <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center shadow-sm">{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
+                            @endif
                         </a>
                     @endauth
 
@@ -314,6 +320,8 @@
             </div>
         </div>
     </div>
+
+    @include('partials.cookie-banner')
 
 </body>
 </html>

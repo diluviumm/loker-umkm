@@ -27,6 +27,8 @@
 </div>
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 mb-10 relative z-20">
+
+    <x-admin-nav active="admin.dashboard" />
     
     <!-- Top Stat Cards Large -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">

@@ -40,6 +40,11 @@ class BulkPostController extends Controller
             'csv.max' => 'Ukuran file CSV maksimal 2MB.',
         ]);
 
+        // F8: captcha (gated).
+        if (! app(\App\Services\TurnstileService::class)->verify($request->input('cf-turnstile-response'), $request->ip())) {
+            return back()->withErrors(['cf-turnstile-response' => 'Verifikasi captcha gagal.']);
+        }
+
         $lines = [];
 
         if ($request->hasFile('csv')) {

@@ -15,6 +15,7 @@ class JobPostController extends Controller
         $user       = auth()->user();
         $profile    = $user->businessProfile;
         $categories = Category::orderBy('nama')->get();
+        $templates  = \App\Models\JobTemplate::where('user_id', $user->id)->latest()->get();
 
         // F25: prefill dari template (?template=id) atau clone loker (?clone=id).
         $prefill = old();
@@ -51,7 +52,7 @@ class JobPostController extends Controller
             }
         }
 
-        return view('business.post-job', compact('user', 'profile', 'categories', 'prefill'));
+        return view('business.post-job', compact('user', 'profile', 'categories', 'templates', 'prefill'));
     }
 
     public function store(Request $request)

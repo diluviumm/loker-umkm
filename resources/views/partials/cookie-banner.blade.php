@@ -1,0 +1,25 @@
+{{-- F11: Cookie consent — hanya cookie esensial (sesi + CSRF), tanpa tracking iklan.
+     Disclosure pihak ketiga sesuai kondisi fitur (peta OSM, Fonnte WA, Turnstile, Midtrans). --}}
+<div x-data="{ show: false, init() { this.show = !localStorage.getItem('lokerumkm_cookie_consent'); } }"
+     x-show="show" x-cloak
+     class="fixed bottom-0 inset-x-0 z-[60] p-3 sm:p-4"
+     role="region" aria-label="Pemberitahuan cookie">
+    <div class="max-w-3xl mx-auto bg-slate-900 text-slate-100 rounded-2xl shadow-2xl border border-slate-700 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+        <div class="flex-1">
+            <p class="text-sm font-bold flex items-center gap-2">
+                <i class="fa-solid fa-cookie-bite text-amber-400"></i> Cookie &amp; privasi
+            </p>
+            <p class="text-xs font-medium text-slate-300 mt-1 leading-relaxed">
+                Situs ini hanya memakai cookie esensial (sesi login &amp; keamanan CSRF) — tanpa tracking iklan.
+                Saat kamu memakai peta, tile Peta OpenStreetMap dimuat; layanan lain (notifikasi WhatsApp Fonnte,
+                captcha Cloudflare Turnstile, pembayaran Midtrans) hanya aktif bila fitur terkait diaktifkan admin.
+                Rincian lengkap: <a href="{{ route('legal.privacy') }}" class="underline font-bold text-pink-300 hover:text-pink-200">Kebijakan Privasi</a>.
+            </p>
+        </div>
+        <button type="button"
+                @click="localStorage.setItem('lokerumkm_cookie_consent', '1'); show = false"
+                class="shrink-0 px-5 py-2.5 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white text-xs font-black rounded-xl transition-all">
+            Mengerti
+        </button>
+    </div>
+</div>

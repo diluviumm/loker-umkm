@@ -40,6 +40,12 @@ class AuthController extends Controller
             'password.min'      => 'Password minimal 6 karakter.',
         ]);
 
+        // F8: verifikasi Turnstile — fail-closed HANYA bila widget dikonfigurasi.
+        if (! app(\App\Services\TurnstileService::class)->verify($request->input('cf-turnstile-response'), $request->ip())) {
+            return back()->withErrors(['cf-turnstile-response' => 'Verifikasi captcha gagal. Muat ulang halaman dan coba lagi.'])
+                ->withInput($request->only('email'));
+        }
+
         $credentials = $request->only('email', 'password');
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
@@ -90,6 +96,11 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'terms.accepted'     => 'Anda harus menyetujui syarat & ketentuan.',
         ]);
+
+        // F8: captcha (gated).
+        if (! app(\App\Services\TurnstileService::class)->verify($request->input('cf-turnstile-response'), $request->ip())) {
+            return back()->withErrors(['cf-turnstile-response' => 'Verifikasi captcha gagal.'])->withInput();
+        }
 
         $user = User::create([
             'name'     => $data['name'],
@@ -145,6 +156,11 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'terms.accepted'     => 'Anda harus menyetujui syarat & ketentuan.',
         ]);
+
+        // F8: captcha (gated).
+        if (! app(\App\Services\TurnstileService::class)->verify($request->input('cf-turnstile-response'), $request->ip())) {
+            return back()->withErrors(['cf-turnstile-response' => 'Verifikasi captcha gagal.'])->withInput();
+        }
 
         $phone = $this->otp->normalize($data['phone']);
 

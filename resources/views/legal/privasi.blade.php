@@ -18,9 +18,9 @@
             <table class="w-full text-xs sm:text-sm border border-slate-200 rounded-lg overflow-hidden">
                 <tr class="bg-pink-50"><th class="text-left p-2 border-b border-slate-200">Kategori</th><th class="text-left p-2 border-b border-slate-200">Contoh data</th></tr>
                 <tr><td class="p-2 border-b border-slate-100">Akun</td><td class="p-2 border-b border-slate-100">Nama, email, password (ter-hash), nomor WhatsApp (pemilik usaha)</td></tr>
-                <tr><td class="p-2 border-b border-slate-100">Profil pelamar</td><td class="p-2 border-b border-slate-100">Headline, kota, keahlian, CV (PDF)</td></tr>
-                <tr><td class="p-2 border-b border-slate-100">Profil usaha</td><td class="p-2 border-b border-slate-100">Nama usaha, alamat, kategori, media sosial, foto selfie+KTP (opsional), foto usaha (opsional)</td></tr>
-                <tr><td class="p-2">Aktivitas</td><td class="p-2">Jumlah kunjungan dan klik WhatsApp pada lowongan</td></tr>
+                <tr><td class="p-2 border-b border-slate-100">Profil pelamar</td><td class="p-2 border-b border-slate-100">Headline, kota, keahlian, pendidikan, pengalaman, ekspektasi gaji, ketersediaan, portofolio, foto (opsional), CV (PDF)</td></tr>
+                <tr><td class="p-2 border-b border-slate-100">Profil usaha</td><td class="p-2 border-b border-slate-100">Nama usaha, alamat, kategori, media sosial, foto selfie+KTP (opsional), foto usaha (opsional), pin lokasi peta (opsional), izin usaha/NIB (opsional), foto publik (hanya dengan consent)</td></tr>
+                <tr><td class="p-2">Aktivitas</td><td class="p-2">Statistik harian agregat (dilihat/klik/lamaran), lamaran, ulasan, dan laporan penipuan</td></tr>
             </table>
         </section>
 
@@ -39,8 +39,10 @@
             <table class="w-full text-xs sm:text-sm border border-slate-200 rounded-lg overflow-hidden">
                 <tr class="bg-pink-50"><th class="text-left p-2 border-b border-slate-200">Data</th><th class="text-left p-2 border-b border-slate-200">Dapat dilihat oleh</th></tr>
                 <tr><td class="p-2 border-b border-slate-100">Nomor WhatsApp usaha</td><td class="p-2 border-b border-slate-100">Pelamar yang sudah login, admin</td></tr>
-                <tr><td class="p-2 border-b border-slate-100">CV pelamar</td><td class="p-2 border-b border-slate-100">Pelamar itu sendiri, admin</td></tr>
-                <tr><td class="p-2 border-b border-slate-100">Selfie + KTP / Foto usaha</td><td class="p-2 border-b border-slate-100">Pemilik usaha itu sendiri, admin</td></tr>
+                <tr><td class="p-2 border-b border-slate-100">CV pelamar</td><td class="p-2 border-b border-slate-100">Pelamar itu sendiri, employer yang menerima lamarannya, admin</td></tr>
+                <tr><td class="p-2 border-b border-slate-100">Foto pelamar (opsional)</td><td class="p-2 border-b border-slate-100">Pelamar itu sendiri, employer yang menerima lamarannya, admin</td></tr>
+                <tr><td class="p-2 border-b border-slate-100">Selfie + KTP / Foto usaha / Izin usaha (NIB)</td><td class="p-2 border-b border-slate-100">Pemilik usaha itu sendiri, admin</td></tr>
+                <tr><td class="p-2 border-b border-slate-100">Foto publik usaha</td><td class="p-2">Publik — HANYA bila owner memberi consent eksplisit di profil usaha</td></tr>
                 <tr><td class="p-2">Bukti pembayaran premium</td><td class="p-2">Pemilik usaha itu sendiri, admin</td></tr>
             </table>
             <p class="mt-2">Data tersebut tidak ditampilkan pada halaman publik dan tidak dibagikan ke pihak ketiga untuk tujuan pemasaran.</p>
@@ -62,14 +64,28 @@
         </section>
 
         <section>
-            <h2 class="text-base font-extrabold text-slate-900 mb-1.5">6. Hak Anda</h2>
-            <p>Anda dapat memperbarui data profil kapan saja melalui dashboard, meminta koreksi atau penghapusan data melalui admin, serta berhenti menggunakan layanan dengan tidak lagi mengakses situs.</p>
+            <h2 class="text-base font-extrabold text-slate-900 mb-1.5">6. Hak Anda (UU PDP No. 27/2022)</h2>
+            <p>Anda dapat memperbarui data profil kapan saja melalui dashboard. Sesuai UU PDP, Anda punya hak akses, koreksi, dan penghapusan data:</p>
+            <ul class="list-disc pl-5 space-y-1 mt-2">
+                <li><strong>Ekspor data:</strong> unduh semua data pribadi Anda (profil, lamaran, loker, invoice, ulasan) dalam format JSON lewat tombol "Unduh Data Saya" di halaman profil.</li>
+                <li><strong>Hapus akun:</strong> hapus akun + seluruh data pribadi secara permanen lewat tombol "Hapus Akun" di halaman profil (butuh konfirmasi password; pemilik usaha wajib menutup loker dulu).</li>
+                <li>Atau ajukan permintaan melalui admin.</li>
+            </ul>
         </section>
 
         <section>
             <h2 class="text-base font-extrabold text-slate-900 mb-1.5">7. Cookie &amp; Layanan Pihak Ketiga</h2>
-            <p>Situs menggunakan cookie sesi untuk menjaga status login dan token keamanan formulir. Kami tidak menggunakan cookie iklan pelacak.</p>
-            <p>Beberapa layanan pihak ketiga dapat memproses data terbatas: Cloudflare (CDN, keamanan, dan penyediaan situs), WhatsApp/Fonnte (pengiriman OTP &amp; notifikasi bila aktif), serta Google Workspace (email pengelola). Tautan WhatsApp membuka aplikasi WhatsApp di perangkat Anda sesuai kebijakan privasi WhatsApp. Tanpa persetujuan aktif, tidak ada iklan atau penjual data ke pihak ketiga.</p>
+            <p>Situs menggunakan <strong>cookie sesi esensial</strong> (status login + token keamanan formulir CSRF) dan <strong>localStorage</strong> (preferensi UI seperti banner cookie &amp; bookmark perangkat). Kami <strong>tidak</strong> menggunakan cookie iklan pelacak. Banner consent muncul pada kunjungan pertama.</p>
+            <p class="mt-2">Beberapa layanan pihak ketiga dapat memproses data terbatas, dan hanya aktif bila fiturnya dinyalakan admin:</p>
+            <ul class="list-disc pl-5 space-y-1 mt-2">
+                <li><strong>Cloudflare</strong> — CDN, proteksi DDoS/malware, dan penyediaan situs (semua traffic selalu melewati Cloudflare).</li>
+                <li><strong>Cloudflare Turnstile</strong> — captcha anti-bot (bila diaktifkan): IP dan perilaku device diproses oleh Cloudflare sesuai <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener" class="text-pink-600 font-bold underline">kebijakan privasi Cloudflare</a>.</li>
+                <li><strong>WhatsApp / Fonnte</strong> — pengiriman OTP &amp; notifikasi (bila token aktif): nomor WA tujuan diproses oleh Fonnte sebagai gateway pesan.</li>
+                <li><strong>OpenStreetMap</strong> — tile peta saat kamu memakai fitur lokasi/jarak: koordinat peta dimuat dari server tile OSM (hanya saat halaman peta dibuka).</li>
+                <li><strong>Midtrans</strong> — pembayaran otomatis premium (bila diaktifkan): data transaksi diproses sesuai kebijakan Midtrans.</li>
+                <li><strong>Google Workspace</strong> — email pengelola/admin.</li>
+            </ul>
+            <p class="mt-2">Tautan WhatsApp membuka aplikasi WhatsApp di perangkat Anda sesuai kebijakan privasi WhatsApp. Tanpa persetujuan aktif, tidak ada iklan atau penjualan data ke pihak ketiga. Data pribadi tidak dikirim ke pihak ketiga untuk tujuan pemasaran.</p>
         </section>
 
         <section>

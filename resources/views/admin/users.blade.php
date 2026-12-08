@@ -23,6 +23,8 @@
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 mb-12 relative z-20">
 
+    <x-admin-nav active="admin.users" />
+
     <!-- Statistik -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
@@ -77,6 +79,7 @@
                     <tr class="text-left text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
                         <th class="py-2.5 pr-3">Pengguna</th>
                         <th class="py-2.5 px-3">Peran</th>
+                        <th class="py-2.5 px-3">KYC Usaha</th>
                         <th class="py-2.5 px-3">WhatsApp</th>
                         <th class="py-2.5 px-3">Terdaftar</th>
                         <th class="py-2.5 px-3 text-center">Loker</th>
@@ -97,6 +100,38 @@
                                     <span class="px-2.5 py-1 rounded-lg bg-pink-100 text-pink-800 text-[10px] font-black uppercase">Pemilik Usaha</span>
                                 @else
                                     <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-black uppercase">Admin</span>
+                                @endif
+                            </td>
+                            <td class="py-3 px-3">
+                                @if($user->isPemilikUsaha())
+                                    @php
+                                        $kyc = $user->businessProfile?->kyc_status ?? 'belum_verifikasi';
+                                        $kycBadge = [
+                                            'belum_verifikasi' => ['bg-slate-100 text-slate-600', 'fa-circle-minus', 'Belum'],
+                                            'dokumen_diterima' => ['bg-amber-100 text-amber-800', 'fa-hourglass-half', 'Dokumen'],
+                                            'terverifikasi'    => ['bg-emerald-100 text-emerald-800', 'fa-shield-halved', 'OK'],
+                                            'ditolak'          => ['bg-rose-100 text-rose-800', 'fa-circle-xmark', 'Ditolak'],
+                                        ][$kyc] ?? ['bg-slate-100 text-slate-600', 'fa-circle-minus', '—'];
+                                    @endphp
+                                    <span class="px-2 py-1 rounded-lg {{ $kycBadge[0] }} text-[10px] font-black uppercase inline-flex items-center gap-1" title="{{ $user->businessProfile?->nama_usaha ?? 'Profil usaha' }}">
+                                        <i class="fa-solid {{ $kycBadge[1] }}"></i>{{ $kycBadge[2] }}
+                                    </span>
+                                    <details class="mt-1 relative">
+                                        <summary class="text-[10px] font-bold text-pink-600 cursor-pointer list-none select-none">Ubah</summary>
+                                        <form method="POST" action="{{ route('admin.users.kyc', $user) }}" class="mt-1 p-2.5 bg-white rounded-xl border border-pink-200 shadow-lg space-y-1.5 w-56 relative z-30">
+                                            @csrf
+                                            <select name="kyc_status" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold bg-white cursor-pointer">
+                                                @foreach(['belum_verifikasi' => 'Belum verifikasi', 'dokumen_diterima' => 'Dokumen diterima', 'terverifikasi' => 'Terverifikasi', 'ditolak' => 'Ditolak'] as $val => $label)
+                                                    <option value="{{ $val }}" {{ $kyc === $val ? 'selected' : '' }}>{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                            <input type="text" name="kyc_notes" maxlength="1000" placeholder="Catatan (opsional)" value="{{ $user->businessProfile?->kyc_notes }}"
+                                                class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                            <button type="submit" class="w-full py-1.5 bg-slate-900 text-white font-black rounded-lg text-[10px] hover:bg-slate-800 transition-colors">Simpan KYC</button>
+                                        </form>
+                                    </details>
+                                @else
+                                    <span class="text-xs text-slate-300">—</span>
                                 @endif
                             </td>
                             <td class="py-3 px-3">
@@ -124,7 +159,7 @@
                             <td class="py-3 pl-3 text-center font-bold text-slate-800">{{ $user->saved_jobs_count }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="py-10 text-center text-sm font-semibold text-slate-500">Tidak ada pengguna yang cocok.</td></tr>
+                        <tr><td colspan="7" class="py-10 text-center text-sm font-semibold text-slate-500">Tidak ada pengguna yang cocok.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -149,6 +184,10 @@
                     </div>
                     <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-slate-600">
                         <span><i class="fa-solid fa-calendar mr-1 text-slate-400"></i>{{ $user->created_at->translatedFormat('d M Y') }}</span>
+                        @if($user->isPemilikUsaha() && $user->businessProfile)
+                            @php($kycMobile = ['belum_verifikasi' => 'text-slate-400', 'dokumen_diterima' => 'text-amber-600', 'terverifikasi' => 'text-emerald-600', 'ditolak' => 'text-rose-600'][$user->businessProfile->kyc_status] ?? 'text-slate-400')
+                            <span class="{{ $kycMobile }}"><i class="fa-solid fa-shield-halved mr-1"></i>KYC {{ str_replace('_', ' ', $user->businessProfile->kyc_status) }}</span>
+                        @endif
                         @if($user->phone)
                             <span class="font-mono">{{ $user->phone }}</span>
                         @endif

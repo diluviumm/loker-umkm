@@ -107,6 +107,76 @@
             </div>
         </div>
 
+        {{-- F12: Pin lokasi usaha (peta) --}}
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+            <h2 class="text-sm font-extrabold text-slate-900 mb-1 pb-2.5 border-b border-pink-100">
+                <i class="fa-solid fa-map-location-dot text-pink-500 mr-2"></i>Pin Lokasi Usaha
+                <span class="text-slate-400 font-medium text-xs normal-case">(opsional — untuk fitur "terdekat")</span>
+            </h2>
+            <p class="text-xs font-medium text-slate-500 mt-2 mb-3">Klik peta untuk menandai titik usaha, atau gunakan lokasi perangkat. Pin otomatis dipakai loker yang Anda posting dan menampilkan peta di halaman detail.</p>
+
+            <div data-map-picker
+                 data-lat-input="latitude" data-lng-input="longitude"
+                 data-tile-url="{{ config('loker.map.tile_url') }}"
+                 data-attribution="{{ config('loker.map.attribution') }}"
+                 data-default-lat="{{ config('loker.map.default_lat') }}" data-default-lng="{{ config('loker.map.default_lng') }}"
+                 data-zoom="{{ config('loker.map.default_zoom') }}">
+                <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude', $profile->latitude) }}">
+                <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude', $profile->longitude) }}">
+                <div data-map class="w-full h-64 rounded-xl border border-slate-200 relative z-0"></div>
+                <div class="flex flex-wrap items-center gap-2 mt-2.5">
+                    <button type="button" data-map-locate class="px-3.5 py-2 rounded-xl bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 text-[11px] font-black transition-colors">
+                        <i class="fa-solid fa-location-crosshairs mr-1"></i>Gunakan lokasi saya
+                    </button>
+                    <button type="button" data-map-clear class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 text-[11px] font-black transition-colors">
+                        <i class="fa-solid fa-eraser mr-1"></i>Hapus pin
+                    </button>
+                    <span data-map-output class="text-[11px] font-semibold text-slate-400">Belum ada pin.</span>
+                </div>
+            </div>
+            @error('latitude')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
+            @error('longitude')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
+        </div>
+
+        {{-- F13/F41: Foto publik (consent eksplisit) --}}
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+            <h2 class="text-sm font-extrabold text-slate-900 mb-1 pb-2.5 border-b border-pink-100">
+                <i class="fa-solid fa-image text-pink-500 mr-2"></i>Foto Profil Usaha Publik
+            </h2>
+            <p class="text-xs font-medium text-slate-500 mt-2 mb-3">Foto ini (jika disetujui) tampil di <strong>halaman profil usaha publik</strong> — bukan dokumen identitas. Foto "Verifikasi Identitas" di atas tetap privat.</p>
+
+            @if($profile->public_slug)
+                <p class="text-[11px] font-semibold text-slate-500 mb-3">
+                    <i class="fa-solid fa-link text-pink-400 mr-1"></i>Halaman publik Anda:
+                    <a href="{{ route('business.public', $profile->public_slug) }}" target="_blank" rel="noopener" class="text-pink-600 font-bold hover:underline">{{ url('/usaha/' . $profile->public_slug) }}</a>
+                </p>
+            @endif
+
+            @if($profile->foto_publik)
+                <div class="mb-3 relative">
+                    <img src="{{ asset('storage/' . $profile->foto_publik) }}" alt="Foto publik usaha" class="w-full h-32 object-cover rounded-xl border-2 border-emerald-300" loading="lazy">
+                    <span class="absolute top-2 right-2 px-2 py-0.5 bg-emerald-500 text-white text-[10px] font-bold rounded-md"><i class="fa-solid fa-check"></i> Tayang publik</span>
+                </div>
+            @endif
+
+            <label class="flex items-start gap-3 cursor-pointer mb-3">
+                <input type="checkbox" name="tampil_foto_publik" value="1" {{ old('tampil_foto_publik', $profile->foto_publik ? '1' : '0') ? 'checked' : '' }}
+                    class="w-4 h-4 mt-0.5 rounded border-pink-400 text-pink-500 focus:ring-pink-400">
+                <span class="text-xs font-bold text-slate-700">Ya, tampilkan foto usaha saya secara publik di halaman profil usaha</span>
+            </label>
+
+            <label for="foto_publik" class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-pink-300 rounded-xl cursor-pointer hover:bg-pink-50 transition-colors">
+                <div class="text-center px-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-pink-400 text-xl mb-1"></i>
+                    <p class="text-[11px] font-bold text-slate-600">Pilih foto publik (tempat usaha/produk)</p>
+                    <p class="text-[10px] text-slate-400 font-medium">JPG, PNG, WEBP · maks 4MB · otomatis dinormalkan (EXIF dibuang)</p>
+                </div>
+                <input type="file" name="foto_publik" id="foto_publik" accept="image/jpeg,image/png,image/webp" data-filename-target="publik-filename" class="hidden">
+            </label>
+            <p class="text-[11px] text-slate-400 font-medium mt-1.5" id="publik-filename"></p>
+            @error('foto_publik')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
+        </div>
+
         {{-- Media Sosial --}}
         <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
             <h2 class="text-sm font-extrabold text-slate-900 mb-4 pb-2.5 border-b border-pink-100">
@@ -173,7 +243,7 @@
                             <p class="text-[11px] font-bold text-slate-600">Pilih foto selfie + KTP</p>
                             <p class="text-[10px] text-slate-400 font-medium">JPG, PNG, WEBP · maks 4MB</p>
                         </div>
-                        <input type="file" name="foto_selfie_ktp" id="foto_selfie_ktp" accept="image/jpeg,image/png,image/webp" class="hidden">
+                        <input type="file" name="foto_selfie_ktp" id="foto_selfie_ktp" accept="image/jpeg,image/png,image/webp" data-filename-target="selfie-filename" class="hidden">
                     </label>
                     <p class="text-[11px] text-slate-400 font-medium mt-1.5" id="selfie-filename"></p>
                     @error('foto_selfie_ktp')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
@@ -199,11 +269,56 @@
                             <p class="text-[11px] font-bold text-slate-600">Pilih foto usaha</p>
                             <p class="text-[10px] text-slate-400 font-medium">JPG, PNG, WEBP · maks 4MB</p>
                         </div>
-                        <input type="file" name="foto_usaha" id="foto_usaha" accept="image/jpeg,image/png,image/webp" class="hidden">
+                        <input type="file" name="foto_usaha" id="foto_usaha" accept="image/jpeg,image/png,image/webp" data-filename-target="usaha-filename" class="hidden">
                     </label>
                     <p class="text-[11px] text-slate-400 font-medium mt-1.5">Foto tempat usaha / produk Anda — bukan dokumen identitas.</p>
                     <p class="text-[11px] text-slate-400 font-medium mt-1.5" id="usaha-filename"></p>
                     @error('foto_usaha')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
+                </div>
+
+                {{-- F37 KYC: izin usaha / NIB (privat, terenkripsi) --}}
+                <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-2 uppercase tracking-wide">Izin Usaha / NIB <span class="text-slate-400 font-medium normal-case">(opsional — mempercepat verifikasi KYC)</span></label>
+
+                    @if($profile->izin_usaha_path)
+                        <div class="mb-2 p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-3">
+                            <span class="text-xs font-bold text-emerald-800 truncate"><i class="fa-solid fa-file-shield mr-1"></i>Dokumen izin sudah terunggah</span>
+                            <a href="{{ route('documents.show', ['path' => $profile->izin_usaha_path]) }}" target="_blank" rel="noopener"
+                               class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 whitespace-nowrap">
+                                <i class="fa-solid fa-download mr-1"></i>Buka
+                            </a>
+                        </div>
+                    @endif
+
+                    <label for="izin_usaha" class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-pink-300 rounded-xl cursor-pointer hover:bg-pink-50 transition-colors">
+                        <div class="text-center px-2">
+                            <i class="fa-solid fa-file-contract text-pink-400 text-xl mb-1"></i>
+                            <p class="text-[11px] font-bold text-slate-600">Unggah izin usaha / NIB (PDF atau foto)</p>
+                            <p class="text-[10px] text-slate-400 font-medium">Maks 4MB · tersimpan privat & terenkripsi</p>
+                        </div>
+                        <input type="file" name="izin_usaha" id="izin_usaha" accept="application/pdf,image/jpeg,image/png,image/webp" data-filename-target="izin-filename" class="hidden">
+                    </label>
+                    <p class="text-[11px] text-slate-400 font-medium mt-1.5" id="izin-filename"></p>
+                    @error('izin_usaha')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
+
+                    {{-- Status KYC --}}
+                    @php
+                        $kycInfo = [
+                            'belum_verifikasi' => ['bg-slate-100 text-slate-600 border-slate-200', 'fa-circle-minus', 'Belum diverifikasi — unggah selfie+KTP dan/atau izin usaha untuk dimulai'],
+                            'dokumen_diterima'  => ['bg-amber-100 text-amber-800 border-amber-200', 'fa-hourglass-half', 'Dokumen diterima — menunggu tinjauan admin'],
+                            'terverifikasi'     => ['bg-emerald-100 text-emerald-800 border-emerald-200', 'fa-shield-halved', 'Usaha TERVERIFIKASI — badge KYC tampil di profil publik & kartu loker'],
+                            'ditolak'           => ['bg-rose-100 text-rose-800 border-rose-200', 'fa-circle-xmark', 'Verifikasi ditolak — periksa catatan admin dan unggah ulang bila perlu'],
+                        ][$profile->kyc_status] ?? ['bg-slate-100 text-slate-600 border-slate-200', 'fa-circle-minus', '—'];
+                    @endphp
+                    <div class="mt-2.5 p-3 rounded-xl border {{ $kycInfo[0] }} flex items-start gap-2">
+                        <i class="fa-solid {{ $kycInfo[1] }} mt-0.5"></i>
+                        <div class="text-[11px] font-bold">
+                            KYC: {{ $kycInfo[2] }}
+                            @if($profile->kyc_notes)
+                                <span class="block font-medium mt-0.5 opacity-80">Catatan admin: {{ $profile->kyc_notes }}</span>
+                            @endif
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -217,19 +332,40 @@
             </a>
         </div>
     </form>
+
+    {{-- F10: hak data pribadi (UU PDP No. 27/2022) --}}
+    <div class="mt-6 bg-white rounded-2xl p-5 border border-rose-100 shadow-sm">
+        <h2 class="text-sm font-extrabold text-slate-900 mb-1 pb-2.5 border-b border-rose-100">
+            <i class="fa-solid fa-user-shield text-rose-500 mr-2"></i>Data &amp; Privasi Usaha
+        </h2>
+        <p class="text-xs font-medium text-slate-500 mt-2 mb-3">Sesuai UU PDP, Anda berhak mengekspor dan menghapus data pribadi Anda. Menghapus akun owner memerlukan tidak ada loker tersisa.</p>
+        <div class="flex flex-col sm:flex-row gap-2.5 items-start">
+            <a href="{{ route('account.export') }}" class="w-full sm:flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs text-center transition-colors">
+                <i class="fa-solid fa-download mr-1"></i> Unduh Data Saya (JSON)
+            </a>
+            <details class="w-full sm:flex-1 relative">
+                <summary class="w-full py-2.5 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs text-center cursor-pointer list-none transition-colors select-none">
+                    <i class="fa-solid fa-trash-can mr-1"></i> Hapus Akun Permanen
+                </summary>
+                <form action="{{ route('account.destroy') }}" method="POST" data-confirm="HAPUS AKUN? Tindakan ini permanen dan tidak dapat dibatalkan."
+                    class="mt-2 p-4 bg-white rounded-2xl border-2 border-rose-300 shadow-xl space-y-2.5 relative z-30">
+                    @csrf
+                    @method('DELETE')
+                    <p class="text-[11px] font-bold text-rose-800">
+                        Semua data pribadi + usaha dihapus permanen. Anda masih memiliki loker — hapus/tutup semua loker terlebih dahulu (loker aktif/pending memblokir penghapusan).
+                    </p>
+                    <input type="password" name="password" required placeholder="Password (konfirmasi)"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:border-rose-400 focus:outline-none focus:ring-4 focus:ring-rose-100">
+                    <input type="text" name="confirmation" required placeholder="Ketik HAPUS (huruf besar)" pattern="HAPUS"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:border-rose-400 focus:outline-none focus:ring-4 focus:ring-rose-100">
+                    @error('password')<p class="text-rose-600 text-[11px] font-bold">{{ $message }}</p>@enderror
+                    @error('confirmation')<p class="text-rose-600 text-[11px] font-bold">{{ $message }}</p>@enderror
+                    <button type="submit" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-black rounded-xl text-xs transition-colors">
+                        Ya, Hapus Akun Saya
+                    </button>
+                </form>
+            </details>
+        </div>
+    </div>
 </div>
-
-<script>
-    function bindFilePreview(inputId, labelId) {
-        const input = document.getElementById(inputId);
-        const label = document.getElementById(labelId);
-        if (!input || !label) return;
-        input.addEventListener('change', function () {
-            label.textContent = this.files[0]?.name ? '📎 ' + this.files[0].name : '';
-        });
-    }
-
-    bindFilePreview('foto_selfie_ktp', 'selfie-filename');
-    bindFilePreview('foto_usaha', 'usaha-filename');
-</script>
 @endsection

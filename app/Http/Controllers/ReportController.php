@@ -35,6 +35,11 @@ class ReportController extends Controller
             'details.max'     => 'Detail maksimal 1000 karakter.',
         ]);
 
+        // F8: captcha (gated).
+        if (! app(\App\Services\TurnstileService::class)->verify($request->input('cf-turnstile-response'), $request->ip())) {
+            return back()->withErrors(['cf-turnstile-response' => 'Verifikasi captcha gagal.'])->withInput();
+        }
+
         JobReport::create([
             'job_listing_id'  => $job->id,
             'business_profile_id' => $job->businessProfile?->id ?? $job->user?->businessProfile?->id,

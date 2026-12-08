@@ -95,6 +95,57 @@
                     </button>
                 </div>
 
+                <!-- F14: Filter lanjutan (detail) -->
+                <details class="md:col-span-12 group mt-1">
+                    <summary class="cursor-pointer inline-flex items-center gap-1.5 text-[11px] font-bold text-pink-700 select-none list-none">
+                        <i class="fa-solid fa-sliders"></i> Filter lanjutan: mode kerja, pendidikan, pengalaman, gaji
+                        <i class="fa-solid fa-chevron-down text-[9px] transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
+                        <div>
+                            <label for="f-tipe-kerja" class="block text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Mode Kerja</label>
+                            <select id="f-tipe-kerja" name="tipe_kerja"
+                                class="w-full px-3 py-2 bg-pink-50/60 hover:bg-pink-50 focus:bg-white border border-pink-200 rounded-xl text-xs font-semibold text-slate-900 focus:ring-4 focus:ring-pink-200 focus:border-pink-400 outline-none transition-all cursor-pointer">
+                                <option value="">Semua</option>
+                                @foreach(['Onsite', 'Hybrid', 'Remote'] as $opt)
+                                    <option value="{{ $opt }}" {{ ($filters['tipe_kerja'] ?? '') === $opt ? 'selected' : '' }}>{{ $opt }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="f-pendidikan" class="block text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Pendidikan Min.</label>
+                            <select id="f-pendidikan" name="pendidikan"
+                                class="w-full px-3 py-2 bg-pink-50/60 hover:bg-pink-50 focus:bg-white border border-pink-200 rounded-xl text-xs font-semibold text-slate-900 focus:ring-4 focus:ring-pink-200 focus:border-pink-400 outline-none transition-all cursor-pointer">
+                                <option value="">Semua</option>
+                                @foreach(\App\Services\JobFilterService::PENDIDIKAN_OPTIONS as $opt)
+                                    <option value="{{ $opt }}" {{ ($filters['pendidikan'] ?? '') === $opt ? 'selected' : '' }}>{{ $opt }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="f-pengalaman" class="block text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Pengalaman</label>
+                            <select id="f-pengalaman" name="pengalaman"
+                                class="w-full px-3 py-2 bg-pink-50/60 hover:bg-pink-50 focus:bg-white border border-pink-200 rounded-xl text-xs font-semibold text-slate-900 focus:ring-4 focus:ring-pink-200 focus:border-pink-400 outline-none transition-all cursor-pointer">
+                                <option value="">Semua</option>
+                                @foreach(\App\Services\JobFilterService::PENGALAMAN_OPTIONS as $opt)
+                                    <option value="{{ $opt }}" {{ ($filters['pengalaman'] ?? '') === $opt ? 'selected' : '' }}>{{ $opt }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="f-salary" class="block text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">Gaji Minimal</label>
+                            <select id="f-salary" name="salary_min"
+                                class="w-full px-3 py-2 bg-pink-50/60 hover:bg-pink-50 focus:bg-white border border-pink-200 rounded-xl text-xs font-semibold text-slate-900 focus:ring-4 focus:ring-pink-200 focus:border-pink-400 outline-none transition-all cursor-pointer">
+                                <option value="">Semua</option>
+                                @foreach([1000000 => 'Rp 1 jt+', 2000000 => 'Rp 2 jt+', 3000000 => 'Rp 3 jt+', 5000000 => 'Rp 5 jt+', 7000000 => 'Rp 7 jt+', 10000000 => 'Rp 10 jt+'] as $val => $label)
+                                    <option value="{{ $val }}" {{ (int) ($filters['salary_min'] ?? 0) === $val ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <p class="text-[10px] font-medium text-slate-400 mt-2">Loker dengan gaji negosiasi tetap ikut muncul saat filter gaji dipakai.</p>
+                </details>
+
             </form>
         </div>
 
@@ -125,15 +176,25 @@
                     {{ $tipeLabel }}
                 </a>
             @endforeach
-            <form action="{{ route('home') }}" method="GET" class="ml-auto shrink-0">
+            <form action="{{ route('home') }}" method="GET" class="ml-auto shrink-0 flex items-center gap-2">
                 @foreach(request()->except(['sort', 'page']) as $k => $v)
                     @if(is_string($v) && $v !== '')<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
                 @endforeach
-                <select name="sort" onchange="this.form.submit()" aria-label="Urutkan loker" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white border border-pink-200 text-slate-700 cursor-pointer">
+                <select name="sort" aria-label="Urutkan loker" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white border border-pink-200 text-slate-700 cursor-pointer" data-auto-submit>
                     <option value="">Terbaru</option>
                     <option value="populer" {{ request('sort') === 'populer' ? 'selected' : '' }}>Paling Dilihat</option>
                     <option value="lama" {{ request('sort') === 'lama' ? 'selected' : '' }}>Terlama</option>
                 </select>
+                {{-- F12: urutkan terdekat — geolocation hanya saat user menekan tombol --}}
+                <button type="button" data-nearest-sort
+                    class="px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap border transition-all shrink-0 inline-flex items-center gap-1.5 {{ request()->has(['lat', 'lng']) ? 'bg-slate-900 text-white border-slate-900 shadow-md' : 'bg-white text-slate-700 border-pink-200 hover:bg-pink-50' }}">
+                    <i class="fa-solid fa-location-crosshairs {{ request()->has(['lat', 'lng']) ? 'text-white' : 'text-pink-500' }}"></i> Terdekat dari saya
+                </button>
+                @if(request()->has(['lat', 'lng']))
+                    <a href="{{ route('home', request()->except(['lat', 'lng', 'page'])) }}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors shrink-0" title="Hapus filter jarak">
+                        <i class="fa-solid fa-xmark"></i>
+                    </a>
+                @endif
             </form>
         </div>
 
@@ -148,8 +209,38 @@
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Lowongan Kerja Aktif</h2>
             <p class="text-sm text-pink-700 font-semibold mt-1">Loker <strong>Premium</strong> ditampilkan paling atas.</p>
         </div>
-        <div class="text-sm font-bold text-pink-900 bg-white border border-pink-300 px-4 py-2 rounded-xl shadow-sm self-start sm:self-auto flex items-center gap-2">
-            <i class="fa-solid fa-briefcase text-pink-500"></i> {{ $jobs->total() }} lowongan tayang
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+            @if(auth()->check() && auth()->user()->isPelamar())
+                {{-- F15: simpan pencarian beranda sebagai job alert --}}
+                <details class="relative">
+                    <summary class="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-pink-300 text-pink-900 shadow-sm cursor-pointer list-none inline-flex items-center gap-2 hover:bg-pink-50 transition-colors">
+                        <i class="fa-solid fa-bell text-pink-500"></i> Simpan pencarian ini
+                    </summary>
+                    <form action="{{ route('pelamar.alerts.store') }}" method="POST" class="absolute right-0 top-full mt-2 w-72 bg-white p-4 rounded-2xl border border-pink-200 shadow-xl z-30 space-y-2.5">
+                        @csrf
+                        @foreach(request()->except(['page']) as $k => $v)
+                            @if(is_string($v) && $v !== '')<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
+                        @endforeach
+                        <div>
+                            <label for="alert-label" class="block text-[11px] font-bold text-slate-700 mb-1">Nama pencarian</label>
+                            <input type="text" name="label" id="alert-label" required maxlength="100" placeholder="Contoh: Barista Samarinda"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:border-emerald-400 focus:outline-none focus:ring-4 focus:ring-emerald-100">
+                        </div>
+                        <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-600 cursor-pointer">
+                            <input type="checkbox" name="notify_email" value="1" checked class="w-3.5 h-3.5 accent-emerald-600"> Email (saat SMTP aktif)
+                        </label>
+                        <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-600 cursor-pointer">
+                            <input type="checkbox" name="notify_wa" value="1" class="w-3.5 h-3.5 accent-emerald-600"> WhatsApp (saat token Fonnte aktif)
+                        </label>
+                        <button type="submit" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-xs transition-colors">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Pencarian
+                        </button>
+                    </form>
+                </details>
+            @endif
+            <div class="text-sm font-bold text-pink-900 bg-white border border-pink-300 px-4 py-2 rounded-xl shadow-sm flex items-center gap-2">
+                <i class="fa-solid fa-briefcase text-pink-500"></i> {{ $jobs->total() }} lowongan tayang
+            </div>
         </div>
     </div>
 
@@ -199,20 +290,39 @@
                                 <a href="{{ route('jobs.show', $job->slug) }}">{{ $job->posisi }}</a>
                             </h3>
 
-                            <p class="text-sm font-bold text-pink-800 flex items-center gap-1.5 mt-1.5">
-                                <i class="fa-solid fa-store text-pink-500 text-xs"></i>
-                                <span class="truncate">{{ $job->nama_usaha }}</span>
-                            </p>
+                            @if($job->businessProfile?->public_slug)
+                                <p class="text-sm font-bold text-pink-800 flex items-center gap-1.5 mt-1.5">
+                                    <i class="fa-solid fa-store text-pink-500 text-xs"></i>
+                                    <a href="{{ route('business.public', $job->businessProfile->public_slug) }}" class="truncate hover:underline">{{ $job->nama_usaha }}</a>
+                                    @if($job->businessProfile->isKycVerified())
+                                        <span class="shrink-0 inline-flex items-center gap-1 text-[9px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full" title="Usaha terverifikasi admin (KYC)"><i class="fa-solid fa-shield-halved"></i> KYC</span>
+                                    @endif
+                                </p>
+                            @else
+                                <p class="text-sm font-bold text-pink-800 flex items-center gap-1.5 mt-1.5">
+                                    <i class="fa-solid fa-store text-pink-500 text-xs"></i>
+                                    <span class="truncate">{{ $job->nama_usaha }}</span>
+                                </p>
+                            @endif
                         </div>
 
                         <div class="pt-3 border-t border-pink-100 space-y-2 text-xs font-semibold text-slate-700">
                             <div class="flex items-center gap-2">
                                 <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-location-dot"></i></span>
                                 <span class="truncate">{{ $job->lokasi }}</span>
+                                @if(!empty($job->distance_km) && $job->distance_km < PHP_INT_MAX)
+                                    <span class="shrink-0 text-[10px] font-black text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-full">± {{ $job->distance_km }} km</span>
+                                @endif
                             </div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
                                 <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-clock"></i></span>
                                 <span>{{ $job->tipe_pekerjaan }}</span>
+                                @if($job->tipe_kerja && $job->tipe_kerja !== 'Onsite')
+                                    <span class="text-[10px] font-black text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded-full">{{ $job->tipe_kerja }}</span>
+                                @endif
+                                @if($job->user?->phone_verified_at)
+                                    <span class="text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full" title="Kontak WhatsApp pemilik terverifikasi admin"><i class="fa-brands fa-whatsapp mr-0.5"></i>WA Terverifikasi</span>
+                                @endif
                             </div>
                             @if($job->gaji)
                                 <div class="flex items-center gap-2 text-emerald-700">
