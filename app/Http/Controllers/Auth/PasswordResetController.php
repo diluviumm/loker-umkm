@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Auth\Passwords\PasswordBroker;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
 /**
  * F1: lupa password / reset password (alur standar Laravel broker).
@@ -59,7 +61,16 @@ class PasswordResetController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
-        $status = $brokers->reset($request->only('email', 'token', 'password', 'password_confirmation'));
+        // Laravel 12: broker::reset WAJIB callback pembaruan password.
+        $status = $brokers->reset(
+            $request->only('email', 'token', 'password', 'password_confirmation'),
+            function ($user, $password) {
+                $user->forceFill([
+                    'password'      => Hash::make($password),
+                    'remember_token' => Str::random(60),
+                ])->save();
+            }
+        );
 
         if ($status === Password::PASSWORD_RESET) {
             return redirect()->route('login')->with('success', 'Password berhasil diperbarui. Silakan masuk dengan password baru.');
