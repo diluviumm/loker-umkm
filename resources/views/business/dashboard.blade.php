@@ -141,6 +141,11 @@
                                 </span>
 
                                 {{-- Aksi --}}
+                                @if(in_array($loker->status, ['pending', 'aktif', 'ditolak'], true))
+                                    <a href="{{ route('business.jobs.edit', $loker) }}" title="Edit Loker" aria-label="Edit loker" class="px-3.5 py-2.5 bg-slate-50 text-slate-700 font-black rounded-xl text-xs border border-slate-200 hover:bg-slate-100 transition-colors">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
+                                @endif
                                 @if($loker->status === 'aktif')
                                     <a href="{{ route('jobs.show', $loker->slug) }}" target="_blank" title="Lihat Loker" aria-label="Lihat loker" class="px-3.5 py-2.5 bg-blue-50 text-blue-600 font-black rounded-xl text-xs border border-blue-200 hover:bg-blue-100 transition-colors">
                                         <i class="fa-solid fa-eye"></i>

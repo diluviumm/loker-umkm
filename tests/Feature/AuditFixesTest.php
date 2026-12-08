@@ -258,6 +258,67 @@ class AuditFixesTest extends TestCase
         $this->actingAs($other)->post(route('admin.users.verify-phone', $owner))->assertForbidden();
     }
 
+    public function test_pemilik_bisa_edit_lokernya(): void
+    {
+        $owner = $this->owner();
+        $job = $this->makeJob($owner, ['status' => 'pending']);
+
+        $this->actingAs($owner)->get(route('business.jobs.edit', $job))->assertOk();
+
+        $this->actingAs($owner)->put(route('business.jobs.update', $job), [
+            'category_id' => $job->category_id,
+            'posisi' => 'Kasir Senior',
+            'deskripsi' => str_repeat('deskripsi baru ', 5),
+            'lokasi' => 'Samarinda',
+            'tipe_pekerjaan' => 'Full Time',
+        ])->assertRedirect(route('business.dashboard'));
+
+        $this->assertSame('Kasir Senior', $job->fresh()->posisi);
+    }
+
+    public function test_edit_loker_aktif_kembali_pending(): void
+    {
+        $owner = $this->owner();
+        $job = $this->makeJob($owner, ['status' => 'aktif', 'expires_at' => now()->addDays(10), 'approved_at' => now()]);
+
+        $this->actingAs($owner)->put(route('business.jobs.update', $job), [
+            'category_id' => $job->category_id,
+            'posisi' => 'Kasir Senior',
+            'deskripsi' => str_repeat('deskripsi baru ', 5),
+            'lokasi' => 'Samarinda',
+            'tipe_pekerjaan' => 'Full Time',
+        ])->assertRedirect();
+
+        $job->refresh();
+        $this->assertSame('pending', $job->status);
+        $this->assertNull($job->approved_at);
+    }
+
+    public function test_pemilik_lain_tidak_bisa_edit(): void
+    {
+        $owner = $this->owner();
+        $job = $this->makeJob($owner, ['status' => 'pending']);
+        $other = User::factory()->create(['role' => 'pemilik_usaha']);
+
+        $this->actingAs($other)->get(route('business.jobs.edit', $job))->assertForbidden();
+    }
+
+    public function test_filter_tipe_dan_sort(): void
+    {
+        $owner = $this->owner();
+        $this->makeJob($owner, ['status' => 'aktif', 'expires_at' => now()->addDays(5), 'tipe_pekerjaan' => 'Magang', 'posisi' => 'Intern Magang']);
+        $this->makeJob($owner, ['status' => 'aktif', 'expires_at' => now()->addDays(5), 'tipe_pekerjaan' => 'Full Time', 'posisi' => 'Staf Penuh']);
+
+        $this->get(route('home', ['tipe' => 'Magang']))->assertOk()->assertSee('Intern Magang')->assertDontSee('Staf Penuh');
+        $this->get(route('home', ['sort' => 'populer']))->assertOk();
+        $this->get(route('home', ['sort' => 'lama']))->assertOk();
+    }
+
+    public function test_faq_tampil(): void
+    {
+        $this->get(route('faq'))->assertOk()->assertSee('Pusat Bantuan');
+    }
+
     public function test_admin_users_page_shows_verify_button(): void
     {
         $admin = User::factory()->create(['role' => 'super_admin']);

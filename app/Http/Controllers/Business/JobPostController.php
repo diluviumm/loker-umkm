@@ -88,6 +88,70 @@ class JobPostController extends Controller
             ->with('success', "Loker '{$posisi}' berhasil dikirim dan menunggu persetujuan admin.");
     }
 
+    public function edit(JobListing $job)
+    {
+        if ((int) $job->user_id !== (int) auth()->id()) {
+            abort(403, 'Anda bukan pemilik loker ini.');
+        }
+
+        $categories = Category::orderBy('nama')->get();
+        $user       = auth()->user();
+        $profile    = $user->businessProfile;
+
+        return view('business.edit-job', compact('job', 'categories', 'user', 'profile'));
+    }
+
+    public function update(Request $request, JobListing $job)
+    {
+        if ((int) $job->user_id !== (int) auth()->id()) {
+            abort(403, 'Anda bukan pemilik loker ini.');
+        }
+
+        if (! in_array($job->status, ['pending', 'aktif', 'ditolak'], true)) {
+            return back()->with('error', 'Loker kadaluarsa/tertutup tidak bisa diedit. Ajukan perpanjangan dulu.');
+        }
+
+        $request->validate([
+            'category_id'    => 'required|exists:categories,id',
+            'posisi'         => 'required|string|max:255',
+            'deskripsi'      => 'required|string|min:30',
+            'syarat'         => 'nullable|string',
+            'lokasi'         => 'required|string|in:' . implode(',', config('wilayah.kota')),
+            'tipe_pekerjaan' => 'required|in:Full Time,Part Time,Freelance,Magang',
+            'gaji'           => 'nullable|string|max:100',
+        ], [
+            'category_id.required'    => 'Kategori wajib dipilih.',
+            'posisi.required'         => 'Posisi wajib diisi.',
+            'deskripsi.required'      => 'Deskripsi pekerjaan wajib diisi.',
+            'deskripsi.min'           => 'Deskripsi minimal 30 karakter.',
+            'lokasi.required'         => 'Lokasi wajib dipilih.',
+            'lokasi.in'               => 'Lokasi harus kota/kabupaten di Kalimantan Timur.',
+            'tipe_pekerjaan.required' => 'Tipe pekerjaan wajib dipilih.',
+            'tipe_pekerjaan.in'       => 'Tipe pekerjaan tidak valid.',
+        ]);
+
+        $wasAktif = $job->status === 'aktif';
+
+        $job->update([
+            'category_id'    => $request->input('category_id'),
+            'posisi'         => $request->string('posisi')->toString(),
+            'deskripsi'      => $request->input('deskripsi'),
+            'syarat'         => $request->input('syarat'),
+            'lokasi'         => $request->input('lokasi'),
+            'tipe_pekerjaan' => $request->input('tipe_pekerjaan'),
+            'gaji'           => $request->input('gaji'),
+            'nomor_wa'       => auth()->user()->phone ?: $job->nomor_wa,
+            // Perubahan pada loker yang tayang wajib ditinjau ulang admin.
+            'status'         => $wasAktif ? 'pending' : $job->status,
+            'approved_at'    => $wasAktif ? null : $job->approved_at,
+        ]);
+
+        return redirect()->route('business.dashboard')
+            ->with('success', $wasAktif
+                ? 'Loker diperbarui dan menunggu persetujuan ulang admin sebelum tayang kembali.'
+                : 'Loker berhasil diperbarui.');
+    }
+
     public function destroy(JobListing $job)
     {
         if ((int) $job->user_id !== (int) auth()->id()) {

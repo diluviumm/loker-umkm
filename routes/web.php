@@ -87,6 +87,8 @@ Route::middleware(['auth', 'role:pemilik_usaha'])->prefix('usaha')->name('busine
     Route::post('/loker/{job}/renew', [JobPostController::class, 'renew'])->name('jobs.renew');
     Route::post('/loker/{job}/close', [JobPostController::class, 'close'])->name('jobs.close');
     Route::post('/loker/{job}/premium', [JobPostController::class, 'requestPremium'])->name('jobs.premium.request');
+    Route::get('/loker/{job}/edit', [JobPostController::class, 'edit'])->name('jobs.edit');
+    Route::put('/loker/{job}', [JobPostController::class, 'update'])->name('jobs.update');
 });
 
 // ─── PELAMAR (pencari kerja) ───────────────────────────────────────────
@@ -127,3 +129,6 @@ Route::get('/dokumen/{path}', [DocumentController::class, 'show'])
     ->where('path', '.*')
     ->middleware('auth')
     ->name('documents.show');
+
+// ─── FAQ / Bantuan ────────────────────────────────────────────────────
+Route::view('/faq', 'legal.faq')->name('faq');

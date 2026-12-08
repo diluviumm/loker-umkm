@@ -237,9 +237,9 @@
             <div class="border-t border-slate-800 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 font-medium">
                 <p>&copy; {{ date('Y') }} Info Loker UMKM. Dibuat untuk kemajuan UMKM Indonesia.</p>
                 <div class="flex items-center gap-5">
-                    <span>Privasi</span>
-                    <span>Ketentuan</span>
-                    <span>Bantuan</span>
+                    <a href="{{ route('legal.privacy') }}" class="hover:text-pink-300 transition-colors">Privasi</a>
+                    <a href="{{ route('legal.terms') }}" class="hover:text-pink-300 transition-colors">Ketentuan</a>
+                    <a href="{{ route('faq') }}" class="hover:text-pink-300 transition-colors">Bantuan</a>
                 </div>
             </div>
         </div>

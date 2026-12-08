@@ -38,6 +38,18 @@ class HomeController extends Controller
             $query->where('lokasi', 'like', "%{$lokasi}%");
         }
 
+        // Filter tipe pekerjaan (opsional, tidak mengubah tampilan default).
+        if ($request->filled('tipe') && in_array($request->string('tipe')->toString(), ['Full Time', 'Part Time', 'Freelance', 'Magang'], true)) {
+            $query->where('tipe_pekerjaan', $request->string('tipe')->toString());
+        }
+
+        // Urutan opsional; default tetap urutan tayang yang sudah ada.
+        match ($request->string('sort')->toString()) {
+            'populer' => $query->orderByDesc('views_count'),
+            'lama'    => $query->oldest(),
+            default   => null,
+        };
+
         $jobs = $query->paginate(12)->withQueryString();
 
         // Jumlah loker per kategori harus sama dengan yang benar-benar tayang.

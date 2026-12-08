@@ -118,6 +118,25 @@
             </a>
         @endforeach
 
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar mt-3 max-w-7xl mx-auto px-1">
+            @foreach(['' => 'Semua Tipe', 'Full Time' => 'Full Time', 'Part Time' => 'Part Time', 'Freelance' => 'Freelance', 'Magang' => 'Magang'] as $tipeVal => $tipeLabel)
+                <a href="{{ route('home', array_merge(request()->except(['tipe', 'page']), $tipeVal !== '' ? ['tipe' => $tipeVal] : [])) }}"
+                   class="px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap border transition-all shrink-0 {{ (request('tipe') === $tipeVal || ($tipeVal === '' && ! request('tipe'))) ? 'bg-slate-900 text-white border-slate-900 shadow-md' : 'bg-white text-slate-700 border-pink-200 hover:bg-pink-50' }}">
+                    {{ $tipeLabel }}
+                </a>
+            @endforeach
+            <form action="{{ route('home') }}" method="GET" class="ml-auto shrink-0">
+                @foreach(request()->except(['sort', 'page']) as $k => $v)
+                    @if(is_string($v) && $v !== '')<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
+                @endforeach
+                <select name="sort" onchange="this.form.submit()" aria-label="Urutkan loker" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white border border-pink-200 text-slate-700 cursor-pointer">
+                    <option value="">Terbaru</option>
+                    <option value="populer" {{ request('sort') === 'populer' ? 'selected' : '' }}>Paling Dilihat</option>
+                    <option value="lama" {{ request('sort') === 'lama' ? 'selected' : '' }}>Terlama</option>
+                </select>
+            </form>
+        </div>
+
     </div>
 </section>
 
