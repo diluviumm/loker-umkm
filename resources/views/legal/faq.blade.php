@@ -46,7 +46,7 @@
             ] as $i => [$step, $desc])
                 <li class="flex gap-3">
                     <span class="shrink-0 w-6 h-6 rounded-full bg-pink-100 text-pink-700 text-xs font-black flex items-center justify-center border border-pink-200">{{ $i + 1 }}</span>
-                    <span><strong class="text-slate-900">{!! $step !!}</strong> {!! $desc !!}</span>
+                    <span><strong class="text-slate-900 block mb-0.5">{!! $step !!}</strong><span class="block">{!! $desc !!}</span></span>
                 </li>
             @endforeach
         </ol>
