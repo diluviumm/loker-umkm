@@ -385,10 +385,34 @@ document.addEventListener('click', (event) => {
 
 const faqSearchInput = document.getElementById('faq-search');
 if (faqSearchInput) {
+    // QA-v2 (9 Des): scope filter hanya ke kontainer FAQ — jangan ikut
+    // menyembunyikan <details> cookie banner di semua halaman.
+    const faqContainer = faqSearchInput.parentElement?.parentElement;
     faqSearchInput.addEventListener('input', () => {
         const q = faqSearchInput.value.trim().toLowerCase();
-        document.querySelectorAll('details').forEach((d) => {
+        (faqContainer ?? document).querySelectorAll('details').forEach((d) => {
             d.style.display = !q || d.textContent.toLowerCase().includes(q) ? '' : 'none';
         });
     });
 }
+
+// ── 12) QA-v2 #2 (9 Des): sticky bar di ATAS cookie banner kunjungan pertama ──
+// Tinggi banner → CSS var --cookie-banner-h; bar jobs/show memakai
+// bottom-[var(--cookie-banner-h,0px)] → otomatis turun setelah consent.
+const syncCookieBannerOffset = () => {
+    const banner = document.querySelector('[data-cookie-banner-root]');
+    const visible = banner && getComputedStyle(banner).display !== 'none';
+    document.documentElement.style.setProperty('--cookie-banner-h', visible ? banner.offsetHeight + 'px' : '0px');
+};
+document.addEventListener('DOMContentLoaded', () => {
+    syncCookieBannerOffset();
+    setTimeout(syncCookieBannerOffset, 400); // setelah Alpine init + x-cloak dilepas
+    const banner = document.querySelector('[data-cookie-banner-root]');
+    banner?.querySelector('details')?.addEventListener('toggle', syncCookieBannerOffset);
+});
+window.addEventListener('resize', syncCookieBannerOffset);
+document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-cookie-consent-btn]')) {
+        setTimeout(syncCookieBannerOffset, 250); // banner sedang transisi show=false
+    }
+});

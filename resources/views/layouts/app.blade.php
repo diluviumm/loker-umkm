@@ -63,6 +63,13 @@
                     <div x-show="mobileNav" x-cloak class="sm:hidden fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Menu navigasi">
                         <div class="absolute inset-0 bg-slate-900/40" @click="mobileNav = false"></div>
                         <div class="absolute top-0 right-0 h-full w-72 max-w-[85vw] bg-white shadow-2xl p-5 flex flex-col gap-1 overflow-y-auto">
+                            {{-- QA-v2 #3 (9 Des): tombol tutup × (target sentuh 44px) --}}
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-black text-slate-900 uppercase tracking-wider">Menu</span>
+                                <button type="button" @click="mobileNav = false" aria-label="Tutup menu" class="w-11 h-11 -mr-2 -mt-2 rounded-xl inline-flex items-center justify-center text-slate-400 hover:text-pink-600 hover:bg-pink-50 transition-all">
+                                    <i class="fa-solid fa-xmark text-lg"></i>
+                                </button>
+                            </div>
                             <a href="{{ route('home') }}" @click="mobileNav = false" class="px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-pink-50 transition-all flex items-center gap-2.5"><i class="fa-solid fa-house text-pink-500 w-4"></i> Beranda</a>
                             @auth
                                 @if(auth()->user()->isSuperAdmin())

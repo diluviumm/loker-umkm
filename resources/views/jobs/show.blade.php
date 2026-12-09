@@ -483,8 +483,10 @@
 
 </div>
 
-{{-- G2 (9 Des): sticky apply bar mobile — CTA utama selalu terlihat saat scroll --}}
-<div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-pink-200 p-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+{{-- G2 (9 Des): sticky apply bar mobile — CTA utama selalu terlihat saat scroll.
+     QA-v2 #2: posisi mengikuti tinggi cookie banner (var --cookie-banner-h, app.js §12)
+     sehingga tidak tertutup pada kunjungan pertama; turun ke bottom-0 setelah consent. --}}
+<div class="sticky-apply-bar lg:hidden fixed bottom-[var(--cookie-banner-h,0px)] inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-pink-200 p-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
     <a href="#quick-contact" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-black rounded-xl text-sm shadow-lg shadow-pink-500/30 transition-all">
         <i class="fa-solid fa-paper-plane"></i> Lamar Sekarang
     </a>

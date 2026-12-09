@@ -3,6 +3,7 @@
 <div x-data="{ show: false, init() { this.show = !localStorage.getItem('lokerumkm_cookie_consent'); } }"
      x-show="show" x-cloak
      class="fixed bottom-0 inset-x-0 z-[60] p-3 sm:p-4"
+     data-cookie-banner-root
      role="region" aria-label="Pemberitahuan cookie">
     <div class="max-w-3xl mx-auto bg-slate-900 text-slate-100 rounded-2xl shadow-2xl border border-slate-700 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-3">
         <div class="flex-1">
@@ -18,6 +19,7 @@
             </p>
         </div>
         <button type="button"
+                data-cookie-consent-btn
                 @click="localStorage.setItem('lokerumkm_cookie_consent', '1'); show = false"
                 class="shrink-0 px-5 py-2.5 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white text-xs font-black rounded-xl transition-all">
             Mengerti
