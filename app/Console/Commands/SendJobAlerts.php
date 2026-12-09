@@ -28,7 +28,7 @@ class SendJobAlerts extends Command
 
         SavedSearch::where('active', true)
             ->with('user')
-            ->chunkById(50, function ($searches) use ($filters, $gateway, &$sent) {
+            ->chunkById(50, function ($searches) use ($filters, $gateway, $push, &$sent) {
                 foreach ($searches as $search) {
                     if (! $search->user) {
                         continue;

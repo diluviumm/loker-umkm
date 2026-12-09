@@ -141,8 +141,9 @@ Route::middleware('auth')->group(function () {
 // ─── BUSINESS OWNER (+ STAFF — scope di controller via canManageJob) ──
 Route::middleware(['auth', 'role:pemilik_usaha'])->prefix('usaha')->name('business.')->group(function () {
     Route::get('/dashboard', [BusinessDashboard::class, 'index'])->name('dashboard');
-    // B6 (9 Des): laporan performa per owner/staff.
-    Route::get('/staf', [BusinessDashboard::class, 'staffPerformance'])->name('staff-performance');
+    // B6 (9 Des): laporan performa per owner/staff. URI beda dari /staf
+    // (milik business.members) agar tidak tabrakan.
+    Route::get('/performa-staf', [BusinessDashboard::class, 'staffPerformance'])->name('staff-performance');
 
     Route::get('/profil', [BusinessProfile::class, 'edit'])->name('profile.edit');
     Route::post('/profil', [BusinessProfile::class, 'update'])

@@ -181,6 +181,8 @@ class Wave2BatchTest extends TestCase
         ]);
 
         $resp->assertRedirect();
+        $resp->assertSessionHasNoErrors();
+        $user->load('seekerProfile');
         $path = $user->seekerProfile?->portfolio_path;
         $this->assertNotNull($path, 'portfolio_path harus terisi');
         $this->assertTrue(Storage::disk('local')->exists($path), 'file harus ada di disk lokal (vault)');
@@ -243,6 +245,13 @@ class Wave2BatchTest extends TestCase
 
         \App\Models\JobStatDaily::create(['job_listing_id' => $jobOwner->id, 'date' => now()->toDateString(), 'views' => 10, 'clicks' => 4, 'applications' => 2]);
         \App\Models\JobStatDaily::create(['job_listing_id' => $jobStaff->id, 'date' => now()->toDateString(), 'views' => 5, 'clicks' => 1, 'applications' => 1]);
+
+        // 2 lamaran NYATA pada loker owner — controller menghitung baris
+        // applications (sumber kebenaran), bukan kolom aplikasi job_stat_daily.
+        foreach (['satu@loker.test', 'dua@loker.test'] as $em) {
+            $pel = $this->pelamar(['email' => $em]);
+            Application::create(['job_listing_id' => $jobOwner->id, 'user_id' => $pel->id]);
+        }
 
         // Tamu → login.
         $this->get(route('business.staff-performance'))->assertRedirect();
