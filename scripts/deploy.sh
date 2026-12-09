@@ -20,6 +20,9 @@ rsync -a --exclude vendor --exclude node_modules --exclude .git --exclude storag
   --exclude .env --exclude 'database/*.sqlite' --exclude bootstrap/cache \
   --exclude '.phpunit.result.cache' --exclude '.jspace' ./ dilu:/srv/loker-umkm/
 
+echo "==> [2b/6] cleanup aset build tak direferensi (arsip + hapus — C8)"
+ssh dilu 'bash /srv/loker-umkm/scripts/clean-build-server.sh || echo "    cleanup dilewati (gagal / tidak ada yang usang)"'
+
 echo "==> [3/6] composer install + migrate + cache + reload fpm di server"
 ssh dilu 'cd /srv/loker-umkm && \
   composer install --no-dev --optimize-autoloader --no-interaction --quiet && \

@@ -33,6 +33,48 @@
         </div>
     </section>
 
+    {{-- A1+A4 (9 Des): panduan melamar 5 langkah + statistik platform ringkas --}}
+    <section class="bg-white rounded-2xl border border-pink-200/80 shadow-sm p-5">
+        <h2 class="text-base font-extrabold text-slate-900 mb-3"><i class="fa-solid fa-route text-pink-500 mr-2"></i>Cara Melamar — 5 Langkah</h2>
+        <ol class="space-y-2.5 text-sm text-slate-700 font-medium">
+            @foreach([
+                ['Daftar &amp; isi profil', 'Buat akun pencari kerja, lengkapi profil (pendidikan, pengalaman, ekspektasi gaji) agar lamaran lebih dipercaya pemilik usaha.'],
+                ['Cari &amp; filter lowongan', 'Gunakan pencarian, filter kota/kategori/tipe kerja/gaji, atau fitur "Terdekat dari saya" di beranda.'],
+                ['Lamar sekali klik', 'Di halaman loker klik tombol lamar — lamaran otomatis terkirim ke owner. Beberapa loker juga bisa langsung dihubungi via WhatsApp.'],
+                ['Pantau status lamaran', 'Menu "Lamaran Saya" menampilkan status: Menunggu, Diproses, Diterima, atau Ditolak — plus catatan dari employer.'],
+                ['Siap dihubungi owner', 'Owner akan menghubungi via WhatsApp/telepon bila lamaran lanjut. Nyalakan notifikasi (lonceng) agar tidak ketinggalan update.'],
+            ] as $i => [$step, $desc])
+                <li class="flex gap-3">
+                    <span class="shrink-0 w-6 h-6 rounded-full bg-pink-100 text-pink-700 text-xs font-black flex items-center justify-center border border-pink-200">{{ $i + 1 }}</span>
+                    <span><strong class="text-slate-900">{!! $step !!}</strong> {!! $desc !!}</span>
+                </li>
+            @endforeach
+        </ol>
+        @php
+            // A4: statistik aggregate saja (tanpa data pribadi), di-cache 10 menit.
+            $faqStats = cache()->remember('faq-public-stats', 600, function () {
+                $apps = \App\Models\Application::count();
+                $reviewed = \App\Models\Application::where('status', '!=', 'menunggu')->count();
+                return [
+                    'jobs' => \App\Models\JobListing::where('status', 'aktif')->count(),
+                    'apps' => $apps,
+                    'pct'  => $apps > 0 ? (int) round($reviewed / $apps * 100) : null,
+                ];
+            });
+        @endphp
+        @if($faqStats['jobs'] > 0)
+            <div class="mt-4 pt-3 border-t border-pink-100 flex flex-wrap gap-x-5 gap-y-1.5 text-[11px] font-bold text-slate-600">
+                <span><i class="fa-solid fa-briefcase text-pink-400 mr-1"></i>{{ number_format($faqStats['jobs']) }} loker aktif tayang</span>
+                @if($faqStats['apps'] > 0)
+                    <span><i class="fa-solid fa-paper-plane text-pink-400 mr-1"></i>{{ number_format($faqStats['apps']) }} lamaran terkirim via platform</span>
+                @endif
+                @if($faqStats['pct'] !== null)
+                    <span><i class="fa-solid fa-check-double text-emerald-500 mr-1"></i>{{ $faqStats['pct'] }}% lamaran sudah ditindak owner</span>
+                @endif
+            </div>
+        @endif
+    </section>
+
     <section>
         <h2 class="text-base font-extrabold text-slate-900 mb-3"><i class="fa-solid fa-store text-pink-500 mr-2"></i>Untuk Pemilik Usaha</h2>
         <div class="space-y-2.5">

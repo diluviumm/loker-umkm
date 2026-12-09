@@ -159,6 +159,7 @@ Route::middleware(['auth', 'role:pemilik_usaha'])->prefix('usaha')->name('busine
     Route::post('/loker/{job}/submit-draft', [JobPostController::class, 'submitDraft'])->name('jobs.submit-draft');
     Route::get('/lamaran', [ApplicationInboxController::class, 'index'])->name('applications.index');
     Route::post('/lamaran/{application}/status', [ApplicationInboxController::class, 'updateStatus'])->name('applications.status');
+    Route::post('/lamaran/{application}/star', [ApplicationInboxController::class, 'star'])->name('applications.star');
     Route::get('/loker/{job}/edit', [JobPostController::class, 'edit'])->name('jobs.edit');
     Route::put('/loker/{job}', [JobPostController::class, 'update'])
         ->middleware('throttle:30,60')

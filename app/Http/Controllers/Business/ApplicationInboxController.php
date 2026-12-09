@@ -29,6 +29,12 @@ class ApplicationInboxController extends Controller
             $query->where('status', $status);
         }
 
+        // B5 (9 Des): filter shortlist (bintang) — ?star=1.
+        $star = $request->boolean('star');
+        if ($star) {
+            $query->where('starred', true);
+        }
+
         $applications = $query->latest()->paginate(15)->withQueryString();
 
         $stats = [
@@ -38,7 +44,25 @@ class ApplicationInboxController extends Controller
             'ditolak'  => $inboxJobs()->where('status', 'ditolak')->count(),
         ];
 
-        return view('business.applications', compact('applications', 'stats', 'status'));
+        return view('business.applications', compact('applications', 'stats', 'status', 'star'));
+    }
+
+    /**
+     * B5 (9 Des): toggle shortlist (bintang) pelamar — hanya owner/staff
+     * loker terkait. Catatan employer (catatan_employer) sudah ada di form status.
+     */
+    public function star(Request $request, Application $application)
+    {
+        if (! $this->canManageJob($application->job)) {
+            abort(403, 'Loker ini bukan milik usaha Anda.');
+        }
+
+        $application->starred = ! $application->starred;
+        $application->save();
+
+        return back()->with('success', $application->starred
+            ? 'Pelamar ditandai shortlist.'
+            : 'Tanda shortlist dilepas.');
     }
 
     public function updateStatus(Request $request, Application $application)

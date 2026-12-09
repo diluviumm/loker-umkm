@@ -293,6 +293,9 @@
                             @if($job->businessProfile?->public_slug)
                                 <p class="text-sm font-bold text-pink-800 flex items-center gap-1.5 mt-1.5">
                                     <i class="fa-solid fa-store text-pink-500 text-xs"></i>
+                                    @if(filled($job->businessProfile->foto_publik))
+                                        <img src="{{ asset('storage/' . $job->businessProfile->foto_publik) }}" alt="Logo {{ $job->nama_usaha }}" loading="lazy" class="w-5 h-5 rounded-full object-cover border border-pink-200 shrink-0">
+                                    @endif
                                     <a href="{{ route('business.public', $job->businessProfile->public_slug) }}" class="truncate hover:underline">{{ $job->nama_usaha }}</a>
                                     @if($job->businessProfile->isKycVerified())
                                         <span class="shrink-0 inline-flex items-center gap-1 text-[9px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full" title="Usaha terverifikasi admin (KYC)"><i class="fa-solid fa-shield-halved"></i> KYC</span>

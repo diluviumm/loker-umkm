@@ -25,6 +25,11 @@ class Kernel extends ConsoleKernel
             ->hourly()
             ->withoutOverlapping();
 
+        // B2 (9 Des): pengingat loker kedaluwarsa H-3 (sekali per loker).
+        $schedule->command('loker:remind-expiry')
+            ->dailyAt('07:00')
+            ->withoutOverlapping();
+
         // F38/F28: proses queue database (webhook, notifikasi) tiap 5 menit.
         $schedule->command('queue:work --stop-when-empty --max-time=240')
             ->everyFiveMinutes()

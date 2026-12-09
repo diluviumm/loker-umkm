@@ -20,6 +20,7 @@ class Application extends Model
         'status',
         'catatan_employer',
         'reviewed_at',
+        'starred', // B5 (9 Des): shortlist pelamar oleh owner/staff.
     ];
 
     protected $casts = [

@@ -17,7 +17,7 @@ class HomeController extends Controller
         $filters = $filterService->sanitize($request->all());
 
         $query = JobListing::aktif()
-            ->with(['category', 'user:id,phone_verified_at', 'businessProfile:id,nama_usaha,public_slug,kyc_status']);
+            ->with(['category', 'user:id,phone_verified_at', 'businessProfile:id,nama_usaha,public_slug,kyc_status,foto_publik']);
 
         $filterService->apply($query, $filters);
 

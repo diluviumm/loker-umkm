@@ -47,6 +47,20 @@
     </div>
 </section>
 
+{{-- A3 (9 Des): insight gaji ringkas dari data loker aktif --}}
+@if(isset($salary) && $salary && $salary->n > 0)
+    <section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div class="bg-white rounded-2xl border border-pink-200/80 shadow-sm p-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-bold text-slate-700">
+            <span class="inline-flex items-center gap-2 text-pink-800">
+                <i class="fa-solid fa-chart-line text-pink-500"></i>
+                Insight gaji {{ $jenis === 'kota' ? 'di ' . $judul : 'bidang ' . $judul }}:
+            </span>
+            <span><i class="fa-solid fa-money-bill-wave text-emerald-500 mr-1.5"></i>Rata-rata Rp {{ number_format($salary->avg_min, 0, ',', '.') }} – Rp {{ number_format($salary->avg_max, 0, ',', '.') }}</span>
+            <span class="text-slate-400 font-semibold">dari {{ number_format($salary->n) }} loker dengan rentang gaji terisi</span>
+        </div>
+    </section>
+@endif
+
 {{-- Grid loker --}}
 <section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">

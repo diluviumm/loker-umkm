@@ -39,6 +39,12 @@
     @if($status !== '')
         <div class="mb-4"><a href="{{ route('business.applications.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-pink-600"><i class="fa-solid fa-filter-circle-xmark"></i>Hapus filter ({{ $status }})</a></div>
     @endif
+    {{-- B5 (9 Des): chip filter shortlist --}}
+    @if($star ?? false)
+        <div class="mb-4"><a href="{{ route('business.applications.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:text-amber-700"><i class="fa-solid fa-star"></i> Filter shortlist aktif — klik untuk menampilkan semua lamaran</a></div>
+    @else
+        <div class="mb-4"><a href="{{ route('business.applications.index', array_filter(['status' => $status !== '' ? $status : null, 'star' => 1])) }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-amber-600 transition-colors"><i class="fa-regular fa-star"></i> Tampilkan hanya shortlist (★)</a></div>
+    @endif
 
     <div class="bg-white rounded-2xl border border-pink-200/80 shadow-sm overflow-hidden">
         @if($applications->isEmpty())
@@ -69,7 +75,9 @@
                                     Melamar <strong class="text-pink-700">{{ $app->job?->posisi }}</strong> · {{ $app->job?->nama_usaha }} · {{ $app->created_at->translatedFormat('d M Y H:i') }}
                                 </p>
                                 @if($app->user?->seekerProfile)
-                                    @php($sp = $app->user->seekerProfile)
+                                    @php
+                                        $sp = $app->user->seekerProfile;
+                                    @endphp
                                     {{-- F18: data pendukung pelamar (headline, kota, pendidikan, pengalaman, availability, ekspektasi gaji) --}}
                                     <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px] font-bold">
                                         @if($sp->headline)
@@ -115,7 +123,42 @@
                                 @endif
                             </div>
 
-                            <div class="shrink-0 w-full lg:w-64">
+                            <div class="shrink-0 w-full lg:w-64 space-y-3">
+                                {{-- B5 (9 Des): shortlist (bintang) --}}
+                                <form action="{{ route('business.applications.star', $app) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black border transition-all {{ $app->starred ? 'bg-amber-50 border-amber-300 text-amber-700 hover:bg-amber-100' : 'bg-white border-slate-200 text-slate-500 hover:border-amber-300 hover:text-amber-600' }}" title="{{ $app->starred ? 'Lepas tanda shortlist' : 'Tandai sebagai shortlist' }}">
+                                        <i class="fa-solid fa-star{{ $app->starred ? '' : ' text-slate-300' }}"></i> {{ $app->starred ? 'Shortlist' : 'Tandai Shortlist' }}
+                                    </button>
+                                </form>
+
+                                {{-- B1 (9 Des): balasan cepat via WhatsApp — deep link wa.me, tanpa dependensi gateway --}}
+                                @if($app->user?->phone)
+                                    @php
+                                        $wa = preg_replace('/\D/', '', ltrim((string) $app->user->phone, '+'));
+                                        if (str_starts_with($wa, '0')) {
+                                            $wa = '62' . substr($wa, 1);
+                                        }
+                                        $nm = $app->user->name ?? 'Pelamar';
+                                        $ps = $app->job?->posisi ?? 'posisi yang dilamar';
+                                        $us = $app->job?->nama_usaha ?? 'usaha kami';
+                                        $templates = [
+                                            ['Terima', 'Halo ' . $nm . ', lamaran Anda untuk ' . $ps . ' di ' . $us . ' sudah kami terima. Kami akan meninjau dan menghubungi Anda. Terima kasih!', 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'],
+                                            ['Proses', 'Halo ' . $nm . ', lamaran Anda untuk ' . $ps . ' sedang kami proses. Mohon menunggu informasi selanjutnya ya.', 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100'],
+                                            ['Interview', 'Halo ' . $nm . ', lamaran Anda untuk ' . $ps . ' di ' . $us . ' kami undang ke tahap interview. Balas pesan ini untuk konfirmasi waktu.', 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'],
+                                            ['Tidak lanjut', 'Halo ' . $nm . ', terima kasih sudah melamar di ' . $us . '. Mohon maaf, untuk saat ini kami belum bisa melanjutkan lamaran Anda untuk ' . $ps . '. Semoga sukses!', 'bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100'],
+                                        ];
+                                    @endphp
+                                    <div>
+                                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1.5">Balas via WhatsApp</p>
+                                        <div class="flex flex-wrap gap-1.5">
+                                            @foreach($templates as [$lbl, $msg, $cls])
+                                                <a href="https://wa.me/{{ $wa }}?text={{ rawurlencode($msg) }}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg border text-[10px] font-black transition-colors {{ $cls }}"><i class="fa-brands fa-whatsapp mr-1"></i>{{ $lbl }}</a>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+
                                 <form action="{{ route('business.applications.status', $app) }}" method="POST" class="space-y-2">
                                     @csrf
                                     <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide">Ubah status</label>

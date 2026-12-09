@@ -40,10 +40,13 @@ class JobDetailController extends Controller
             ? $job->applications()->where('user_id', auth()->id())->first()
             : null;
 
-        // Rekomendasi loker serupa dari kategori yang sama.
+        // A2 (9 Des): prioritas kota yang sama, lalu terbaru; eager load kategori.
         $relatedJobs = JobListing::aktif()
+            ->with('category')
             ->where('id', '!=', $job->id)
             ->when($job->category_id, fn ($q) => $q->where('category_id', $job->category_id))
+            ->orderByRaw('CASE WHEN lokasi = ? THEN 0 ELSE 1 END', [$job->lokasi])
+            ->latest()
             ->limit(3)
             ->get();
 
