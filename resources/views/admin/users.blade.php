@@ -116,6 +116,10 @@
                                     <span class="px-2 py-1 rounded-lg {{ $kycBadge[0] }} text-[10px] font-black uppercase inline-flex items-center gap-1" title="{{ $user->businessProfile?->nama_usaha ?? 'Profil usaha' }}">
                                         <i class="fa-solid {{ $kycBadge[1] }}"></i>{{ $kycBadge[2] }}
                                     </span>
+                                    @if($user->businessProfile?->foto_owner)
+                                        <a href="{{ route('documents.show', ['path' => $user->businessProfile->foto_owner]) }}" target="_blank" rel="noopener"
+                                           class="ml-1 text-indigo-600 hover:text-indigo-800" title="Lihat foto owner (review KYC)"><i class="fa-solid fa-image"></i></a>
+                                    @endif
                                     <details class="mt-1 relative">
                                         <summary class="text-[10px] font-bold text-pink-600 cursor-pointer list-none select-none">Ubah</summary>
                                         <form method="POST" action="{{ route('admin.users.kyc', $user) }}" class="mt-1 p-2.5 bg-white rounded-xl border border-pink-200 shadow-lg space-y-1.5 w-56 relative z-30">

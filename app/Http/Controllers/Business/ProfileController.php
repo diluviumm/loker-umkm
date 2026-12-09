@@ -41,6 +41,9 @@ class ProfileController extends Controller
             'foto_publik'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
             'tampil_foto_publik' => 'nullable|boolean',
             'izin_usaha'         => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:4096',
+            // F41 (9 Des): foto owner (vault privat) + consent sajian publik.
+            'foto_owner'         => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'tampil_foto_owner'  => 'nullable|boolean',
         ], [
             'nama_pemilik.required' => 'Nama pemilik wajib diisi.',
             'nama_usaha.required'   => 'Nama usaha wajib diisi.',
@@ -50,7 +53,10 @@ class ProfileController extends Controller
             'foto_selfie_ktp.max'   => 'Ukuran foto selfie + KTP maksimal 4MB.',
             'foto_usaha.image'      => 'File foto usaha harus berupa gambar.',
             'foto_usaha.mimes'      => 'Format foto usaha harus JPG, PNG, atau WEBP.',
-            'foto_usaha.max'        => 'Ukuran foto usaha maksimal 4MB.',
+            'foto_usaha.max'      => 'Ukuran foto usaha maksimal 4MB.',
+            'foto_owner.image'    => 'Foto owner harus berupa gambar.',
+            'foto_owner.mimes'    => 'Format foto owner harus JPG, PNG, atau WEBP.',
+            'foto_owner.max'      => 'Ukuran foto owner maksimal 4MB.',
             'website.url'           => 'Format URL website tidak valid.',
         ]);
 
@@ -75,6 +81,7 @@ class ProfileController extends Controller
         $privateImages = [
             'foto_selfie_ktp' => 'private/selfie-ktp',
             'foto_usaha'      => 'private/foto-usaha',
+            'foto_owner'      => 'private/foto-owner', // F41 (9 Des).
         ];
 
         foreach ($privateImages as $field => $folder) {
@@ -110,6 +117,9 @@ class ProfileController extends Controller
             Storage::disk('public')->delete($oldPublik);
             $data['foto_publik'] = null;
         }
+
+        // F41 (9 Des): consent foto owner — route publik hanya aktif bila dicentang.
+        $data['tampil_foto_owner'] = $request->boolean('tampil_foto_owner');
 
         // F37 KYC: dokumen izin usaha (NIB) — privat, terenkripsi.
         if ($request->hasFile('izin_usaha')) {

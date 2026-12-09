@@ -324,6 +324,8 @@ Route::view('/faq', 'legal.faq')->name('faq');
 
 // ─── F13: PROFIL USAHA PUBLIK (setelah grup auth agar tidak menimpa) ──
 Route::get('/usaha/{slug}', [PublicProfileController::class, 'show'])->name('business.public');
+// F41 (9 Des): foto owner — disajikan HANYA bila owner memberi consent (gerbang di controller).
+Route::get('/usaha/{slug}/foto-owner', [PublicProfileController::class, 'fotoOwner'])->name('business.foto-owner');
 
 // ─── F22: LANDING SEO kota/kabupaten & kategori ───────────────────────
 Route::get('/kota/{slug}', [LandingController::class, 'kota'])->name('landing.kota');

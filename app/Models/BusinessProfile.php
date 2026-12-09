@@ -32,6 +32,8 @@ class BusinessProfile extends Model
         'longitude',
         'public_slug',
         'foto_publik',
+        'foto_owner',         // F41 (9 Des): foto owner — privat terenkripsi (vault).
+        'tampil_foto_owner',  // F41: consent sajian publik.
         'kyc_status',
         'kyc_notes',
         'izin_usaha_path',
@@ -39,6 +41,7 @@ class BusinessProfile extends Model
 
     protected $casts = [
         'profil_lengkap' => 'boolean',
+        'tampil_foto_owner' => 'boolean', // F41 (9 Des).
         'latitude'       => 'decimal:7',
         'longitude'      => 'decimal:7',
     ];
@@ -94,6 +97,12 @@ class BusinessProfile extends Model
     public function getFotoUsahaUrlAttribute(): ?string
     {
         return $this->foto_usaha ? route('documents.show', ['path' => $this->foto_usaha]) : null;
+    }
+
+    /** F41 (9 Des 2026): foto owner layak sajikan publik? (consent + file + slug). */
+    public function hasPublicFotoOwner(): bool
+    {
+        return (bool) $this->tampil_foto_owner && filled($this->foto_owner) && filled($this->public_slug);
     }
 
     public function isKycVerified(): bool

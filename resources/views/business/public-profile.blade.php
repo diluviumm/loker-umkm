@@ -56,6 +56,15 @@
 
                 <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 leading-tight">{{ $profile->nama_usaha }}</h1>
 
+                {{-- F41 (9 Des): foto owner — hanya tampil bila owner memberi consent --}}
+                @if($profile->hasPublicFotoOwner())
+                    <div class="flex items-center gap-2 mt-3">
+                        <img src="{{ route('business.foto-owner', $profile->public_slug) }}" alt="Foto owner {{ $profile->nama_pemilik ?? $profile->nama_usaha }}"
+                             class="w-10 h-10 rounded-full object-cover border-2 border-white shadow shrink-0" width="40" height="40" loading="lazy">
+                        <span class="text-xs font-bold text-slate-700">Owner: {{ $profile->nama_pemilik ?? '—' }}</span>
+                    </div>
+                @endif
+
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 text-sm font-semibold text-slate-700">
                     @if($profile->alamat_usaha)
                         <span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-rose-500"></i>{{ $profile->alamat_usaha }}</span>

@@ -31,6 +31,7 @@ class DocumentController extends Controller
             $profile?->foto_usaha,
             $profile?->foto_ktp,
             $profile?->izin_usaha_path,
+            $profile?->foto_owner, // F41 (9 Des): foto owner — pemilik + admin saja.
         ]);
 
         $allowed = $user->isSuperAdmin()

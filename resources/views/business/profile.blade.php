@@ -177,6 +177,41 @@
             @error('foto_publik')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
         </div>
 
+        {{-- F41 (9 Des): foto owner — privat & terenkripsi; publik hanya dengan consent --}}
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+            <h2 class="text-sm font-extrabold text-slate-900 mb-1 pb-2.5 border-b border-indigo-100">
+                <i class="fa-solid fa-user-tie text-indigo-600 mr-2"></i>Foto Pemilik Usaha (Owner)
+            </h2>
+            <p class="text-xs font-medium text-slate-500 mt-2 mb-4">Potret formal pemilik usaha (gaya foto SIM/KTP). Tersimpan <strong>privat &amp; terenkripsi</strong> — hanya Anda dan admin (review KYC) yang bisa membuka. Bisa tampil di halaman profil usaha publik <strong>hanya jika Anda memberi consent</strong> di bawah.</p>
+
+            @if($profile->foto_owner)
+                <div class="mb-3 p-3 bg-indigo-50 border border-indigo-200 rounded-xl flex items-center justify-between gap-3">
+                    <span class="text-xs font-bold text-indigo-800 truncate"><i class="fa-solid fa-image mr-1"></i>Foto owner sudah terunggah</span>
+                    <a href="{{ route('documents.show', ['path' => $profile->foto_owner]) }}" target="_blank" rel="noopener"
+                       class="text-[11px] font-bold text-indigo-700 hover:text-indigo-900 whitespace-nowrap">
+                        <i class="fa-solid fa-eye mr-1"></i>Lihat
+                    </a>
+                </div>
+            @endif
+
+            <label class="flex items-start gap-3 cursor-pointer mb-3">
+                <input type="checkbox" name="tampil_foto_owner" value="1" {{ old('tampil_foto_owner', $profile->tampil_foto_owner ? '1' : '0') ? 'checked' : '' }}
+                    class="w-4 h-4 mt-0.5 rounded border-indigo-400 text-indigo-500 focus:ring-indigo-400">
+                <span class="text-xs font-bold text-slate-700">Ya, tampilkan foto owner saya di halaman profil usaha publik (hanya aktif bila foto sudah diunggah)</span>
+            </label>
+
+            <label for="foto_owner" class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-indigo-300 rounded-xl cursor-pointer hover:bg-indigo-50 transition-colors">
+                <div class="text-center px-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-indigo-500 text-xl mb-1"></i>
+                    <p class="text-[11px] font-bold text-slate-600">Pilih foto owner (potret formal)</p>
+                    <p class="text-[10px] text-slate-400 font-medium">JPG, PNG, WEBP · maks 4MB · otomatis dinormalkan (EXIF dibuang)</p>
+                </div>
+                <input type="file" name="foto_owner" id="foto_owner" accept="image/jpeg,image/png,image/webp" data-filename-target="owner-filename" class="hidden">
+            </label>
+            <p class="text-[11px] text-slate-400 font-medium mt-1.5" id="owner-filename"></p>
+            @error('foto_owner')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
+        </div>
+
         {{-- Media Sosial --}}
         <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
             <h2 class="text-sm font-extrabold text-slate-900 mb-4 pb-2.5 border-b border-pink-100">
