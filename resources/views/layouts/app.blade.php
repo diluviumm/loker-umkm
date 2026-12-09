@@ -56,9 +56,11 @@
                         <i class="fa-solid fa-xmark text-base" x-show="mobileNav" x-cloak></i>
                     </button>
 
-                    {{-- G2: drawer navigasi mobile — x-teleport ke body agar fixed tidak terperangkap
-                         containing-block header (glass-header/backdrop-filter) --}}
-                    <div x-show="mobileNav" x-cloak x-teleport="body" class="sm:hidden fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Menu navigasi">
+                    {{-- G2: drawer navigasi mobile — WAJIB <template x-teleport> (Alpine: directive
+                         teleport hanya valid di tag <template>; div biasa = crash cloneNode).
+                         glass-header punya backdrop-filter = containing block fixed → teleport body perlu. --}}
+                    <template x-teleport="body">
+                    <div x-show="mobileNav" x-cloak class="sm:hidden fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Menu navigasi">
                         <div class="absolute inset-0 bg-slate-900/40" @click="mobileNav = false"></div>
                         <div class="absolute top-0 right-0 h-full w-72 max-w-[85vw] bg-white shadow-2xl p-5 flex flex-col gap-1 overflow-y-auto">
                             <a href="{{ route('home') }}" @click="mobileNav = false" class="px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-pink-50 transition-all flex items-center gap-2.5"><i class="fa-solid fa-house text-pink-500 w-4"></i> Beranda</a>
@@ -85,6 +87,7 @@
                             <a href="{{ route('legal.privacy') }}" @click="mobileNav = false" class="px-3 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-pink-50 transition-all flex items-center gap-2.5"><i class="fa-solid fa-user-shield text-pink-400 w-4"></i> Kebijakan Privasi</a>
                         </div>
                     </div>
+                    </template>
 
                     <a href="{{ route('home') }}" class="px-3 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-pink-600 hover:bg-pink-100/70 transition-all hidden sm:inline-flex items-center gap-2">
                         <i class="fa-solid fa-house text-pink-500"></i> Beranda
