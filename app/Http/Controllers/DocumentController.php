@@ -37,10 +37,15 @@ class DocumentController extends Controller
             || in_array($path, $ownDocuments, true)
             || $user->jobListings()->where('bukti_pembayaran', $path)->exists()
             || ($user->seekerProfile?->cv_path === $path)
+            || ($user->seekerProfile?->portfolio_path === $path)
             || $user->applications()->where('cv_path', $path)->exists()
             || $user->jobListings()->whereHas('applications', fn ($q) => $q->where('cv_path', $path))->exists()
             // F18: employer boleh melihat foto pelamar yang melamar di loker mereka.
             || \App\Models\SeekerProfile::where('photo_path', $path)
+                ->whereHas('user.applications.job', fn ($q) => $q->where('user_id', $user->id))
+                ->exists()
+            // A6 (9 Des): employer boleh melihat file portofolio pelamar yang melamar di loker mereka.
+            || \App\Models\SeekerProfile::where('portfolio_path', $path)
                 ->whereHas('user.applications.job', fn ($q) => $q->where('user_id', $user->id))
                 ->exists();
 

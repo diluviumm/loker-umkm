@@ -18,6 +18,7 @@ class SeekerProfile extends Model
         'expected_salary',
         'availability',
         'portfolio_url',
+        'portfolio_path', // A6 (9 Des): file portofolio privat (DocumentVault).
         'bio',
         'photo_path',
         'job_search_visible',

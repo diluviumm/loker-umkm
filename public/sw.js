@@ -76,3 +76,35 @@ self.addEventListener('fetch', (event) => {
         );
     }
 });
+
+// A5 (9 Des 2026): Web Push — terima payload loker baru & buka saat diklik.
+self.addEventListener('push', (event) => {
+    let data = { title: 'Loker baru', body: 'Cek lowongan terbaru!', url: '/' };
+    try {
+        if (event.data) data = Object.assign(data, event.data.json());
+    } catch (e) { /* payload non-JSON → pakai default */ }
+
+    event.waitUntil(self.registration.showNotification(data.title, {
+        body: data.body,
+        icon: '/images/pwa/icon-192.png',
+        badge: '/images/pwa/icon-192.png',
+        tag: data.tag || 'loker-push',
+        data: { url: data.url },
+    }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const url = (event.notification.data && event.notification.data.url) || '/';
+    event.waitUntil(
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+            for (const client of list) {
+                if ('focus' in client) {
+                    client.navigate(url);
+                    return client.focus();
+                }
+            }
+            return clients.openWindow(url);
+        })
+    );
+});

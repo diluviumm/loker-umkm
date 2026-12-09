@@ -39,6 +39,7 @@ use App\Http\Controllers\Pelamar\ProfileController as PelamarProfile;
 use App\Http\Controllers\Pelamar\ReviewController;
 use App\Http\Controllers\Pelamar\SavedJobController;
 use App\Http\Controllers\Pelamar\SavedSearchController;
+use App\Http\Controllers\Pelamar\PushController;
 use App\Http\Controllers\PublicProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SitemapController;
@@ -140,6 +141,8 @@ Route::middleware('auth')->group(function () {
 // ─── BUSINESS OWNER (+ STAFF — scope di controller via canManageJob) ──
 Route::middleware(['auth', 'role:pemilik_usaha'])->prefix('usaha')->name('business.')->group(function () {
     Route::get('/dashboard', [BusinessDashboard::class, 'index'])->name('dashboard');
+    // B6 (9 Des): laporan performa per owner/staff.
+    Route::get('/staf', [BusinessDashboard::class, 'staffPerformance'])->name('staff-performance');
 
     Route::get('/profil', [BusinessProfile::class, 'edit'])->name('profile.edit');
     Route::post('/profil', [BusinessProfile::class, 'update'])
@@ -240,6 +243,10 @@ Route::middleware(['auth', 'role:pelamar'])->prefix('pelamar')->name('pelamar.')
         ->name('alerts.store');
     Route::patch('/alert/{savedSearch}/toggle', [SavedSearchController::class, 'toggle'])->name('alerts.toggle');
     Route::delete('/alert/{savedSearch}', [SavedSearchController::class, 'destroy'])->name('alerts.destroy');
+
+    // A5 (9 Des): Web Push subscription (dipanggil app.js setelah izin browser).
+    Route::post('/push/subscribe', [PushController::class, 'subscribe'])->name('push.subscribe');
+    Route::delete('/push/unsubscribe', [PushController::class, 'unsubscribe'])->name('push.unsubscribe');
 
     // F19: review employer ( eligibility di controller).
     Route::post('/usaha/{business}/review', [ReviewController::class, 'store'])

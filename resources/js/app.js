@@ -297,3 +297,75 @@ window.addEventListener('pageshow', (event) => {
         location.reload();
     }
 });
+
+// ── 10) Web Push loker baru (A5, 9 Des 2026) ─────────────────────────────
+// Tombol [data-push-enable] di halaman alerts: minta izin → subscribe
+// ServiceWorker → kirim endpoint+keys ke server (upsert per endpoint).
+function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+}
+
+document.addEventListener('click', async (event) => {
+    const btn = event.target.closest('[data-push-enable]');
+    if (!btn) return;
+
+    const status = btn.closest('[data-push-card]')?.querySelector('[data-push-status]');
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+
+    try {
+        btn.disabled = true;
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+            throw new Error('Browser ini tidak mendukung notifikasi push.');
+        }
+
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+            throw new Error('Izin notifikasi ditolak — aktifkan dulu di pengaturan situs.');
+        }
+
+        const registration = await navigator.serviceWorker.ready;
+        let sub = await registration.pushManager.getSubscription();
+        if (!sub) {
+            sub = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(btn.getAttribute('data-push-key')),
+            });
+        }
+
+        const json = sub.toJSON();
+        const res = await fetch(btn.getAttribute('data-push-url'), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrf || '',
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify({
+                endpoint: json.endpoint,
+                keys: { p256dh: json.keys?.p256dh, auth: json.keys?.auth },
+            }),
+        });
+        if (!res.ok) throw new Error('Server menolak subscription (HTTP ' + res.status + ').');
+
+        if (status) {
+            status.textContent = 'Push AKTIF ✓ — loker baru yang cocok dengan pencarianmu akan diberi tahu.';
+            status.classList.remove('text-rose-600');
+            status.classList.add('text-emerald-700');
+        }
+        btn.classList.add('hidden');
+    } catch (err) {
+        if (status) {
+            status.textContent = 'Gagal: ' + err.message;
+            status.classList.remove('text-emerald-700');
+            status.classList.add('text-rose-600');
+        }
+        btn.disabled = false;
+    }
+});

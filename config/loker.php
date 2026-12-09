@@ -60,6 +60,14 @@ return [
         'secret'   => env('TURNSTILE_SECRET_KEY'),
     ],
 
+    // A5 (feedback 3 pandangan, 9 Des 2026): Web Push VAPID. Kosong = fitur
+    // push no-op (notifikasi in-app + WA tetap jalan dari SendJobAlerts).
+    'push' => [
+        'vapid_public'  => env('VAPID_PUBLIC_KEY'),
+        'vapid_private' => env('VAPID_PRIVATE_KEY'),
+        'subject'       => env('VAPID_SUBJECT', 'mailto:admin@naygars.site'),
+    ],
+
     'midtrans' => [
         'server_key' => env('MIDTRANS_SERVER_KEY'),
         'client_key' => env('MIDTRANS_CLIENT_KEY'),

@@ -24,6 +24,7 @@ class ProfileController extends Controller
             'city'     => 'nullable|string|max:100',
             'skills'   => 'nullable|string|max:1000',
             'cv'       => 'nullable|file|mimes:pdf|max:5120',
+            'portfolio' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp|max:4096', // A6 (9 Des).
             // Batch 2026-12-09 (F18 profil lebih kaya + F26 talent pool).
             'pendidikan'         => 'nullable|in:Tidak Ada,SMP,SMA,SMK,D1,D2,S1,S2,S3',
             'pengalaman_tahun'   => 'nullable|integer|min:0|max:50',
@@ -37,6 +38,8 @@ class ProfileController extends Controller
             'headline.max'       => 'Headline maksimal 120 karakter.',
             'cv.mimes'           => 'CV harus berformat PDF.',
             'cv.max'             => 'Ukuran CV maksimal 5MB.',
+            'portfolio.mimes'    => 'Portofolio harus PDF atau gambar (JPG/PNG/WEBP).',
+            'portfolio.max'      => 'Ukuran portofolio maksimal 4MB.',
             'portfolio_url.url'  => 'Format URL portofolio tidak valid.',
             'photo.image'        => 'Foto profil harus berupa gambar.',
             'photo.max'          => 'Ukuran foto maksimal 4MB.',
@@ -54,6 +57,16 @@ class ProfileController extends Controller
         }
 
         unset($data['cv']);
+
+        // A6 (9 Des): file portofolio — privat, terenkripsi (DocumentVault).
+        if ($request->hasFile('portfolio')) {
+            if ($user->seekerProfile?->portfolio_path) {
+                Storage::disk('local')->delete($user->seekerProfile->portfolio_path);
+            }
+            $data['portfolio_path'] = app(\App\Services\DocumentVault::class)->store($request->file('portfolio'), 'private/portfolio');
+        }
+
+        unset($data['portfolio']);
 
         // F18: foto profil — dinormalisasi (resize + strip EXIF) lalu disimpan privat.
         if ($request->hasFile('photo')) {

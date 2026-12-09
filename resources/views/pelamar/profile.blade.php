@@ -192,6 +192,34 @@
             @error('cv')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
         </div>
 
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+            <h2 class="text-sm font-extrabold text-slate-900 mb-1 pb-2.5 border-b border-purple-100">
+                <i class="fa-solid fa-folder-open text-purple-600 mr-2"></i>File Portofolio
+            </h2>
+            <p class="text-xs font-medium text-slate-500 mt-2 mb-4">Opsional. PDF atau gambar (JPG/PNG/WEBP), maksimal 4MB. Privat terenkripsi — hanya Anda, admin, dan employer yang Anda lamar yang bisa membukanya. (URL portofolio publik tetap di atas.)</p>
+
+            @if($profile->portfolio_path)
+                <div class="mb-3 p-3 bg-purple-50 border border-purple-200 rounded-xl flex items-center justify-between gap-3">
+                    <span class="text-xs font-bold text-purple-800 truncate"><i class="fa-solid fa-file-lines mr-1"></i>Portofolio sudah terunggah</span>
+                    <a href="{{ route('documents.show', ['path' => $profile->portfolio_path]) }}" target="_blank" rel="noopener"
+                       class="text-[11px] font-bold text-purple-700 hover:text-purple-900 whitespace-nowrap">
+                        <i class="fa-solid fa-download mr-1"></i>Buka
+                    </a>
+                </div>
+            @endif
+
+            <label for="portfolio" class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-purple-300 rounded-xl cursor-pointer hover:bg-purple-50 transition-colors">
+                <div class="text-center px-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-purple-500 text-xl mb-1"></i>
+                    <p class="text-[11px] font-bold text-slate-600">Pilih file portofolio</p>
+                    <p class="text-[10px] text-slate-400 font-medium">PDF/JPG/PNG/WEBP · Maks 4MB</p>
+                </div>
+                <input type="file" name="portfolio" id="portfolio" accept="application/pdf,image/jpeg,image/png,image/webp" data-filename-target="portfolio-filename" class="hidden">
+            </label>
+            <p class="text-[11px] text-slate-500 font-medium mt-1.5" id="portfolio-filename"></p>
+            @error('portfolio')<p class="text-rose-600 text-xs font-bold mt-1">{{ $message }}</p>@enderror
+        </div>
+
         <div class="flex flex-col sm:flex-row gap-2.5">
             <button type="submit" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md shadow-emerald-600/25 transition-all text-sm">
                 <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Profil

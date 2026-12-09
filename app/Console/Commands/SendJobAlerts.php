@@ -7,6 +7,7 @@ use App\Models\SavedSearch;
 use App\Notifications\JobAlertMatch;
 use App\Services\JobFilterService;
 use App\Services\WhatsAppGateway;
+use App\Services\WebPushService;
 use Illuminate\Console\Command;
 
 /**
@@ -21,7 +22,7 @@ class SendJobAlerts extends Command
 
     protected $description = 'Kirim notifikasi loker baru yang cocok dengan saved search pelamar (job alerts)';
 
-    public function handle(JobFilterService $filters, WhatsAppGateway $gateway): int
+    public function handle(JobFilterService $filters, WhatsAppGateway $gateway, WebPushService $push): int
     {
         $sent = 0;
 
@@ -47,6 +48,10 @@ class SendJobAlerts extends Command
                     foreach ($jobs as $job) {
                         $search->user->notify(new JobAlertMatch($job, $search));
                         $sent++;
+
+                        // A5 (9 Des): dor juga via Web Push bila subscription ada
+                        // (no-op aman saat config kosong/gagal — alur utama tak terkait).
+                        $push->sendToUser($search->user, $job);
 
                         if ($search->notify_wa && $search->user->phone && $gateway->isConfigured()) {
                             $gateway->send(

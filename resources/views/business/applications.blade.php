@@ -116,6 +116,11 @@
                                 @else
                                     <p class="text-[11px] font-semibold text-amber-700 mt-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Pelamar tidak melampirkan CV.</p>
                                 @endif
+                                @if($app->user?->seekerProfile?->portfolio_path)
+                                    <a href="{{ route('documents.show', ['path' => $app->user->seekerProfile->portfolio_path]) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 text-xs font-bold text-purple-700 hover:text-purple-900">
+                                        <i class="fa-solid fa-folder-open"></i> Portofolio
+                                    </a>
+                                @endif
                                 @if($app->user?->seekerProfile?->photo_path)
                                     <a href="{{ route('documents.show', ['path' => $app->user->seekerProfile->photo_path]) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 ml-3 text-xs font-bold text-sky-700 hover:text-sky-900">
                                         <i class="fa-solid fa-image"></i> Foto pelamar

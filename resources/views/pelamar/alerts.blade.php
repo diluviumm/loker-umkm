@@ -27,6 +27,20 @@
         <div class="mb-5 p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 font-bold text-xs">{{ session('error') }}</div>
     @endif
 
+    {{-- A5 (9 Des): Web Push — notifikasi loker baru langsung di browser --}}
+    @if(config('loker.push.vapid_public'))
+        <div class="mb-5 p-4 bg-white border border-pink-200 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center gap-3" data-push-card>
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-extrabold text-slate-800"><i class="fa-solid fa-bell text-pink-500 mr-1.5"></i>Notifikasi Push Loker Baru</p>
+                <p class="text-xs font-semibold text-slate-500 mt-1">Diberi tahu langsung di browser/HP saat ada loker aktif yang cocok dengan pencarian tersimpan — tanpa harus membuka situs. Perlu izin notifikasi dari browser.</p>
+                <p class="text-[11px] font-bold mt-1.5" data-push-status></p>
+            </div>
+            <button type="button" data-push-enable data-push-key="{{ config('loker.push.vapid_public') }}" data-push-url="{{ route('pelamar.push.subscribe') }}" class="shrink-0 px-4 py-2.5 bg-gradient-to-r from-pink-600 to-rose-600 text-white font-black rounded-xl text-xs hover:from-pink-700 hover:to-rose-700 transition-all">
+                <i class="fa-solid fa-bell mr-1"></i> Aktifkan Push
+            </button>
+        </div>
+    @endif
+
     {{-- Pencarian tersimpan --}}
     <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm mb-6">
         <h2 class="text-sm font-extrabold text-slate-900 mb-1 pb-2.5 border-b border-emerald-100">
