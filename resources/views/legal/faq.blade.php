@@ -54,7 +54,12 @@
             // A4: statistik aggregate saja (tanpa data pribadi), di-cache 10 menit.
             $faqStats = cache()->remember('faq-public-stats', 600, function () {
                 $apps = \App\Models\Application::count();
-                $reviewed = \App\Models\Application::where('status', '!=', 'menunggu')->count();
+                // A4 (spesifikasi): ditindak owner ≤3 hari sejak lamaran masuk.
+                $reviewed = \App\Models\Application::whereNotNull('reviewed_at')->get()
+                    ->filter(fn ($a) => $a->reviewed_at !== null
+                        && $a->created_at !== null
+                        && $a->reviewed_at <= $a->created_at->copy()->addDays(3))
+                    ->count();
                 return [
                     'jobs' => \App\Models\JobListing::where('status', 'aktif')->count(),
                     'apps' => $apps,
@@ -69,7 +74,7 @@
                     <span><i class="fa-solid fa-paper-plane text-pink-400 mr-1"></i>{{ number_format($faqStats['apps']) }} lamaran terkirim via platform</span>
                 @endif
                 @if($faqStats['pct'] !== null)
-                    <span><i class="fa-solid fa-check-double text-emerald-500 mr-1"></i>{{ $faqStats['pct'] }}% lamaran sudah ditindak owner</span>
+                    <span><i class="fa-solid fa-check-double text-emerald-500 mr-1"></i>{{ $faqStats['pct'] }}% lamaran ditindak owner ≤3 hari</span>
                 @endif
             </div>
         @endif

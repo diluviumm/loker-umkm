@@ -70,6 +70,22 @@
         </div>
     @endif
 
+    {{-- D21 (9 Des): hint foto usaha — aktivasi logo kartu loker (B3) & profil publik --}}
+    @if($profile && ! filled($profile->foto_publik))
+        <div class="mb-5 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center gap-3">
+            <div class="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-camera text-amber-500 text-xl"></i>
+            </div>
+            <div class="flex-1">
+                <p class="font-black text-amber-900 text-sm">Belum ada foto usaha</p>
+                <p class="text-amber-700 font-semibold text-xs mt-0.5">Unggah foto tempat usaha/produk (dengan consent) — logo akan tampil di kartu loker &amp; halaman profil publik usaha Anda.</p>
+            </div>
+            <a href="{{ route('business.profile.edit') }}" class="px-5 py-2.5 bg-amber-400 text-amber-900 font-black rounded-xl hover:bg-amber-500 transition-all text-sm whitespace-nowrap">
+                Upload Foto →
+            </a>
+        </div>
+    @endif
+
     {{-- ── Statistik ─────────────────────────────────────────────────── --}}
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
         @php

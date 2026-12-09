@@ -246,8 +246,12 @@ Route::middleware(['auth', 'role:pelamar'])->prefix('pelamar')->name('pelamar.')
     Route::delete('/alert/{savedSearch}', [SavedSearchController::class, 'destroy'])->name('alerts.destroy');
 
     // A5 (9 Des): Web Push subscription (dipanggil app.js setelah izin browser).
-    Route::post('/push/subscribe', [PushController::class, 'subscribe'])->name('push.subscribe');
-    Route::delete('/push/unsubscribe', [PushController::class, 'unsubscribe'])->name('push.unsubscribe');
+    Route::post('/push/subscribe', [PushController::class, 'subscribe'])
+        ->middleware('throttle:30,60')
+        ->name('push.subscribe');
+    Route::delete('/push/unsubscribe', [PushController::class, 'unsubscribe'])
+        ->middleware('throttle:30,60')
+        ->name('push.unsubscribe');
 
     // F19: review employer ( eligibility di controller).
     Route::post('/usaha/{business}/review', [ReviewController::class, 'store'])

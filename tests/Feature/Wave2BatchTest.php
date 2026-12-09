@@ -275,4 +275,15 @@ class Wave2BatchTest extends TestCase
         $this->assertSame(5, $byUser[$staff->id]['views']);
         $this->assertSame(2, $byUser[$owner->id]['applications']);
     }
+
+    public function test_dashboard_menampilkan_hint_foto_usaha(): void
+    {
+        $owner = $this->owner();
+        $this->profile($owner); // profil lengkap, TANPA foto_publik
+
+        $this->actingAs($owner)
+            ->get(route('business.dashboard'))
+            ->assertOk()
+            ->assertSee('Belum ada foto usaha');
+    }
 }

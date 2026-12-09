@@ -32,13 +32,19 @@ class LandingController extends Controller
             ->map(fn ($k) => ['nama' => $k, 'slug' => Str::slug($k)])
             ->values();
 
-        // A3 (9 Des): insight gaji ringkas dari loker aktif di cakupan halaman.
-        $salary = JobListing::aktif()
+        // A3 (9 Des, upgrade spesifikasi): rata-rata + MEDIAN rentang gaji.
+        $salaryRows = JobListing::aktif()
             ->where('lokasi', $kota)
             ->whereNotNull('salary_min')
             ->whereNotNull('salary_max')
-            ->selectRaw('COUNT(*) AS n, AVG(salary_min) AS avg_min, AVG(salary_max) AS avg_max')
-            ->first();
+            ->get(['salary_min', 'salary_max']);
+        $salary = [
+            'n'       => $salaryRows->count(),
+            'avg_min' => $salaryRows->avg('salary_min'),
+            'avg_max' => $salaryRows->avg('salary_max'),
+            'med_min' => $salaryRows->median('salary_min'),
+            'med_max' => $salaryRows->median('salary_max'),
+        ];
 
         return view('landing.index', [
             'jenis'      => 'kota',
@@ -68,13 +74,19 @@ class LandingController extends Controller
             ->map(fn ($c) => ['nama' => $c->nama, 'slug' => $c->slug])
             ->values();
 
-        // A3 (9 Des): insight gaji ringkas dari loker aktif di cakupan halaman.
-        $salary = JobListing::aktif()
+        // A3 (9 Des, upgrade spesifikasi): rata-rata + MEDIAN rentang gaji.
+        $salaryRows = JobListing::aktif()
             ->where('category_id', $category->id)
             ->whereNotNull('salary_min')
             ->whereNotNull('salary_max')
-            ->selectRaw('COUNT(*) AS n, AVG(salary_min) AS avg_min, AVG(salary_max) AS avg_max')
-            ->first();
+            ->get(['salary_min', 'salary_max']);
+        $salary = [
+            'n'       => $salaryRows->count(),
+            'avg_min' => $salaryRows->avg('salary_min'),
+            'avg_max' => $salaryRows->avg('salary_max'),
+            'med_min' => $salaryRows->median('salary_min'),
+            'med_max' => $salaryRows->median('salary_max'),
+        ];
 
         return view('landing.index', [
             'jenis'      => 'kategori',

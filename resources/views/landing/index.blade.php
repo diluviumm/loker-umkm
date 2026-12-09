@@ -47,16 +47,22 @@
     </div>
 </section>
 
-{{-- A3 (9 Des): insight gaji ringkas dari data loker aktif --}}
-@if(isset($salary) && $salary && $salary->n > 0)
+{{-- A3 (9 Des, upgrade spesifikasi): insight gaji — rata-rata + median + bar skala --}}
+@if(isset($salary) && ($salary['n'] ?? 0) > 0)
     <section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <div class="bg-white rounded-2xl border border-pink-200/80 shadow-sm p-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-bold text-slate-700">
             <span class="inline-flex items-center gap-2 text-pink-800">
                 <i class="fa-solid fa-chart-line text-pink-500"></i>
                 Insight gaji {{ $jenis === 'kota' ? 'di ' . $judul : 'bidang ' . $judul }}:
             </span>
-            <span><i class="fa-solid fa-money-bill-wave text-emerald-500 mr-1.5"></i>Rata-rata Rp {{ number_format($salary->avg_min, 0, ',', '.') }} – Rp {{ number_format($salary->avg_max, 0, ',', '.') }}</span>
-            <span class="text-slate-400 font-semibold">dari {{ number_format($salary->n) }} loker dengan rentang gaji terisi</span>
+            <span><i class="fa-solid fa-money-bill-wave text-emerald-500 mr-1.5"></i>Rata-rata Rp {{ number_format($salary['avg_min'], 0, ',', '.') }} – Rp {{ number_format($salary['avg_max'], 0, ',', '.') }}</span>
+            <span><i class="fa-solid fa-scale-balanced text-emerald-600 mr-1.5"></i>Median Rp {{ number_format($salary['med_min'], 0, ',', '.') }} – Rp {{ number_format($salary['med_max'], 0, ',', '.') }}</span>
+            <span class="inline-flex items-center gap-2" title="Skala median atas sampai Rp 10 juta">
+                <span class="h-1.5 w-24 sm:w-36 rounded-full bg-emerald-100 overflow-hidden inline-block">
+                    <span class="block h-full rounded-full bg-emerald-500" style="width: {{ min(100, (int) round(($salary['med_max'] / 10000000) * 100)) }}%"></span>
+                </span>
+            </span>
+            <span class="text-slate-400 font-semibold">dari {{ number_format($salary['n']) }} loker dengan rentang gaji terisi</span>
         </div>
     </section>
 @endif
