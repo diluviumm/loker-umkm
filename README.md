@@ -39,20 +39,30 @@ Portal lowongan kerja **khusus UMKM Kalimantan Timur** — pencari kerja melihat
 
 ## 🏗️ Arsitektur
 
-```mermaid
-flowchart LR
-  U["👤 Pengguna<br/>(desktop / mobile / PWA)"] --> CF["Cloudflare<br/>DNS · HTTPS · WAF · Turnstile"]
-  CF --> T["cloudflared tunnel<br/>(perangkat ish)"]
-  T --> C["Caddy :80<br/>dilu (Ubuntu 26.04)"]
-  C --> F["PHP 8.5-FPM<br/>+ OPcache"]
-  F --> L["Laravel 12.76<br/>Blade + Alpine + Vite"]
-  L --> D[("SQLite WAL<br/>database.sqlite")]
-  L --> V[("Vault privat<br/>dokumen AES-256<br/>(LOKERENC1)")]
-  L -.->|"OTP + notifikasi WA"| W["Fonnte API"]
-  L -.->|"push loker baru"| P["Web Push (VAPID)"]
-  L -.->|"email (opsional)"| M["Brevo SMTP"]
-  L -.->|"bayar premium (opsional)"| MID["Midtrans"]
-  L --> OSM["Tile peta OSM<br/>(Leaflet, self-host marker)"]
+```text
+Pengguna (desktop / mobile / PWA)
+   │
+   ▼
+Cloudflare — DNS · HTTPS · WAF · Turnstile (captcha anti-bot)
+   │
+   ▼   cloudflared tunnel (perangkat ish — tanpa IP publik / buka port)
+Caddy :80 — server dilu (Ubuntu 26.04)
+   │
+   ▼
+PHP 8.5-FPM (+ OPcache)
+   │
+   ▼
+Laravel 12.76 — Blade + Alpine.js + Vite (Tailwind CSS)
+   │
+   ├──▶ SQLite (WAL) — database.sqlite
+   ├──▶ Vault privat — dokumen AES-256 (prefix LOKERENC1, EXIF di-strip)
+   │
+   └──▶ Layanan eksternal (GATED — tanpa kunci, alur manual tetap jalan):
+          ··· Fonnte API — OTP login WA + notifikasi WhatsApp
+          ··· Web Push (VAPID) — notifikasi loker baru / job alerts
+          ··· Brevo SMTP — email reset/verifikasi/status (opsional)
+          ··· Midtrans — pembayaran otomatis premium (opsional)
+          ··· Tile peta OSM — Leaflet + geolocation "Terdekat" (atas klik user)
 ```
 
 **Mengapa begini:** satu server kecil + SQLite WAL cukup untuk trafik portal UMKM (origin 16–18 ms, TTFB edge 0,17–0,21 s); Cloudflare Tunnel menghilangkan kebutuhan IP publik/buka-port; dokumen privat (CV, KTP/selfie KYC, foto usaha/owner, bukti bayar) dienkripsi **at-rest** oleh aplikasi (`DocumentVault`, prefix `LOKERENC1`) dan hanya didekripsi lewat route berotorisasi; layanan eksternal (Fonnte/Turnstile/Midtrans/Brevo) **gated** — tanpa kunci, alur manual tetap jalan (gagal halus, tercatat di log).
