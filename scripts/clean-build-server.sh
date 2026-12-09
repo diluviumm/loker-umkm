@@ -36,7 +36,7 @@ if not unref:
 os.makedirs('/srv/loker-umkm/storage/build-archive', exist_ok=True)
 stamp = time.strftime('%Y%m%d-%H%M%S')
 tar_path = f'/srv/loker-umkm/storage/build-archive/unreferenced-{stamp}.tar.gz'
-with tarfile.open(tar_path, 'gz') as tar:
+with tarfile.open(tar_path, 'w:gz') as tar:
     for f in unref:
         tar.add(os.path.join(adir, f), arcname=f)
 os.chmod(tar_path, 0o640)
