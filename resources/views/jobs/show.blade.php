@@ -103,6 +103,17 @@
                     {{ $job->posisi }}
                 </h1>
 
+                {{-- G2 (9 Des): quick-info chips — konteks cepat (lokasi/gaji/mode) sebelum deskripsi --}}
+                <div class="flex flex-wrap items-center gap-1.5 mt-3 text-[11px] font-bold">
+                    <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-pink-200 text-slate-700"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>{{ $job->lokasi }}</span>
+                    @if($job->salary_min && $job->salary_max)
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700"><i class="fa-solid fa-money-bill-wave mr-1"></i>Rp {{ number_format($job->salary_min, 0, ',', '.') }} – Rp {{ number_format($job->salary_max, 0, ',', '.') }}</span>
+                    @endif
+                    @if($job->tipe_kerja && $job->tipe_kerja !== 'Onsite')
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700">{{ $job->tipe_kerja }}</span>
+                    @endif
+                </div>
+
                 <p class="text-base sm:text-lg font-bold text-pink-700 flex items-center gap-2 flex-wrap">
                     <i class="fa-solid fa-store text-pink-500"></i>
                     @if($profile?->public_slug)
@@ -120,7 +131,7 @@
             </div>
 
             <!-- Quick Contact -->
-            <div class="bg-white/95 backdrop-blur-md p-5 rounded-2xl border border-pink-200 flex flex-col items-center shrink-0 text-center shadow-lg max-w-sm w-full lg:w-auto">
+            <div id="quick-contact" class="bg-white/95 backdrop-blur-md p-5 rounded-2xl border border-pink-200 flex flex-col items-center shrink-0 text-center shadow-lg max-w-sm w-full lg:w-auto">
                 <span class="text-xs text-slate-600 font-semibold">Lamar pekerjaan ini</span>
 
                 @if(auth()->check() && auth()->user()->isPelamar())
@@ -404,7 +415,10 @@
 
                 <div class="flex items-center gap-3 pt-2 border-t border-slate-100 text-xs font-semibold text-slate-500">
                     <span><i class="fa-solid fa-eye text-blue-500 mr-1"></i>{{ number_format($job->views_count) }} dilihat</span>
-                    <span><i class="fa-brands fa-whatsapp text-emerald-500 mr-1"></i>{{ number_format($job->clicks_count) }} klik</span>
+                    {{-- G1 (9 Des): sembunyikan "0 klik" — social proof kontraproduktif sebelum ada interaksi --}}
+                    @if($job->clicks_count > 0)
+                        <span><i class="fa-brands fa-whatsapp text-emerald-500 mr-1"></i>{{ number_format($job->clicks_count) }} klik</span>
+                    @endif
                 </div>
 
                 {{-- F16: laporkan lowongan (guest boleh; throttle di route) --}}
@@ -467,6 +481,13 @@
         </section>
     @endif
 
+</div>
+
+{{-- G2 (9 Des): sticky apply bar mobile — CTA utama selalu terlihat saat scroll --}}
+<div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-pink-200 p-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+    <a href="#quick-contact" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-black rounded-xl text-sm shadow-lg shadow-pink-500/30 transition-all">
+        <i class="fa-solid fa-paper-plane"></i> Lamar Sekarang
+    </a>
 </div>
 
 @endsection

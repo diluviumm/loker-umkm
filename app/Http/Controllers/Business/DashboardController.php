@@ -120,6 +120,12 @@ class DashboardController extends Controller
 
         $unreadNotifications = $user->unreadNotifications()->count();
 
-        return view('business.dashboard', compact('user', 'profile', 'lokers', 'stats', 'unreadNotifications'));
+        // G2 (9 Des): ringkasan pelamar baru — badge Inbox + widget dashboard.
+        $appQuery = fn () => \App\Models\Application::whereHas('job', $jobScope);
+        $newApplications = $appQuery()->where('status', 'menunggu')->count();
+        $latestApps = $appQuery()->with(['user:id,name', 'job:id,posisi'])
+            ->latest()->limit(3)->get();
+
+        return view('business.dashboard', compact('user', 'profile', 'lokers', 'stats', 'unreadNotifications', 'newApplications', 'latestApps'));
     }
 }

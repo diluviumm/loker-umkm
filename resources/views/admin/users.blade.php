@@ -76,7 +76,7 @@
         <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>
-                    <tr class="text-left text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                    <tr class="text-left text-[11px] uppercase tracking-wider text-slate-600 border-b border-slate-200">
                         <th class="py-2.5 pr-3">Pengguna</th>
                         <th class="py-2.5 px-3">Peran</th>
                         <th class="py-2.5 px-3">KYC Usaha</th>

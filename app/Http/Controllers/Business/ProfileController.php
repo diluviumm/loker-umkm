@@ -16,7 +16,23 @@ class ProfileController extends Controller
         $user    = auth()->user();
         $profile = $user->businessProfile ?? new BusinessProfile();
 
-        return view('business.profile', compact('user', 'profile'));
+        // G3 (9 Des): meter kelengkapan profil — orientasi onboarding owner.
+        $checks = [
+            filled($profile->nama_pemilik),
+            filled($profile->nama_usaha),
+            filled($profile->no_hp),
+            filled($profile->alamat_usaha),
+            filled($profile->kategori_usaha),
+            filled($profile->deskripsi_usaha),
+            filled($profile->latitude),
+            filled($profile->foto_publik) || filled($profile->foto_usaha),
+            filled($profile->foto_selfie_ktp),
+            filled($profile->izin_usaha_path),
+            filled($profile->public_slug),
+        ];
+        $profileProgress = (int) round(array_sum($checks) / count($checks) * 100);
+
+        return view('business.profile', compact('user', 'profile', 'profileProgress'));
     }
 
     public function update(Request $request)

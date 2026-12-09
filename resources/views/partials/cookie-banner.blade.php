@@ -11,9 +11,10 @@
             </p>
             <p class="text-xs font-medium text-slate-300 mt-1 leading-relaxed">
                 Situs ini hanya memakai cookie esensial (sesi login &amp; keamanan CSRF) — tanpa tracking iklan.
-                Saat kamu memakai peta, tile Peta OpenStreetMap dimuat; layanan lain (notifikasi WhatsApp Fonnte,
-                captcha Cloudflare Turnstile, pembayaran Midtrans) hanya aktif bila fitur terkait diaktifkan admin.
-                Rincian lengkap: <a href="{{ route('legal.privacy') }}" class="underline font-bold text-pink-300 hover:text-pink-200">Kebijakan Privasi</a>.
+                <details class="mt-1 inline-block">
+                    <summary class="text-[11px] font-bold text-pink-300 cursor-pointer hover:text-pink-200 select-none">Rincian layanan pihak ketiga</summary>
+                    <span class="block text-[11px] text-slate-300 mt-1 leading-relaxed">Saat kamu memakai peta, tile Peta OpenStreetMap dimuat; layanan lain (notifikasi WhatsApp Fonnte, captcha Cloudflare Turnstile, pembayaran Midtrans) hanya aktif bila fitur terkait diaktifkan admin. <a href="{{ route('legal.privacy') }}" class="underline font-bold text-pink-300 hover:text-pink-200">Kebijakan Privasi</a>.</span>
+                </details>
             </p>
         </div>
         <button type="button"

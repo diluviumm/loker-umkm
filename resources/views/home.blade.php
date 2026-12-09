@@ -154,7 +154,7 @@
 
 <!-- Category Pills -->
 <section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-20">
-    <div class="bg-white rounded-2xl p-3 shadow-lg shadow-pink-500/10 border border-pink-200/90 flex items-center gap-2 overflow-x-auto no-scrollbar lg:flex-wrap lg:overflow-visible">
+    <div class="bg-white rounded-2xl p-3 shadow-lg shadow-pink-500/10 border border-pink-200/90 flex items-center gap-2 overflow-x-auto lg:flex-wrap lg:overflow-visible">
 
         <a href="{{ route('home') }}" class="px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 shrink-0 {{ !request('kategori') ? 'bg-slate-900 text-white shadow-md' : 'bg-pink-50 text-slate-800 hover:bg-pink-100 border border-pink-200' }}">
             <i class="fa-solid fa-border-all text-pink-500 {{ !request('kategori') ? 'text-white' : '' }}"></i> Semua Loker
@@ -169,7 +169,7 @@
             </a>
         @endforeach
 
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar mt-3 max-w-7xl mx-auto px-1">
+        <div class="flex items-center gap-2 overflow-x-auto mt-3 max-w-7xl mx-auto px-1">
             @foreach(['' => 'Semua Tipe', 'Full Time' => 'Full Time', 'Part Time' => 'Part Time', 'Freelance' => 'Freelance', 'Magang' => 'Magang'] as $tipeVal => $tipeLabel)
                 <a href="{{ route('home', array_merge(request()->except(['tipe', 'page']), $tipeVal !== '' ? ['tipe' => $tipeVal] : [])) }}"
                    class="px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap border transition-all shrink-0 {{ (request('tipe') === $tipeVal || ($tipeVal === '' && ! request('tipe'))) ? 'bg-slate-900 text-white border-slate-900 shadow-md' : 'bg-white text-slate-700 border-pink-200 hover:bg-pink-50' }}">
@@ -208,6 +208,12 @@
         <div>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Lowongan Kerja Aktif</h2>
             <p class="text-sm text-pink-700 font-semibold mt-1">Loker <strong>Premium</strong> ditampilkan paling atas.</p>
+            {{-- G3 (9 Des): strip statistik platform --}}
+            <div class="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-[11px] font-bold text-slate-600">
+                <span><i class="fa-solid fa-briefcase text-pink-400 mr-1"></i>{{ number_format($platformStats['jobs']) }} loker aktif</span>
+                <span><i class="fa-solid fa-store text-pink-400 mr-1"></i>{{ number_format($platformStats['businesses']) }} UMKM terdaftar</span>
+                <span><i class="fa-solid fa-city text-pink-400 mr-1"></i>{{ $platformStats['cities'] }} kota/kabupaten di Kaltim</span>
+            </div>
         </div>
         <div class="flex items-center gap-2 self-start sm:self-auto">
             @if(auth()->check() && auth()->user()->isPelamar())

@@ -84,8 +84,13 @@
                             id="password"
                             required
                             placeholder="••••••••"
-                            class="w-full pl-11 pr-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 text-slate-800 font-semibold transition-all text-sm"
+                            class="w-full pl-11 pr-12 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 text-slate-800 font-semibold transition-all text-sm"
                         >
+                        {{-- G1 (9 Des): show/hide password --}}
+                        <button type="button" data-password-toggle="password" aria-label="Tampilkan password"
+                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-pink-600 transition-colors">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
                     </div>
                 </div>
 
@@ -108,7 +113,14 @@
             </form>
 
 
-            <div class="mt-4">
+            {{-- G1 (9 Des): pemisah "atau" — perjelas hirarki CTA primer vs alternatif WA --}}
+            <div class="mt-4 flex items-center gap-3" aria-hidden="true">
+                <span class="h-px flex-1 bg-slate-200"></span>
+                <span class="text-[10px] font-black text-slate-500 uppercase tracking-wider">atau</span>
+                <span class="h-px flex-1 bg-slate-200"></span>
+            </div>
+
+            <div class="mt-3">
                 <a href="{{ route('login.wa') }}" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-md shadow-emerald-700/25 transition-all text-sm flex items-center justify-center gap-2">
                     <i class="fa-brands fa-whatsapp text-lg"></i> Masuk dengan WhatsApp (OTP)
                 </a>

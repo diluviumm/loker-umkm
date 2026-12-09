@@ -14,6 +14,13 @@
 
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
 
+    {{-- G3 (9 Des): pencarian FAQ (client-side, app.js §11) --}}
+    <div class="relative">
+        <i class="fa-solid fa-magnifying-glass text-pink-400 absolute left-4 top-1/2 -translate-y-1/2 text-sm pointer-events-none"></i>
+        <input type="search" id="faq-search" placeholder="Cari pertanyaan... (contoh: gaji, lamar, WhatsApp)"
+               class="w-full pl-11 pr-4 py-3 rounded-2xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 text-sm font-semibold text-slate-800 bg-white shadow-sm">
+    </div>
+
     <section>
         <h2 class="text-base font-extrabold text-slate-900 mb-3"><i class="fa-solid fa-user-tie text-pink-500 mr-2"></i>Untuk Pencari Kerja</h2>
         <div class="space-y-2.5">

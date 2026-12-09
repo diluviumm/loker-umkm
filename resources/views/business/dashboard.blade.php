@@ -19,8 +19,11 @@
                 <a href="{{ route('business.jobs.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-pink-600 font-bold rounded-xl hover:bg-pink-50 transition-all shadow-md text-xs">
                     <i class="fa-solid fa-plus-circle"></i> Pasang Loker Baru
                 </a>
-                <a href="{{ route('business.applications.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-pink-600 font-bold rounded-xl hover:bg-pink-50 transition-all shadow-md text-xs">
+                <a href="{{ route('business.applications.index') }}" class="relative inline-flex items-center gap-2 px-4 py-2.5 bg-white text-pink-600 font-bold rounded-xl hover:bg-pink-50 transition-all shadow-md text-xs">
                     <i class="fa-solid fa-inbox"></i> Inbox Pelamar
+                    @if(($newApplications ?? 0) > 0)
+                        <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center shadow-sm">{{ $newApplications > 99 ? '99+' : $newApplications }}</span>
+                    @endif
                 </a>
                 <a href="{{ route('business.profile.edit') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white/20 text-white font-bold rounded-xl hover:bg-white/30 transition-all border border-white/40 text-xs">
                     <i class="fa-solid fa-pen-to-square"></i> Edit Profil
@@ -30,7 +33,7 @@
     </div>
 
     {{-- Pintasan tools usaha (F23-F28) --}}
-    <div class="mb-6 bg-white rounded-2xl border border-slate-100 shadow-sm p-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Navigasi tools usaha">
+    <div class="mb-6 bg-white rounded-2xl border border-slate-100 shadow-sm p-2.5 flex items-center gap-1.5 overflow-x-auto" aria-label="Navigasi tools usaha">
         <a href="{{ route('business.members.index') }}" class="px-3 py-2 rounded-xl text-[11px] font-black text-slate-700 hover:bg-pink-50 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
             <i class="fa-solid fa-user-group text-pink-500"></i> Staf
         </a>
@@ -67,6 +70,22 @@
             <a href="{{ route('business.profile.edit') }}" class="px-5 py-2.5 bg-amber-400 text-amber-900 font-black rounded-xl hover:bg-amber-500 transition-all text-sm whitespace-nowrap">
                 Lengkapi Sekarang →
             </a>
+        </div>
+    @endif
+
+    {{-- G2 (9 Des): widget "Pelamar Baru" — lamaran menunggu + tautan inbox --}}
+    @if(($newApplications ?? 0) > 0)
+        <div class="mb-5 bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <h2 class="text-sm font-extrabold text-slate-900"><i class="fa-solid fa-user-plus text-pink-500 mr-1.5"></i>Pelamar Baru</h2>
+                <a href="{{ route('business.applications.index', ['status' => 'menunggu']) }}" class="text-[11px] font-bold text-pink-600 hover:underline whitespace-nowrap">Lihat semua →</a>
+            </div>
+            @foreach($latestApps as $la)
+                <div class="flex items-center justify-between gap-3 py-1.5 border-b border-slate-50 last:border-0">
+                    <span class="text-xs font-bold text-slate-800 truncate">{{ $la->user?->name ?? 'Pelamar' }}</span>
+                    <span class="text-[11px] font-semibold text-slate-500 truncate text-right">{{ $la->job?->posisi ?? '—' }} · {{ $la->created_at->diffForHumans() }}</span>
+                </div>
+            @endforeach
         </div>
     @endif
 

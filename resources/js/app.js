@@ -369,3 +369,26 @@ document.addEventListener('click', async (event) => {
         btn.disabled = false;
     }
 });
+
+// ── 11) G1/G3 (9 Des): password reveal + pencarian FAQ ────────────────────
+document.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-password-toggle]');
+    if (!btn) return;
+    const input = document.getElementById(btn.getAttribute('data-password-toggle'));
+    if (!input) return;
+    const showing = input.type === 'text';
+    input.type = showing ? 'password' : 'text';
+    const icon = btn.querySelector('i');
+    if (icon) icon.className = showing ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+    btn.setAttribute('aria-label', showing ? 'Tampilkan password' : 'Sembunyikan password');
+});
+
+const faqSearchInput = document.getElementById('faq-search');
+if (faqSearchInput) {
+    faqSearchInput.addEventListener('input', () => {
+        const q = faqSearchInput.value.trim().toLowerCase();
+        document.querySelectorAll('details').forEach((d) => {
+            d.style.display = !q || d.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    });
+}

@@ -132,7 +132,7 @@
                                 {{-- B5 (9 Des): shortlist (bintang) --}}
                                 <form action="{{ route('business.applications.star', $app) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black border transition-all {{ $app->starred ? 'bg-amber-50 border-amber-300 text-amber-700 hover:bg-amber-100' : 'bg-white border-slate-200 text-slate-500 hover:border-amber-300 hover:text-amber-600' }}" title="{{ $app->starred ? 'Lepas tanda shortlist' : 'Tandai sebagai shortlist' }}">
+                                    <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black border transition-all {{ $app->starred ? 'bg-amber-400 border-amber-500 text-amber-950 hover:bg-amber-500 shadow-sm' : 'bg-white border-slate-200 text-slate-500 hover:border-amber-300 hover:text-amber-600' }}" title="{{ $app->starred ? 'Lepas tanda shortlist' : 'Tandai sebagai shortlist' }}">
                                         <i class="fa-solid fa-star{{ $app->starred ? '' : ' text-slate-300' }}"></i> {{ $app->starred ? 'Shortlist' : 'Tandai Shortlist' }}
                                     </button>
                                 </form>
@@ -151,7 +151,7 @@
                                             ['Terima', 'Halo ' . $nm . ', lamaran Anda untuk ' . $ps . ' di ' . $us . ' sudah kami terima. Kami akan meninjau dan menghubungi Anda. Terima kasih!', 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'],
                                             ['Proses', 'Halo ' . $nm . ', lamaran Anda untuk ' . $ps . ' sedang kami proses. Mohon menunggu informasi selanjutnya ya.', 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100'],
                                             ['Interview', 'Halo ' . $nm . ', lamaran Anda untuk ' . $ps . ' di ' . $us . ' kami undang ke tahap interview. Balas pesan ini untuk konfirmasi waktu.', 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'],
-                                            ['Tidak lanjut', 'Halo ' . $nm . ', terima kasih sudah melamar di ' . $us . '. Mohon maaf, untuk saat ini kami belum bisa melanjutkan lamaran Anda untuk ' . $ps . '. Semoga sukses!', 'bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100'],
+                                            ['Tidak lanjut', 'Halo ' . $nm . ', terima kasih sudah melamar di ' . $us . '. Mohon maaf, untuk saat ini kami belum bisa melanjutkan lamaran Anda untuk ' . $ps . '. Semoga sukses!', 'bg-white border-rose-300 text-rose-700 hover:bg-rose-50'],
                                         ];
                                     @endphp
                                     <div>
@@ -161,6 +161,7 @@
                                                 <a href="https://wa.me/{{ $wa }}?text={{ rawurlencode($msg) }}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg border text-[10px] font-black transition-colors {{ $cls }}"><i class="fa-brands fa-whatsapp mr-1"></i>{{ $lbl }}</a>
                                             @endforeach
                                         </div>
+                                        <p class="text-[10px] font-semibold text-slate-500 mt-1.5">Template membuka WhatsApp dengan pesan siap kirim — status lamaran diubah manual lewat form "Ubah status" di bawah.</p>
                                     </div>
                                 @endif
 

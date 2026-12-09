@@ -60,6 +60,13 @@ class HomeController extends Controller
                 });
         }])->orderBy('nama')->get();
 
-        return view('home', compact('jobs', 'categories', 'filters'));
+        // G3 (9 Des): strip statistik platform — social proof kuantitatif beranda.
+        $platformStats = [
+            'jobs'       => JobListing::where('status', 'aktif')->count(),
+            'businesses' => \App\Models\BusinessProfile::where('profil_lengkap', true)->count(),
+            'cities'     => count(config('wilayah.kota')),
+        ];
+
+        return view('home', compact('jobs', 'categories', 'filters', 'platformStats'));
     }
 }

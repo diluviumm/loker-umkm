@@ -44,6 +44,8 @@ class LandingController extends Controller
             'avg_max' => $salaryRows->avg('salary_max'),
             'med_min' => $salaryRows->median('salary_min'),
             'med_max' => $salaryRows->median('salary_max'),
+            'min_min' => $salaryRows->min('salary_min'), // G2 (9 Des): rentang tercatat
+            'min_max' => $salaryRows->max('salary_max'),
         ];
 
         return view('landing.index', [
@@ -86,6 +88,8 @@ class LandingController extends Controller
             'avg_max' => $salaryRows->avg('salary_max'),
             'med_min' => $salaryRows->median('salary_min'),
             'med_max' => $salaryRows->median('salary_max'),
+            'min_min' => $salaryRows->min('salary_min'), // G2 (9 Des): rentang tercatat
+            'min_max' => $salaryRows->max('salary_max'),
         ];
 
         return view('landing.index', [

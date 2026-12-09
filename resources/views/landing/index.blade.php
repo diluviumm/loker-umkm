@@ -12,6 +12,17 @@
     <meta property="og:image" content="{{ asset('images/og-default.png') }}">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="{{ url()->current() }}">
+    {{-- G2 (9 Des): schema FAQPage — peluang rich result Google untuk landing kota/kategori --}}
+    <script type="application/ld+json">{!! json_encode([
+        '@context' => 'https://***',
+        '@type' => 'FAQPage',
+        'mainEntity' => [
+            ['@type' => 'Question', 'name' => 'Berapa gaji rata-rata di ' . $judul . '?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Rentang gaji tercantum pada masing-masing loker yang tayang di halaman ini; statistik rata-rata dan median ditampilkan pada strip insight gaji.']],
+            ['@type' => 'Question', 'name' => 'Apakah melamar di halaman ini gratis?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Ya, gratis untuk pencari kerja. Daftar akun pelamar lalu lamar sekali klik atau via WhatsApp.']],
+            ['@type' => 'Question', 'name' => 'Apakah semua loker dimoderasi admin?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Ya, setiap loker direview admin sebelum tayang dan tersedia fitur lapor penipuan di halaman detail.']],
+            ['@type' => 'Question', 'name' => 'Berapa lama loker tayang?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Loker aktif 30 hari sejak posting lalu diarsip otomatis; loker Premium diprioritaskan di atas.']],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endsection
 
 @section('content')
@@ -55,14 +66,17 @@
                 <i class="fa-solid fa-chart-line text-pink-500"></i>
                 Insight gaji {{ $jenis === 'kota' ? 'di ' . $judul : 'bidang ' . $judul }}:
             </span>
-            <span><i class="fa-solid fa-money-bill-wave text-emerald-500 mr-1.5"></i>Rata-rata Rp {{ number_format($salary['avg_min'], 0, ',', '.') }} – Rp {{ number_format($salary['avg_max'], 0, ',', '.') }}</span>
-            <span><i class="fa-solid fa-scale-balanced text-emerald-600 mr-1.5"></i>Median Rp {{ number_format($salary['med_min'], 0, ',', '.') }} – Rp {{ number_format($salary['med_max'], 0, ',', '.') }}</span>
+            <span><i class="fa-solid fa-money-bill-wave text-emerald-500 mr-1.5"></i>Rata-rata <strong class="text-slate-900">Rp {{ number_format($salary['avg_min'], 0, ',', '.') }} – Rp {{ number_format($salary['avg_max'], 0, ',', '.') }}</strong></span>
+            <span><i class="fa-solid fa-scale-balanced text-emerald-600 mr-1.5"></i>Median <strong class="text-slate-900">Rp {{ number_format($salary['med_min'], 0, ',', '.') }} – Rp {{ number_format($salary['med_max'], 0, ',', '.') }}</strong></span>
+            @if(($salary['min_max'] ?? 0) > 0)
+                <span class="text-slate-500"><i class="fa-solid fa-arrow-up-right-dots mr-1.5"></i>Tercatat: Rp {{ number_format($salary['min_min'], 0, ',', '.') }} – Rp {{ number_format($salary['min_max'], 0, ',', '.') }}</span>
+            @endif
             <span class="inline-flex items-center gap-2" title="Skala median atas sampai Rp 10 juta">
                 <span class="h-1.5 w-24 sm:w-36 rounded-full bg-emerald-100 overflow-hidden inline-block">
                     <span class="block h-full rounded-full bg-emerald-500" style="width: {{ min(100, (int) round(($salary['med_max'] / 10000000) * 100)) }}%"></span>
                 </span>
             </span>
-            <span class="text-slate-400 font-semibold">dari {{ number_format($salary['n']) }} loker dengan rentang gaji terisi</span>
+            <span class="text-slate-500 font-semibold">dari {{ number_format($salary['n']) }} loker dengan rentang gaji terisi</span>
         </div>
     </section>
 @endif
@@ -106,6 +120,38 @@
 </section>
 
 {{-- Internal links SEO --}}
+{{-- G2 (9 Des): CTA employer + FAQ kota (accordion + schema FAQPage) --}}
+<section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
+    <div class="bg-gradient-to-r from-pink-600 to-rose-600 rounded-2xl p-6 sm:p-8 text-white shadow-lg shadow-pink-500/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-9">
+        <div>
+            <h2 class="text-lg sm:text-xl font-extrabold">Punya usaha di {{ $judul }}?</h2>
+            <p class="text-sm font-semibold text-pink-100 mt-1 max-w-xl">Pasang lowongan gratis — menjangkau pencari kerja lokal yang melamar langsung via WhatsApp. Moderasi admin, loker tayang 30 hari.</p>
+        </div>
+        <a href="{{ route('register.usaha') }}" class="shrink-0 inline-flex items-center gap-2 px-5 py-3 bg-white text-pink-700 font-black rounded-xl hover:bg-pink-50 transition-all text-sm shadow-md whitespace-nowrap">
+            <i class="fa-solid fa-plus-circle"></i> Pasang Loker Gratis
+        </a>
+    </div>
+
+    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mb-4"><i class="fa-solid fa-circle-question text-pink-500 mr-2"></i>Pertanyaan Umum — {{ $judul }}</h2>
+    <div class="space-y-2.5 max-w-4xl">
+        @foreach([
+            ['Berapa gaji rata-rata di ' . $judul . '?', (isset($salary) && ($salary['n'] ?? 0) > 0) ? 'Dari ' . $salary['n'] . ' loker dengan rentang gaji terisi: rata-rata Rp ' . number_format($salary['avg_min'], 0, ',', '.') . ' – Rp ' . number_format($salary['avg_max'], 0, ',', '.') . ', median Rp ' . number_format($salary['med_min'], 0, ',', '.') . ' – Rp ' . number_format($salary['med_max'], 0, ',', '.') . '. Gaji aktual tiap loker tercantum pada kartunya.' : 'Rentang gaji tercantum pada masing-masing loker yang tayang di halaman ini.'],
+            ['Apakah melamar di halaman ini gratis?', 'Ya, 100% gratis untuk pencari kerja. Daftar akun pelamar (email + password), lalu lamar sekali klik atau hubungi owner langsung via WhatsApp.'],
+            ['Bagaimana cara melamar via WhatsApp?', 'Klik "Buka WA" pada kartu loker (nomor terbuka untuk pelamar berakun), kirim pesan lamaran, lalu pantau statusnya di menu "Lamaran Saya".'],
+            ['Apakah semua loker dimoderasi admin?', 'Ya. Setiap loker melewati review admin ("Disetujui Admin") sebelum tayang, dan tersedia fitur laporkan lowongan penipuan di setiap halaman detail.'],
+            ['Berapa lama loker tayang?', 'Loker aktif 30 hari sejak posting, lalu diarsip otomatis. Owner dapat memasang ulang; loker Premium diprioritaskan di atas daftar.'],
+        ] as [$q, $a])
+            <details class="bg-white rounded-2xl border border-pink-200/80 shadow-sm group">
+                <summary class="px-5 py-3.5 cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-extrabold text-slate-800">
+                    {{ $q }}
+                    <i class="fa-solid fa-chevron-down text-pink-400 text-xs transition-transform group-open:rotate-180"></i>
+                </summary>
+                <p class="px-5 pb-4 text-sm text-slate-600 font-medium leading-relaxed">{{ $a }}</p>
+            </details>
+        @endforeach
+    </div>
+</section>
+
 @if(!empty($linksInternal))
     <section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <div class="bg-white rounded-2xl p-6 border border-pink-200/90 shadow-sm">

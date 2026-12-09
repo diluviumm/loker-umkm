@@ -49,7 +49,43 @@
                 </a>
 
                 <!-- Nav -->
-                <div class="flex items-center gap-1.5 sm:gap-2">
+                <div class="flex items-center gap-1.5 sm:gap-2" x-data="{ mobileNav: false }">
+                    {{-- G2 (9 Des): hamburger mobile (target sentuh >= 44px) --}}
+                    <button type="button" @click="mobileNav = !mobileNav" class="sm:hidden px-3 py-2 rounded-xl text-slate-700 hover:bg-pink-100/60 transition-all inline-flex items-center justify-center border border-slate-200 min-w-[44px] min-h-[44px]" aria-label="Buka menu navigasi">
+                        <i class="fa-solid fa-bars text-base" x-show="!mobileNav"></i>
+                        <i class="fa-solid fa-xmark text-base" x-show="mobileNav" x-cloak></i>
+                    </button>
+
+                    {{-- G2: drawer navigasi mobile — x-teleport ke body agar fixed tidak terperangkap
+                         containing-block header (glass-header/backdrop-filter) --}}
+                    <div x-show="mobileNav" x-cloak x-teleport="body" class="sm:hidden fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Menu navigasi">
+                        <div class="absolute inset-0 bg-slate-900/40" @click="mobileNav = false"></div>
+                        <div class="absolute top-0 right-0 h-full w-72 max-w-[85vw] bg-white shadow-2xl p-5 flex flex-col gap-1 overflow-y-auto">
+                            <a href="{{ route('home') }}" @click="mobileNav = false" class="px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-pink-50 transition-all flex items-center gap-2.5"><i class="fa-solid fa-house text-pink-500 w-4"></i> Beranda</a>
+                            @auth
+                                @if(auth()->user()->isSuperAdmin())
+                                    <a href="{{ route('admin.dashboard') }}" @click="mobileNav = false" class="px-3 py-2.5 rounded-xl text-sm font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 transition-all flex items-center gap-2.5"><i class="fa-solid fa-shield-halved text-amber-600 w-4"></i> Dashboard Admin</a>
+                                @elseif(auth()->user()->isPelamar())
+                                    <a href="{{ route('pelamar.dashboard') }}" @click="mobileNav = false" class="px-3 py-2.5 rounded-xl text-sm font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition-all flex items-center gap-2.5"><i class="fa-solid fa-user text-emerald-600 w-4"></i> Dashboard Pelamar</a>
+                                @else
+                                    <a href="{{ route('business.dashboard') }}" @click="mobileNav = false" class="px-3 py-2.5 rounded-xl text-sm font-bold text-pink-700 bg-pink-50 hover:bg-pink-100 transition-all flex items-center gap-2.5"><i class="fa-solid fa-store text-pink-500 w-4"></i> Dashboard Saya</a>
+                                    <a href="{{ route('business.jobs.create') }}" @click="mobileNav = false" class="px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-pink-50 transition-all flex items-center gap-2.5"><i class="fa-solid fa-plus-circle text-pink-500 w-4"></i> Pasang Loker</a>
+                                @endif
+                                <form action="{{ route('logout') }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-red-600 hover:bg-red-50 transition-all flex items-center gap-2.5"><i class="fa-solid fa-right-from-bracket w-4"></i> Keluar</button>
+                                </form>
+                            @else
+                                <a href="{{ route('login') }}" @click="mobileNav = false" class="px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-pink-50 transition-all flex items-center gap-2.5"><i class="fa-solid fa-right-to-bracket text-pink-500 w-4"></i> Masuk</a>
+                                <a href="{{ route('register') }}" @click="mobileNav = false" class="px-3 py-2.5 rounded-xl text-sm font-black text-white bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 transition-all flex items-center gap-2.5 justify-center mt-1"><i class="fa-solid fa-user-plus w-4"></i> Daftar Akun</a>
+                            @endif
+                            <div class="h-px bg-slate-100 my-2"></div>
+                            <a href="{{ route('faq') }}" @click="mobileNav = false" class="px-3 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-pink-50 transition-all flex items-center gap-2.5"><i class="fa-solid fa-circle-question text-pink-400 w-4"></i> Bantuan / FAQ</a>
+                            <a href="{{ route('legal.terms') }}" @click="mobileNav = false" class="px-3 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-pink-50 transition-all flex items-center gap-2.5"><i class="fa-solid fa-file-contract text-pink-400 w-4"></i> Syarat &amp; Ketentuan</a>
+                            <a href="{{ route('legal.privacy') }}" @click="mobileNav = false" class="px-3 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-pink-50 transition-all flex items-center gap-2.5"><i class="fa-solid fa-user-shield text-pink-400 w-4"></i> Kebijakan Privasi</a>
+                        </div>
+                    </div>
+
                     <a href="{{ route('home') }}" class="px-3 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-pink-600 hover:bg-pink-100/70 transition-all hidden sm:inline-flex items-center gap-2">
                         <i class="fa-solid fa-house text-pink-500"></i> Beranda
                     </a>

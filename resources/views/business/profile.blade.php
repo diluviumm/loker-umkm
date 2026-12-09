@@ -32,6 +32,18 @@
     <form action="{{ route('business.profile.update') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
         @csrf
 
+        {{-- G3 (9 Des): meter kelengkapan profil --}}
+        <div class="mb-5 bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+            <div class="flex items-center justify-between gap-3 mb-2">
+                <p class="text-xs font-extrabold text-slate-700"><i class="fa-solid fa-clipboard-check text-pink-500 mr-1.5"></i>Kelengkapan profil usaha</p>
+                <span class="text-xs font-black {{ $profileProgress >= 80 ? 'text-emerald-600' : ($profileProgress >= 50 ? 'text-amber-600' : 'text-rose-600') }}">{{ $profileProgress }}% lengkap</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full {{ $profileProgress >= 80 ? 'bg-emerald-500' : ($profileProgress >= 50 ? 'bg-amber-400' : 'bg-rose-400') }} transition-all" style="width: {{ $profileProgress }}%"></div>
+            </div>
+            <p class="text-[10px] font-semibold text-slate-500 mt-1.5">Profil makin lengkap makin dipercaya — termasuk foto usaha (logo di kartu loker), foto owner (consent), dan verifikasi KYC.</p>
+        </div>
+
         {{-- Data Pemilik --}}
         <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
             <h2 class="text-sm font-extrabold text-slate-900 mb-4 pb-2.5 border-b border-pink-100">
@@ -169,7 +181,7 @@
                 <div class="text-center px-2">
                     <i class="fa-solid fa-cloud-arrow-up text-pink-400 text-xl mb-1"></i>
                     <p class="text-[11px] font-bold text-slate-600">Pilih foto publik (tempat usaha/produk)</p>
-                    <p class="text-[10px] text-slate-400 font-medium">JPG, PNG, WEBP · maks 4MB · otomatis dinormalkan (EXIF dibuang)</p>
+                    <p class="text-[10px] text-slate-500 font-medium">JPG, PNG, WEBP · maks 4MB · otomatis dinormalkan (EXIF dibuang)</p>
                 </div>
                 <input type="file" name="foto_publik" id="foto_publik" accept="image/jpeg,image/png,image/webp" data-filename-target="publik-filename" class="hidden">
             </label>
@@ -186,7 +198,10 @@
 
             @if($profile->foto_owner)
                 <div class="mb-3 p-3 bg-indigo-50 border border-indigo-200 rounded-xl flex items-center justify-between gap-3">
-                    <span class="text-xs font-bold text-indigo-800 truncate"><i class="fa-solid fa-image mr-1"></i>Foto owner sudah terunggah</span>
+                    <span class="flex items-center gap-2 min-w-0">
+                        <img src="{{ route('documents.show', ['path' => $profile->foto_owner]) }}" alt="Pratinjau foto owner" class="w-10 h-10 rounded-full object-cover border border-indigo-200 shrink-0" loading="lazy">
+                        <span class="text-xs font-bold text-indigo-800 truncate">Foto owner sudah terunggah</span>
+                    </span>
                     <a href="{{ route('documents.show', ['path' => $profile->foto_owner]) }}" target="_blank" rel="noopener"
                        class="text-[11px] font-bold text-indigo-700 hover:text-indigo-900 whitespace-nowrap">
                         <i class="fa-solid fa-eye mr-1"></i>Lihat
@@ -204,7 +219,7 @@
                 <div class="text-center px-2">
                     <i class="fa-solid fa-cloud-arrow-up text-indigo-500 text-xl mb-1"></i>
                     <p class="text-[11px] font-bold text-slate-600">Pilih foto owner (potret formal)</p>
-                    <p class="text-[10px] text-slate-400 font-medium">JPG, PNG, WEBP · maks 4MB · otomatis dinormalkan (EXIF dibuang)</p>
+                    <p class="text-[10px] text-slate-500 font-medium">JPG, PNG, WEBP · maks 4MB · otomatis dinormalkan (EXIF dibuang)</p>
                 </div>
                 <input type="file" name="foto_owner" id="foto_owner" accept="image/jpeg,image/png,image/webp" data-filename-target="owner-filename" class="hidden">
             </label>
@@ -276,7 +291,7 @@
                         <div class="text-center px-2">
                             <i class="fa-solid fa-camera-retro text-pink-400 text-xl mb-1"></i>
                             <p class="text-[11px] font-bold text-slate-600">Pilih foto selfie + KTP</p>
-                            <p class="text-[10px] text-slate-400 font-medium">JPG, PNG, WEBP · maks 4MB</p>
+                            <p class="text-[10px] text-slate-500 font-medium">JPG, PNG, WEBP · maks 4MB</p>
                         </div>
                         <input type="file" name="foto_selfie_ktp" id="foto_selfie_ktp" accept="image/jpeg,image/png,image/webp" data-filename-target="selfie-filename" class="hidden">
                     </label>
@@ -302,7 +317,7 @@
                         <div class="text-center px-2">
                             <i class="fa-solid fa-id-card text-pink-400 text-xl mb-1"></i>
                             <p class="text-[11px] font-bold text-slate-600">Pilih foto usaha</p>
-                            <p class="text-[10px] text-slate-400 font-medium">JPG, PNG, WEBP · maks 4MB</p>
+                            <p class="text-[10px] text-slate-500 font-medium">JPG, PNG, WEBP · maks 4MB</p>
                         </div>
                         <input type="file" name="foto_usaha" id="foto_usaha" accept="image/jpeg,image/png,image/webp" data-filename-target="usaha-filename" class="hidden">
                     </label>
@@ -329,7 +344,7 @@
                         <div class="text-center px-2">
                             <i class="fa-solid fa-file-contract text-pink-400 text-xl mb-1"></i>
                             <p class="text-[11px] font-bold text-slate-600">Unggah izin usaha / NIB (PDF atau foto)</p>
-                            <p class="text-[10px] text-slate-400 font-medium">Maks 4MB · tersimpan privat & terenkripsi</p>
+                            <p class="text-[10px] text-slate-500 font-medium">Maks 4MB · tersimpan privat & terenkripsi</p>
                         </div>
                         <input type="file" name="izin_usaha" id="izin_usaha" accept="application/pdf,image/jpeg,image/png,image/webp" data-filename-target="izin-filename" class="hidden">
                     </label>

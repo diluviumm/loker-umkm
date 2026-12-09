@@ -62,7 +62,7 @@
         </a>
 
         <a href="{{ route('admin.premium') }}" class="bg-yellow-50 p-4 rounded-2xl border border-yellow-300 shadow-sm text-center hover:bg-yellow-100/80 transition-all">
-            <span class="text-xs font-black text-yellow-900 uppercase tracking-wider">Fitur Premium</span>
+            <span class="text-xs font-black text-yellow-900 uppercase tracking-wider">Loker Premium</span>
             <div class="text-2xl font-extrabold text-yellow-950 mt-1">{{ $stats['premium'] }}</div>
             <div class="text-[10px] font-bold mt-1 {{ ($stats['premium_pending'] ?? 0) > 0 ? 'text-amber-700' : 'text-yellow-800/60' }}">{{ ($stats['premium_pending'] ?? 0) > 0 ? $stats['premium_pending'] . ' menunggu verifikasi' : 'aktif · klik untuk kelola' }}</div>
         </a>
@@ -82,7 +82,7 @@
     <div class="bg-white rounded-2xl p-5 shadow-lg border border-pink-200/90">
         
         <div class="flex items-center justify-between border-b border-pink-100 pb-5 mb-7">
-            <div class="flex items-center gap-3 overflow-x-auto no-scrollbar">
+            <div class="flex items-center gap-3 overflow-x-auto">
                 <a href="{{ route('admin.dashboard', ['status' => 'semua']) }}" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all {{ ! in_array($statusFilter, ['pending','aktif','ditolak','kadaluarsa'], true) ? 'bg-slate-900 text-white shadow-md' : 'bg-pink-50 text-slate-700 hover:bg-pink-100 border border-pink-200/60' }}">
                     <i class="fa-solid fa-list mr-1.5"></i> Semua ({{ $stats['total'] }})
                 </a>

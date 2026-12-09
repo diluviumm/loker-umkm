@@ -40,7 +40,7 @@
     </form>
 
     {{-- Tab --}}
-    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar mb-6">
+    <div class="flex items-center gap-2 overflow-x-auto mb-6">
         @php
             $tabs = [
                 'menunggu' => ['label' => 'Menunggu Verifikasi', 'count' => $stats['menunggu'], 'icon' => 'fa-clock', 'active' => 'bg-amber-700 text-white shadow-lg shadow-amber-700/30'],
