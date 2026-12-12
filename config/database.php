@@ -39,6 +39,12 @@ return [
             'driver' => 'sqlite',
             'url' => env('DATABASE_URL'),
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
+        ],
+
+        'queue' => [
+            'driver' => 'sqlite',
+            'url' => env('DATABASE_URL'),
+            'database' => env('DB_QUEUE_DATABASE', database_path('queue.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
             // Performa SQLite: WAL + synchronous normal + cache 64MB + tunggu lock 5 dtk.

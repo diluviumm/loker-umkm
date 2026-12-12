@@ -6,11 +6,6 @@
         <priority>1.0</priority>
     </url>
     <url>
-        <loc>{{ route('register') }}</loc>
-        <changefreq>monthly</changefreq>
-        <priority>0.5</priority>
-    </url>
-    <url>
         <loc>{{ route('legal.terms') }}</loc>
         <changefreq>yearly</changefreq>
         <priority>0.3</priority>

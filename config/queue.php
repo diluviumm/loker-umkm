@@ -36,6 +36,7 @@ return [
 
         'database' => [
             'driver' => 'database',
+            'connection' => env('DB_QUEUE_CONNECTION', 'queue'),
             'table' => 'jobs',
             'queue' => 'default',
             'retry_after' => 90,

@@ -24,6 +24,24 @@
         <meta name="twitter:card" content="summary_large_image">
     @endif
 
+    {{-- Preload font teks utama dari manifest Vite agar tidak ada font swap yang menggeser layout (CLS). --}}
+    @php
+        $__manifestPath = public_path('build/manifest.json');
+        $__manifest = is_file($__manifestPath) ? (json_decode((string) file_get_contents($__manifestPath), true) ?: []) : [];
+        $__preloadFonts = [];
+        foreach (['outfit-latin-400-normal.woff2', 'outfit-latin-500-normal.woff2', 'outfit-latin-600-normal.woff2'] as $__needle) {
+            foreach ($__manifest as $__key => $__entry) {
+                if (str_ends_with((string) $__key, $__needle) && !empty($__entry['file'])) {
+                    $__preloadFonts[] = $__entry['file'];
+                    break;
+                }
+            }
+        }
+    @endphp
+    @foreach (array_unique($__preloadFonts) as $__font)
+        <link rel="preload" href="{{ asset('build/' . $__font) }}" as="font" type="font/woff2" crossorigin>
+    @endforeach
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     {{-- F36: font (Outfit + Plus Jakarta Sans) &FontAwesome di-self-host via Vite (@import di app.css) — tanpa CDN, CSP ketat. --}}
@@ -49,7 +67,7 @@
                 </a>
 
                 <!-- Nav -->
-                <div class="flex items-center gap-1.5 sm:gap-2" x-data="{ mobileNav: false }">
+                <div class="flex items-center gap-1 sm:gap-2" x-data="{ mobileNav: false }">
                     {{-- G2 (9 Des): hamburger mobile (target sentuh >= 44px) --}}
                     <button type="button" @click="mobileNav = !mobileNav" class="sm:hidden px-3 py-2 rounded-xl text-slate-700 hover:bg-pink-100/60 transition-all inline-flex items-center justify-center border border-slate-200 min-w-[44px] min-h-[44px]" aria-label="Buka menu navigasi">
                         <i class="fa-solid fa-bars text-base" x-show="!mobileNav"></i>
@@ -164,13 +182,13 @@
                     <!-- Pasang Loker -->
                     @auth
                         @if(auth()->user()->isPemilikUsaha())
-                            <a href="{{ route('business.jobs.create') }}" aria-label="Pasang Loker" class="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 rounded-xl shadow-md shadow-pink-500/30 transition-all">
+                            <a href="{{ route('business.jobs.create') }}" aria-label="Pasang Loker" class="inline-flex items-center gap-1 px-2 sm:px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 rounded-xl shadow-md shadow-pink-500/30 transition-all">
                                 <i class="fa-solid fa-plus-circle"></i>
                                 <span class="hidden sm:inline">Pasang Loker</span>
                             </a>
                         @endif
                     @else
-                        <a href="{{ route('register.usaha') }}" aria-label="Pasang Loker" class="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 rounded-xl shadow-md shadow-pink-500/30 transition-all">
+                        <a href="{{ route('register.usaha') }}" aria-label="Pasang Loker" class="inline-flex items-center gap-1 px-2 sm:px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 rounded-xl shadow-md shadow-pink-500/30 transition-all">
                             <i class="fa-solid fa-plus-circle"></i>
                             <span class="hidden sm:inline">Pasang Loker</span>
                         </a>
