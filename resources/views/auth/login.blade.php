@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Masuk - Info Loker UMKM</title>
-    @vite('resources/css/app.css')
+    @vite(['resources/css/app.css', 'resources/js/auth.js'])
     <style>
         .pink-gradient { background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 50%, #fecdd3 100%); }
         .card-shadow { box-shadow: 0 25px 60px -10px rgba(244,63,94,0.2); }

@@ -21,15 +21,16 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Tampilkan form login Admin.
+     * Pintu login admin.
+     *
+     * 13 Des 2026: dikonsolidasikan ke /login (satu form untuk semua peran;
+     * admin tetap diarahkan ke dashboard admin + gerbang 2FA). Route GET
+     * /admin/login dipertahankan sebagai redirect agar bookmark lama dan
+     * middleware Authenticate (redirectTo admin.login) tetap bekerja.
      */
     public function loginForm()
     {
-        if (Auth::check()) {
-            return $this->redirectByRole();
-        }
-
-        return view('admin.login');
+        return redirect()->route('login');
     }
 
     /**

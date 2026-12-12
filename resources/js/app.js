@@ -1,6 +1,7 @@
 import './bootstrap';
 import Alpine from 'alpinejs';
 import L from 'leaflet';
+import { initPasswordToggle } from './password-toggle';
 
 window.Alpine = Alpine;
 window.L = L; // dipakai modul peta (map picker + display) di bawah
@@ -371,17 +372,9 @@ document.addEventListener('click', async (event) => {
 });
 
 // ── 11) G1/G3 (9 Des): password reveal + pencarian FAQ ────────────────────
-document.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-password-toggle]');
-    if (!btn) return;
-    const input = document.getElementById(btn.getAttribute('data-password-toggle'));
-    if (!input) return;
-    const showing = input.type === 'text';
-    input.type = showing ? 'password' : 'text';
-    const icon = btn.querySelector('i');
-    if (icon) icon.className = showing ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
-    btn.setAttribute('aria-label', showing ? 'Tampilkan password' : 'Sembunyikan password');
-});
+// Handler toggle dipindah ke modul bersama password-toggle.js (dipakai juga
+// oleh auth.js di halaman login standalone yang tidak memuat bundle ini).
+initPasswordToggle();
 
 const faqSearchInput = document.getElementById('faq-search');
 if (faqSearchInput) {

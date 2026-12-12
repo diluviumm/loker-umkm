@@ -198,34 +198,28 @@
         </div>
     </header>
 
-    <!-- Flash Message -->
-    @if(session('success'))
-        <div x-data="{ show: true }" x-show="show" x-transition class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-            <div class="flex items-start justify-between gap-4 p-4 bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-2xl shadow-sm">
-                <div class="flex items-start gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/30">
-                        <i class="fa-solid fa-check"></i>
-                    </div>
-                    <p class="text-sm font-bold pt-1.5">{{ session('success') }}</p>
-                </div>
-                <button @click="show = false" class="text-emerald-600 hover:text-emerald-900 p-1 transition-colors" aria-label="Tutup notifikasi">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div x-data="{ show: true }" x-show="show" x-transition class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-            <div class="flex items-start justify-between gap-4 p-4 bg-rose-50 border border-rose-300 text-rose-950 rounded-2xl shadow-sm">
-                <div class="flex items-start gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-rose-500/30">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
-                    </div>
-                    <p class="text-sm font-bold pt-1.5">{{ session('error') }}</p>
-                </div>
-                <button @click="show = false" class="text-rose-600 hover:text-rose-900 p-1 transition-colors" aria-label="Tutup notifikasi">
-                    <i class="fa-solid fa-xmark text-lg"></i>
+    <!-- Flash Message: toast melayang (fixed) agar tidak menggeser konten.
+         Sukses: auto-dismiss 5 dtk. Error: tetap sampai ditutup manual.
+         Posisi mengambang di atas cookie banner (var --cookie-banner-h dari app.js §12). -->
+    @if(session('success') || session('error'))
+        @php($flashType = session('success') ? 'success' : 'error')
+        <div x-data="{ show: true }"
+             x-show="show" x-cloak
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 translate-y-3"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 translate-y-3"
+             @if($flashType === 'success') x-init="setTimeout(() => show = false, 5000)" @endif
+             class="fixed z-[70] left-4 right-4 bottom-[calc(var(--cookie-banner-h,0px)+1rem)] sm:left-auto sm:right-6 sm:bottom-[calc(var(--cookie-banner-h,0px)+1.5rem)] sm:max-w-sm"
+             role="status" aria-live="polite">
+            <div class="flex items-start gap-3 p-3.5 pl-4 rounded-xl shadow-lg border text-sm font-bold text-white
+                {{ $flashType === 'success' ? 'bg-emerald-700 border-emerald-800' : 'bg-rose-700 border-rose-800' }}">
+                <i class="fa-solid {{ $flashType === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation' }} mt-0.5"></i>
+                <p class="flex-1">{{ session($flashType) }}</p>
+                <button type="button" @click="show = false" class="p-1 -m-1 rounded-md hover:bg-white/15 transition-colors" aria-label="Tutup notifikasi">
+                    <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
         </div>
