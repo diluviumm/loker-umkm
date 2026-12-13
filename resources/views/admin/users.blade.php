@@ -58,11 +58,10 @@
                 <input type="text" name="q" value="{{ $q }}" placeholder="Cari nama, email, atau nomor HP..."
                     class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-semibold text-slate-800 text-sm transition-all">
             </div>
-            <select name="role" class="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none font-semibold text-slate-800 text-sm bg-white cursor-pointer">
+            <select name="role" onchange="this.form.submit()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none font-semibold text-slate-800 text-sm bg-white cursor-pointer">
                 <option value="">Semua peran</option>
                 <option value="pelamar" {{ $role === 'pelamar' ? 'selected' : '' }}>Pelamar</option>
                 <option value="pemilik_usaha" {{ $role === 'pemilik_usaha' ? 'selected' : '' }}>Pemilik Usaha</option>
-                <option value="super_admin" {{ $role === 'super_admin' ? 'selected' : '' }}>Admin</option>
             </select>
             <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-sm transition-all">
                 <i class="fa-solid fa-filter mr-1"></i> Filter
@@ -84,6 +83,7 @@
                         <th class="py-2.5 px-3">Terdaftar</th>
                         <th class="py-2.5 px-3 text-center">Loker</th>
                         <th class="py-2.5 pl-3 text-center">Tersimpan</th>
+                        <th class="py-2.5 pl-3 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -161,9 +161,22 @@
                             <td class="py-3 px-3 text-xs font-semibold text-slate-600">{{ $user->created_at->translatedFormat('d M Y') }}</td>
                             <td class="py-3 px-3 text-center font-bold text-slate-800">{{ $user->job_listings_count }}</td>
                             <td class="py-3 pl-3 text-center font-bold text-slate-800">{{ $user->saved_jobs_count }}</td>
+                            <td class="py-3 pl-3 text-center">
+                                @if(! $user->isSuperAdmin())
+                                    <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Hapus akun ini beserta seluruh datanya secara permanen?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-rose-500 hover:text-rose-700 transition-colors" title="Hapus akun">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="text-xs text-slate-300">—</span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="py-10 text-center text-sm font-semibold text-slate-500">Tidak ada pengguna yang cocok.</td></tr>
+                        <tr><td colspan="8" class="py-10 text-center text-sm font-semibold text-slate-500">Tidak ada pengguna yang cocok.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -198,6 +211,15 @@
                         <span><i class="fa-solid fa-briefcase mr-1 text-slate-400"></i>{{ $user->job_listings_count }} loker</span>
                         <span><i class="fa-solid fa-heart mr-1 text-slate-400"></i>{{ $user->saved_jobs_count }} tersimpan</span>
                     </div>
+                    @if(! $user->isSuperAdmin())
+                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Hapus akun ini beserta seluruh datanya secara permanen?')" class="mt-2 text-right">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 transition-colors">
+                                <i class="fa-solid fa-trash-can mr-1"></i>Hapus akun
+                            </button>
+                        </form>
+                    @endif
                 </div>
             @empty
                 <p class="py-8 text-center text-sm font-semibold text-slate-500">Tidak ada pengguna yang cocok.</p>

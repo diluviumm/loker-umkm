@@ -11,8 +11,10 @@ use App\Services\WhatsAppGateway;
 use App\Services\WebhookDispatcher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 
 class AdminDashboardController extends Controller
 {
@@ -390,6 +392,57 @@ class AdminDashboardController extends Controller
         ]);
 
         return back()->with('success', "Status verifikasi usaha '{$profile->nama_usaha}' → {$profile->kyc_status}.");
+    }
+
+    /**
+     * Hapus akun pengguna (pelamar / pemilik usaha) beserta data terkait.
+     *
+     * Loker milik pemilik usaha dihapus eksplisit: FK job_listings.user_id
+     * adalah ON DELETE SET NULL, sehingga tanpa ini loker menjadi yatim.
+     * Akun admin dan akun sendiri tidak bisa dihapus dari sini.
+     */
+    public function destroyUser(User $user)
+    {
+        if ($user->isSuperAdmin()) {
+            return back()->with('error', 'Akun admin tidak bisa dihapus.');
+        }
+
+        if ($user->id === Auth::id()) {
+            return back()->with('error', 'Tidak bisa menghapus akun sendiri.');
+        }
+
+        $meta = ['name' => $user->name, 'email' => $user->email, 'role' => $user->role];
+
+        DB::transaction(function () use ($user) {
+            // File dokumen privat milik user (best-effort, path dari DB).
+            $paths = array_filter([
+                $user->businessProfile?->foto_ktp,
+                $user->businessProfile?->foto_sim,
+                $user->businessProfile?->foto_selfie_ktp,
+                $user->businessProfile?->foto_usaha,
+                $user->businessProfile?->foto_publik,
+                $user->businessProfile?->izin_usaha_path,
+                $user->seekerProfile?->cv_path,
+                $user->seekerProfile?->photo_path,
+            ]);
+            foreach ($paths as $path) {
+                Storage::disk('local')->delete($path);
+            }
+
+            // Loker milik user + bukti pembayarannya (FK user_id = SET NULL).
+            foreach ($user->jobListings()->get() as $job) {
+                if ($job->bukti_pembayaran) {
+                    Storage::disk('local')->delete($job->bukti_pembayaran);
+                }
+                $job->delete();
+            }
+
+            $user->delete(); // FK cascade: applications, saved_jobs, otp_codes, profiles, memberships
+        });
+
+        AdminAuditLog::record(Auth::id(), 'user.deleted', $user, $meta);
+
+        return back()->with('success', "Akun {$meta['name']} ({$meta['email']}) berhasil dihapus.");
     }
 
     /**

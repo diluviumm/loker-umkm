@@ -283,6 +283,7 @@ Route::middleware(['auth', 'role:super_admin', 'admin2fa'])->prefix('admin')->na
     Route::get('/pengguna', [AdminDashboardController::class, 'users'])->name('users');
     Route::post('/pengguna/{user}/verifikasi-wa', [AdminDashboardController::class, 'verifyPhone'])->name('users.verify-phone');
     Route::post('/pengguna/{user}/kyc', [AdminDashboardController::class, 'updateKyc'])->name('users.kyc');
+    Route::delete('/pengguna/{user}', [AdminDashboardController::class, 'destroyUser'])->name('users.destroy');
     Route::get('/premium', [AdminDashboardController::class, 'premium'])->name('premium');
     Route::post('/loker/{job}/approve', [AdminDashboardController::class, 'approve'])->name('jobs.approve');
     Route::post('/loker/{job}/reject', [AdminDashboardController::class, 'reject'])->name('jobs.reject');
