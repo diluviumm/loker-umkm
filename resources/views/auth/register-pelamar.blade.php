@@ -57,6 +57,9 @@
                 </label>
                 @error('terms')<p class="text-rose-600 text-xs font-bold">{{ $message }}</p>@enderror
 
+                <!-- F8: captcha Turnstile (hanya tampil bila dikonfigurasi admin) -->
+                @include('partials.turnstile')
+
                 <button type="submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold rounded-xl shadow-md shadow-emerald-600/25 transition-all text-sm">
                     <i class="fa-solid fa-user-plus mr-1.5"></i> Buat Akun Pelamar
                 </button>

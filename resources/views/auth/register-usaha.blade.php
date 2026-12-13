@@ -71,6 +71,9 @@
                 </label>
                 @error('terms')<p class="text-rose-600 text-xs font-bold">{{ $message }}</p>@enderror
 
+                <!-- F8: captcha Turnstile (hanya tampil bila dikonfigurasi admin) -->
+                @include('partials.turnstile')
+
                 <button type="submit" class="w-full py-3 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-extrabold rounded-xl shadow-md shadow-pink-600/25 transition-all text-sm">
                     <i class="fa-solid fa-store mr-1.5"></i> Buat Akun Pemilik Usaha
                 </button>
