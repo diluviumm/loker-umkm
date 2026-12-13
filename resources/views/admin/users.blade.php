@@ -58,7 +58,7 @@
                 <input type="text" name="q" value="{{ $q }}" placeholder="Cari nama, email, atau nomor HP..."
                     class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-semibold text-slate-800 text-sm transition-all">
             </div>
-            <select name="role" onchange="this.form.submit()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none font-semibold text-slate-800 text-sm bg-white cursor-pointer">
+            <select name="role" data-auto-submit class="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none font-semibold text-slate-800 text-sm bg-white cursor-pointer">
                 <option value="">Semua peran</option>
                 <option value="pelamar" {{ $role === 'pelamar' ? 'selected' : '' }}>Pelamar</option>
                 <option value="pemilik_usaha" {{ $role === 'pemilik_usaha' ? 'selected' : '' }}>Pemilik Usaha</option>
@@ -163,13 +163,25 @@
                             <td class="py-3 pl-3 text-center font-bold text-slate-800">{{ $user->saved_jobs_count }}</td>
                             <td class="py-3 pl-3 text-center">
                                 @if(! $user->isSuperAdmin())
-                                    <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Hapus akun ini beserta seluruh datanya secara permanen?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-rose-500 hover:text-rose-700 transition-colors" title="Hapus akun">
-                                            <i class="fa-solid fa-trash-can"></i>
-                                        </button>
-                                    </form>
+                                    <div class="flex items-center justify-center gap-2.5">
+                                        <details class="relative">
+                                            <summary class="cursor-pointer list-none text-indigo-600 hover:text-indigo-800 transition-colors" title="Ubah data akun"><i class="fa-solid fa-pen-to-square"></i></summary>
+                                            <form method="POST" action="{{ route('admin.users.update', $user) }}" class="mt-1 p-2.5 bg-white rounded-xl border border-pink-200 shadow-lg space-y-1.5 w-60 relative z-30 text-left">
+                                                @csrf
+                                                <input type="text" name="name" value="{{ $user->name }}" required maxlength="255" placeholder="Nama" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                                <input type="email" name="email" value="{{ $user->email }}" required maxlength="255" placeholder="Email" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                                <input type="text" name="phone" value="{{ $user->phone }}" maxlength="20" placeholder="Nomor WA (opsional)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                                <button type="submit" class="w-full py-1.5 bg-slate-900 text-white font-black rounded-lg text-[10px] hover:bg-slate-800 transition-colors">Simpan Perubahan</button>
+                                            </form>
+                                        </details>
+                                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" data-confirm="Hapus akun ini beserta seluruh datanya secara permanen?">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-rose-500 hover:text-rose-700 transition-colors" title="Hapus akun">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 @else
                                     <span class="text-xs text-slate-300">—</span>
                                 @endif
@@ -212,7 +224,17 @@
                         <span><i class="fa-solid fa-heart mr-1 text-slate-400"></i>{{ $user->saved_jobs_count }} tersimpan</span>
                     </div>
                     @if(! $user->isSuperAdmin())
-                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Hapus akun ini beserta seluruh datanya secara permanen?')" class="mt-2 text-right">
+                        <details class="mt-2">
+                            <summary class="text-[11px] font-bold text-indigo-600 cursor-pointer list-none"><i class="fa-solid fa-pen-to-square mr-1"></i>Ubah data</summary>
+                            <form method="POST" action="{{ route('admin.users.update', $user) }}" class="mt-1.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                                @csrf
+                                <input type="text" name="name" value="{{ $user->name }}" required maxlength="255" placeholder="Nama" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold bg-white">
+                                <input type="email" name="email" value="{{ $user->email }}" required maxlength="255" placeholder="Email" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold bg-white">
+                                <input type="text" name="phone" value="{{ $user->phone }}" maxlength="20" placeholder="Nomor WA (opsional)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold bg-white">
+                                <button type="submit" class="w-full py-1.5 bg-slate-900 text-white font-black rounded-lg text-[10px] hover:bg-slate-800 transition-colors">Simpan Perubahan</button>
+                            </form>
+                        </details>
+                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" data-confirm="Hapus akun ini beserta seluruh datanya secara permanen?" class="mt-2 text-right">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 transition-colors">

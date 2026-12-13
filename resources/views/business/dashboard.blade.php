@@ -238,7 +238,7 @@
                                     <a href="{{ route('jobs.show', $loker->slug) }}" target="_blank" title="Lihat Loker" aria-label="Lihat loker" class="px-3.5 py-2.5 bg-blue-50 text-blue-600 font-black rounded-xl text-xs border border-blue-200 hover:bg-blue-100 transition-colors">
                                         <i class="fa-solid fa-eye"></i>
                                     </a>
-                                    <form action="{{ route('business.jobs.close', $loker) }}" method="POST" class="inline-block" onsubmit="return confirm('Tandai loker ini sebagai sudah terisi/tutup?')">
+                                    <form action="{{ route('business.jobs.close', $loker) }}" method="POST" class="inline-block" data-confirm="Tandai loker ini sebagai sudah terisi/tutup?">
                                         @csrf
                                         <button type="submit" title="Tutup Loker" aria-label="Tutup loker" class="px-3.5 py-2.5 bg-slate-50 text-slate-600 font-black rounded-xl text-xs border border-slate-200 hover:bg-slate-100 transition-colors">
                                             <i class="fa-solid fa-lock"></i>
@@ -246,7 +246,7 @@
                                     </form>
                                 @endif
                                 @if($loker->status === 'kadaluarsa')
-                                    <form action="{{ route('business.jobs.renew', $loker) }}" method="POST" class="inline-block" onsubmit="return confirm('Ajukan perpanjangan tayang loker ini?')">
+                                    <form action="{{ route('business.jobs.renew', $loker) }}" method="POST" class="inline-block" data-confirm="Ajukan perpanjangan tayang loker ini?">
                                         @csrf
                                         <button type="submit" title="Perpanjang" aria-label="Perpanjang loker" class="px-3.5 py-2.5 bg-emerald-50 text-emerald-600 font-black rounded-xl text-xs border border-emerald-200 hover:bg-emerald-100 transition-colors">
                                             <i class="fa-solid fa-rotate-right"></i> Perpanjang
@@ -273,7 +273,7 @@
                                     </details>
                                 @endif
                                 @if(in_array($loker->status, ['pending', 'ditolak']))
-                                    <form action="{{ route('business.jobs.destroy', $loker) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus loker ini?')">
+                                    <form action="{{ route('business.jobs.destroy', $loker) }}" method="POST" class="inline-block" data-confirm="Hapus loker ini?">
                                         @csrf @method('DELETE')
                                         <button type="submit" title="Hapus" aria-label="Hapus loker" class="px-3.5 py-2.5 bg-rose-50 text-rose-600 font-black rounded-xl text-xs border border-rose-200 hover:bg-rose-100 transition-colors">
                                             <i class="fa-solid fa-trash"></i>

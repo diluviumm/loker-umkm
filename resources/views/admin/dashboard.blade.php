@@ -218,7 +218,7 @@
 
                                 <form action="{{ route('admin.jobs.reject', $job->id) }}" method="POST" class="mt-1">
                                     @csrf
-                                    <button type="submit" onclick="return confirm('Apakah Anda yakin ingin MENOLAK loker ini?')" class="w-full px-3.5 py-2 bg-rose-100 hover:bg-rose-200 text-rose-900 text-xs font-bold rounded-xl border border-rose-300 transition-colors">
+                                    <button type="submit" data-confirm="Apakah Anda yakin ingin MENOLAK loker ini?" class="w-full px-3.5 py-2 bg-rose-100 hover:bg-rose-200 text-rose-900 text-xs font-bold rounded-xl border border-rose-300 transition-colors">
                                         <i class="fa-solid fa-xmark mr-1"></i> Tolak Loker
                                     </button>
                                 </form>
@@ -246,7 +246,7 @@
                                     <form action="{{ route('admin.jobs.destroy', $job->id) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" onclick="return confirm('Hapus permanen loker ini dari database?')" class="px-3.5 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 text-xs font-bold rounded-2xl">
+                                        <button type="submit" data-confirm="Hapus permanen loker ini dari database?" class="px-3.5 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 text-xs font-bold rounded-2xl">
                                             <i class="fa-solid fa-trash text-sm"></i>
                                         </button>
                                     </form>

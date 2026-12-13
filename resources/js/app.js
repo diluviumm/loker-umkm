@@ -409,3 +409,21 @@ document.addEventListener('click', (event) => {
         setTimeout(syncCookieBannerOffset, 250); // banner sedang transisi show=false
     }
 });
+
+// ── N) Konfirmasi & auto-submit (pengganti atribut on* yang diblokir CSP) ──
+// script-src 'self' tanpa 'unsafe-inline' membuat onsubmit/onchange/onclick
+// tidak pernah dieksekusi; semua view memakai data-confirm / data-auto-submit.
+document.addEventListener('submit', function (event) {
+    const form = event.target;
+    const message = form.dataset.confirm || event.submitter?.dataset.confirm;
+    if (message && !window.confirm(message)) {
+        event.preventDefault();
+    }
+}, true);
+
+document.addEventListener('change', function (event) {
+    const el = event.target.closest('[data-auto-submit]');
+    if (el && el.form) {
+        el.form.submit();
+    }
+});

@@ -60,7 +60,7 @@
                             <a href="{{ route('jobs.show', $app->job->slug) }}" class="px-3.5 py-2 bg-blue-50 text-blue-600 font-black rounded-xl text-xs border border-blue-200 hover:bg-blue-100 transition-colors"><i class="fa-solid fa-eye"></i></a>
                         @endif
                         @if($app->status === 'menunggu')
-                            <form action="{{ route('pelamar.applications.destroy', $app) }}" method="POST" onsubmit="return confirm('Batalkan lamaran ini?')">
+                            <form action="{{ route('pelamar.applications.destroy', $app) }}" method="POST" data-confirm="Batalkan lamaran ini?">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="px-3.5 py-2 bg-rose-50 text-rose-600 font-black rounded-xl text-xs border border-rose-200 hover:bg-rose-100 transition-colors"><i class="fa-solid fa-xmark"></i></button>
                             </form>

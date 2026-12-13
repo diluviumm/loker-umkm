@@ -100,7 +100,7 @@ class SecurityHeaders
             $frameSrc[] = 'https://app.sandbox.midtrans.com';
         }
 
-        return implode('; ', [
+        $directives = [
             "default-src 'self'",
             'script-src ' . implode(' ', $scriptSrc),
             "style-src 'self' 'unsafe-inline'",
@@ -114,7 +114,15 @@ class SecurityHeaders
             "frame-ancestors 'self'",
             "worker-src 'self'",
             "manifest-src 'self'",
-            'upgrade-insecure-requests',
-        ]);
+        ];
+
+        // upgrade-insecure-requests hanya masuk akal di atas HTTPS. Di serve
+        // lokal HTTP (php artisan serve) direktif ini justru menaikkan aset
+        // http://localhost ke https dan mematikan seluruh halaman.
+        if (request()->isSecure() || app()->environment('production')) {
+            $directives[] = 'upgrade-insecure-requests';
+        }
+
+        return implode('; ', $directives);
     }
 }

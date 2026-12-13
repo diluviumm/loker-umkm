@@ -446,6 +446,52 @@ class AdminDashboardController extends Controller
     }
 
     /**
+     * Ubah data akun pengguna (nama, email, nomor WA) oleh admin.
+     * Akun admin tidak bisa diubah dari sini. Jika nomor WA berubah,
+     * status verifikasi WA lama direset (nomor lama tidak lagi berlaku).
+     */
+    public function updateUser(Request $request, User $user)
+    {
+        if ($user->isSuperAdmin()) {
+            return back()->with('error', 'Akun admin tidak bisa diubah dari sini.');
+        }
+
+        $data = $request->validate([
+            'name'  => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'phone' => 'nullable|string|min:9|max:20',
+        ], [
+            'name.required' => 'Nama wajib diisi.',
+            'email.unique'  => 'Email sudah dipakai akun lain.',
+            'phone.min'     => 'Nomor WA tidak valid.',
+        ]);
+
+        $phone = filled($data['phone']) ? $this->whatsapp->normalize($data['phone']) : null;
+
+        if ($phone && User::where('phone', $phone)->whereKeyNot($user->id)->exists()) {
+            return back()->withErrors(['phone' => 'Nomor WA sudah dipakai akun lain.'])->withInput();
+        }
+
+        $before = $user->only(['name', 'email', 'phone']);
+        $phoneChanged = $phone !== $user->getOriginal('phone');
+
+        $user->fill(['name' => $data['name'], 'email' => $data['email'], 'phone' => $phone]);
+
+        if ($phoneChanged) {
+            // phone_verified_at di luar $fillable → set langsung, bukan mass-assign.
+            $user->phone_verified_at = null;
+        }
+
+        $user->save();
+        AdminAuditLog::record(Auth::id(), 'user.updated', $user, [
+            'before' => $before,
+            'after'  => $user->only(['name', 'email', 'phone']),
+        ]);
+
+        return back()->with('success', "Data akun {$user->name} berhasil diperbarui.");
+    }
+
+    /**
      * Kirim email status ke pemilik usaha tanpa membuat request 500
      * ketika SMTP belum dikonfigurasi.
      */
