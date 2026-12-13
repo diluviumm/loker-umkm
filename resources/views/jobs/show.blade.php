@@ -299,6 +299,10 @@
                                 Status: <span class="font-black {{ $myBadge }}">{{ ucfirst($myApplication->status) }}</span> ·
                                 <a href="{{ route('pelamar.applications.index') }}" class="underline font-bold text-emerald-700">Lihat Lamaran Saya</a>
                             </p>
+                        @elseif($job->slotsTersisa() <= 0)
+                            <p class="text-sm text-amber-800 font-semibold mt-2 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
+                                <i class="fa-solid fa-chair mr-1"></i> Slot loker ini sudah penuh ({{ $job->slots ?? 1 }}/{{ $job->slots ?? 1 }} terisi). Lamaran baru tidak bisa dikirim.
+                            </p>
                         @else
                             <p class="text-xs text-slate-500 font-semibold mt-1">Kirim lamaran resmi (tidak perlu buka WhatsApp). Pemilik usaha akan meninjau di inbox-nya.</p>
                             <form action="{{ route('pelamar.applications.store', $job) }}" method="POST" enctype="multipart/form-data" class="mt-3 space-y-3">

@@ -204,4 +204,18 @@ class ApplicationsVisibilityTest extends TestCase
         $this->actingAs($admin)->get(route('admin.dashboard', ['status' => 'semua', 'q' => 'Kasir Unik']))
             ->assertOk()->assertSee('Kasir Unik')->assertDontSee('Satpam Unik');
     }
+
+    public function test_lamaran_ditolak_otomatis_saat_slot_penuh(): void
+    {
+        $owner = User::factory()->create(['role' => 'pemilik_usaha']);
+        $job = $this->jobFor($owner, ['slots' => 1]);
+        $this->apply($job, User::factory()->create(['role' => 'pelamar']), 'diterima');
+
+        $pendaftar = User::factory()->create(['role' => 'pelamar']);
+        $this->actingAs($pendaftar)
+            ->post(route('pelamar.applications.store', $job))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseMissing('applications', ['job_listing_id' => $job->id, 'user_id' => $pendaftar->id]);
+    }
 }

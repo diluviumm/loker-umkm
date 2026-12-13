@@ -44,6 +44,11 @@ class ApplicationController extends Controller
             return back()->with('error', 'Loker ini sudah tidak aktif.');
         }
 
+        // Slot penuh (semua slot sudah terisi pelamar diterima) → tolak otomatis.
+        if ($job->slotsTersisa() <= 0) {
+            return back()->with('error', 'Slot loker ini sudah penuh. Lamaran tidak bisa dikirim.');
+        }
+
         if (Application::where('job_listing_id', $job->id)->where('user_id', auth()->id())->exists()) {
             return back()->with('error', 'Anda sudah pernah melamar loker ini.');
         }
