@@ -457,9 +457,9 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Ubah data akun pengguna (nama, email, nomor WA) oleh admin.
-     * Akun admin tidak bisa diubah dari sini. Jika nomor WA berubah,
-     * status verifikasi WA lama direset (nomor lama tidak lagi berlaku).
+     * Ubah data akun pengguna oleh admin: identitas, password (opsional),
+     * serta data profil usaha (pemilik) / profil pencari kerja (pelamar).
+     * Akun admin tidak bisa diubah dari sini.
      */
     public function updateUser(Request $request, User $user)
     {
@@ -468,16 +468,25 @@ class AdminDashboardController extends Controller
         }
 
         $data = $request->validate([
-            'name'  => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
-            'phone' => 'nullable|string|min:9|max:20',
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|max:255|unique:users,email,' . $user->id,
+            'phone'    => 'nullable|string|min:9|max:20',
+            'password' => 'nullable|string|min:8|confirmed',
+            // Profil usaha (pemilik).
+            'nama_usaha' => 'nullable|string|max:255',
+            'no_hp'      => 'nullable|string|max:20',
+            // Profil pencari kerja (pelamar).
+            'headline'   => 'nullable|string|max:255',
+            'city'       => 'nullable|string|max:100',
         ], [
-            'name.required' => 'Nama wajib diisi.',
-            'email.unique'  => 'Email sudah dipakai akun lain.',
-            'phone.min'     => 'Nomor WA tidak valid.',
+            'name.required'    => 'Nama wajib diisi.',
+            'email.unique'     => 'Email sudah dipakai akun lain.',
+            'phone.min'        => 'Nomor WA tidak valid.',
+            'password.min'     => 'Password baru minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
         ]);
 
-        $phone = filled($data['phone']) ? $this->whatsapp->normalize($data['phone']) : null;
+        $phone = filled($data['phone'] ?? null) ? $this->whatsapp->normalize($data['phone']) : null;
 
         if ($phone && User::where('phone', $phone)->whereKeyNot($user->id)->exists()) {
             return back()->withErrors(['phone' => 'Nomor WA sudah dipakai akun lain.'])->withInput();
@@ -485,6 +494,7 @@ class AdminDashboardController extends Controller
 
         $before = $user->only(['name', 'email', 'phone']);
         $phoneChanged = $phone !== $user->getOriginal('phone');
+        $passwordChanged = filled($data['password'] ?? null);
 
         $user->fill(['name' => $data['name'], 'email' => $data['email'], 'phone' => $phone]);
 
@@ -493,10 +503,39 @@ class AdminDashboardController extends Controller
             $user->phone_verified_at = null;
         }
 
+        if ($passwordChanged) {
+            $user->password = \Illuminate\Support\Facades\Hash::make($data['password']);
+            $user->setRememberToken(\Illuminate\Support\Str::random(60));
+        }
+
         $user->save();
+
+        // Data profil sesuai peran.
+        if ($user->isPemilikUsaha() && $user->businessProfile) {
+            $profil = array_filter([
+                'nama_usaha' => $request->input('nama_usaha'),
+                'no_hp'      => $request->input('no_hp'),
+            ], fn ($v) => filled($v));
+            if ($profil) {
+                $user->businessProfile->update($profil);
+            }
+        }
+
+        if ($user->isPelamar()) {
+            $sp = $user->seekerProfile()->firstOrCreate(['user_id' => $user->id]);
+            $profil = array_filter([
+                'headline' => $request->input('headline'),
+                'city'     => $request->input('city'),
+            ], fn ($v) => filled($v));
+            if ($profil) {
+                $sp->update($profil);
+            }
+        }
+
         AdminAuditLog::record(Auth::id(), 'user.updated', $user, [
-            'before' => $before,
-            'after'  => $user->only(['name', 'email', 'phone']),
+            'before'           => $before,
+            'after'            => $user->only(['name', 'email', 'phone']),
+            'password_changed' => $passwordChanged,
         ]);
 
         return back()->with('success', "Data akun {$user->name} berhasil diperbarui.");

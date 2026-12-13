@@ -100,4 +100,46 @@ class AdminUserEditTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_admin_mereset_password_pengguna(): void
+    {
+        $admin = $this->admin();
+        $target = User::factory()->create(['role' => 'pelamar']);
+
+        $this->actingAs($admin)->post(route('admin.users.update', $target), [
+            'name'                  => $target->name,
+            'email'                 => $target->email,
+            'password'              => 'PasswordBaru123',
+            'password_confirmation' => 'PasswordBaru123',
+        ])->assertRedirect();
+
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('PasswordBaru123', $target->fresh()->password));
+        $this->assertDatabaseHas('admin_audit_logs', ['action' => 'user.updated', 'subject_id' => $target->id]);
+    }
+
+    public function test_admin_mengubah_profil_usaha_dan_profil_pelamar(): void
+    {
+        $admin = $this->admin();
+        $owner = User::factory()->create(['role' => 'pemilik_usaha']);
+        $owner->businessProfile()->create([
+            'nama_pemilik' => $owner->name, 'nama_usaha' => 'Usaha Lama', 'no_hp' => '0811111111',
+        ]);
+        $pelamar = User::factory()->create(['role' => 'pelamar']);
+
+        $this->actingAs($admin)->post(route('admin.users.update', $owner), [
+            'name'       => $owner->name,
+            'email'      => $owner->email,
+            'nama_usaha' => 'Usaha Baru',
+            'no_hp'      => '0822222222',
+        ])->assertRedirect();
+        $this->assertSame('Usaha Baru', $owner->businessProfile->fresh()->nama_usaha);
+
+        $this->actingAs($admin)->post(route('admin.users.update', $pelamar), [
+            'name'     => $pelamar->name,
+            'email'    => $pelamar->email,
+            'headline' => 'Web Developer',
+            'city'     => 'Samarinda',
+        ])->assertRedirect();
+        $this->assertSame('Web Developer', $pelamar->seekerProfile->fresh()->headline);
+    }
 }

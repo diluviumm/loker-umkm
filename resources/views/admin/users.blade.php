@@ -171,6 +171,15 @@
                                                 <input type="text" name="name" value="{{ $user->name }}" required maxlength="255" placeholder="Nama" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
                                                 <input type="email" name="email" value="{{ $user->email }}" required maxlength="255" placeholder="Email" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
                                                 <input type="text" name="phone" value="{{ $user->phone }}" maxlength="20" placeholder="Nomor WA (opsional)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                                @if($user->isPemilikUsaha())
+                                                    <input type="text" name="nama_usaha" value="{{ $user->businessProfile?->nama_usaha }}" maxlength="255" placeholder="Nama usaha" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                                    <input type="text" name="no_hp" value="{{ $user->businessProfile?->no_hp }}" maxlength="20" placeholder="No HP usaha" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                                @elseif($user->isPelamar())
+                                                    <input type="text" name="headline" value="{{ $user->seekerProfile?->headline }}" maxlength="255" placeholder="Headline" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                                    <input type="text" name="city" value="{{ $user->seekerProfile?->city }}" maxlength="100" placeholder="Kota" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                                @endif
+                                                <input type="password" name="password" minlength="8" autocomplete="new-password" placeholder="Password baru (opsional)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                                <input type="password" name="password_confirmation" minlength="8" autocomplete="new-password" placeholder="Ulangi password baru" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
                                                 <button type="submit" class="w-full py-1.5 bg-slate-900 text-white font-black rounded-lg text-[10px] hover:bg-slate-800 transition-colors">Simpan Perubahan</button>
                                             </form>
                                         </details>
@@ -231,6 +240,15 @@
                                 <input type="text" name="name" value="{{ $user->name }}" required maxlength="255" placeholder="Nama" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold bg-white">
                                 <input type="email" name="email" value="{{ $user->email }}" required maxlength="255" placeholder="Email" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold bg-white">
                                 <input type="text" name="phone" value="{{ $user->phone }}" maxlength="20" placeholder="Nomor WA (opsional)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold bg-white">
+                                @if($user->isPemilikUsaha())
+                                    <input type="text" name="nama_usaha" value="{{ $user->businessProfile?->nama_usaha }}" maxlength="255" placeholder="Nama usaha" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold bg-white">
+                                    <input type="text" name="no_hp" value="{{ $user->businessProfile?->no_hp }}" maxlength="20" placeholder="No HP usaha" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold bg-white">
+                                @elseif($user->isPelamar())
+                                    <input type="text" name="headline" value="{{ $user->seekerProfile?->headline }}" maxlength="255" placeholder="Headline" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold bg-white">
+                                    <input type="text" name="city" value="{{ $user->seekerProfile?->city }}" maxlength="100" placeholder="Kota" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold bg-white">
+                                @endif
+                                <input type="password" name="password" minlength="8" autocomplete="new-password" placeholder="Password baru (opsional)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold bg-white">
+                                <input type="password" name="password_confirmation" minlength="8" autocomplete="new-password" placeholder="Ulangi password baru" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold bg-white">
                                 <button type="submit" class="w-full py-1.5 bg-slate-900 text-white font-black rounded-lg text-[10px] hover:bg-slate-800 transition-colors">Simpan Perubahan</button>
                             </form>
                         </details>
