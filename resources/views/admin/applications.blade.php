@@ -73,6 +73,7 @@
                         <th class="py-2.5 px-3">Loker</th>
                         <th class="py-2.5 px-3">Status</th>
                         <th class="py-2.5 px-3">Dikirim</th>
+                        <th class="py-2.5 pl-3 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -102,9 +103,18 @@
                                 <span class="px-2.5 py-1 rounded-lg border {{ $badge }} text-[10px] font-black uppercase">{{ $app->status }}</span>
                             </td>
                             <td class="py-3 px-3 text-xs font-semibold text-slate-600">{{ $app->created_at->translatedFormat('d M Y H:i') }}</td>
+                            <td class="py-3 pl-3 text-center">
+                                <form method="POST" action="{{ route('admin.applications.destroy', $app) }}" data-confirm="Hapus lamaran ini? Tindakan permanen.">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-rose-500 hover:text-rose-700 transition-colors" title="Hapus lamaran">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </form>
+                            </td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="py-10 text-center text-sm font-semibold text-slate-500">Tidak ada lamaran yang cocok.</td></tr>
+                        <tr><td colspan="5" class="py-10 text-center text-sm font-semibold text-slate-500">Tidak ada lamaran yang cocok.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -134,6 +144,13 @@
                         <span><i class="fa-solid fa-store mr-1 text-slate-400"></i>{{ $app->job?->nama_usaha }}</span>
                         <span><i class="fa-solid fa-calendar mr-1 text-slate-400"></i>{{ $app->created_at->translatedFormat('d M Y H:i') }}</span>
                     </div>
+                    <form method="POST" action="{{ route('admin.applications.destroy', $app) }}" data-confirm="Hapus lamaran ini? Tindakan permanen." class="mt-2 text-right">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 transition-colors">
+                            <i class="fa-solid fa-trash-can mr-1"></i>Hapus lamaran
+                        </button>
+                    </form>
                 </div>
             @empty
                 <p class="py-8 text-center text-sm font-semibold text-slate-500">Tidak ada lamaran yang cocok.</p>

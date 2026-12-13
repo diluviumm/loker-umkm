@@ -119,4 +119,19 @@ class ApplicationsVisibilityTest extends TestCase
                 'posisi' => 'Hack', 'nama_usaha' => 'X', 'lokasi' => 'X', 'tipe_pekerjaan' => 'X',
             ])->assertForbidden();
     }
+
+    public function test_admin_bisa_menghapus_lamaran_dan_pelamar_ditolak(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $owner = User::factory()->create(['role' => 'pemilik_usaha']);
+        $app = $this->apply($this->jobFor($owner), User::factory()->create(['role' => 'pelamar']));
+
+        $this->actingAs(User::factory()->create(['role' => 'pelamar']))
+            ->delete(route('admin.applications.destroy', $app))->assertForbidden();
+
+        $this->actingAs($admin)->delete(route('admin.applications.destroy', $app))->assertRedirect();
+
+        $this->assertDatabaseMissing('applications', ['id' => $app->id]);
+        $this->assertDatabaseHas('admin_audit_logs', ['action' => 'application.deleted', 'subject_id' => $app->id]);
+    }
 }

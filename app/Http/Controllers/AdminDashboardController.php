@@ -527,6 +527,29 @@ class AdminDashboardController extends Controller
     }
 
     /**
+     * Hapus/batalkan satu lamaran dari halaman Lamaran admin.
+     * File CV di vault ikut dibersihkan (best-effort) dan aksi dicatat.
+     */
+    public function destroyApplication(\App\Models\Application $application)
+    {
+        $meta = [
+            'pelamar' => $application->user?->name,
+            'email'   => $application->user?->email,
+            'loker'   => $application->job?->posisi,
+            'status'  => $application->status,
+        ];
+
+        if ($application->cv_path) {
+            Storage::disk('local')->delete($application->cv_path);
+        }
+
+        AdminAuditLog::record(Auth::id(), 'application.deleted', $application, $meta);
+        $application->delete();
+
+        return back()->with('success', 'Lamaran berhasil dihapus.');
+    }
+
+    /**
      * Ubah konten loker oleh admin (tanpa menyentuh alur moderasi
      * approve/reject yang punya efek samping status/notifikasi).
      */

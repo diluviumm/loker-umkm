@@ -286,6 +286,7 @@ Route::middleware(['auth', 'role:super_admin', 'admin2fa'])->prefix('admin')->na
     Route::delete('/pengguna/{user}', [AdminDashboardController::class, 'destroyUser'])->name('users.destroy');
     Route::post('/pengguna/{user}/update', [AdminDashboardController::class, 'updateUser'])->name('users.update');
     Route::get('/lamaran', [AdminDashboardController::class, 'applications'])->name('applications');
+    Route::delete('/lamaran/{application}', [AdminDashboardController::class, 'destroyApplication'])->name('applications.destroy');
     Route::get('/premium', [AdminDashboardController::class, 'premium'])->name('premium');
     Route::post('/loker/{job}/approve', [AdminDashboardController::class, 'approve'])->name('jobs.approve');
     Route::post('/loker/{job}/reject', [AdminDashboardController::class, 'reject'])->name('jobs.reject');
