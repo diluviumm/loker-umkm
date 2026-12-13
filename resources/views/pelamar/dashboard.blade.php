@@ -56,6 +56,42 @@
         </div>
     @endif
 
+    {{-- Overview data pelamar: ringkasan seluruh aktivitas akun --}}
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-5">
+        @foreach([
+            ['Total Lamaran', $stats['lamaran'], 'bg-slate-100 text-slate-800 border-slate-200', 'fa-paper-plane'],
+            ['Menunggu', $stats['menunggu'], 'bg-amber-100 text-amber-800 border-amber-200', 'fa-clock'],
+            ['Diterima', $stats['diterima'], 'bg-emerald-100 text-emerald-800 border-emerald-200', 'fa-circle-check'],
+            ['Tersimpan', $stats['tersimpan'], 'bg-pink-100 text-pink-800 border-pink-200', 'fa-heart'],
+            ['Alert', $stats['alerts'], 'bg-indigo-100 text-indigo-800 border-indigo-200', 'fa-bell'],
+        ] as [$label, $jumlah, $cls, $icon])
+            <div class="rounded-2xl border p-3.5 {{ $cls }}">
+                <span class="block text-[10px] font-black uppercase tracking-wider opacity-70"><i class="fa-solid {{ $icon }} mr-1"></i>{{ $label }}</span>
+                <span class="block text-xl font-black">{{ $jumlah }}</span>
+            </div>
+        @endforeach
+    </div>
+
+    {{-- Lamaran terakhir + status profil --}}
+    <div class="grid sm:grid-cols-2 gap-3 mb-6">
+        <div class="bg-white rounded-2xl border border-emerald-200 p-4">
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xs font-black uppercase tracking-wide text-slate-600">Lamaran Terakhir</h2>
+                <a href="{{ route('pelamar.applications.index') }}" class="text-[11px] font-bold text-emerald-700 hover:underline">Riwayat lengkap</a>
+            </div>
+            @forelse($latestApplications as $la)
+                <p class="text-xs font-semibold text-slate-700 truncate">{{ $la->job?->posisi ?? '(loker dihapus)' }} <span class="text-slate-400">·</span> {{ ucfirst($la->status) }}</p>
+            @empty
+                <p class="text-xs font-semibold text-slate-500">Belum ada lamaran.</p>
+            @endforelse
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200 p-4">
+            <h2 class="text-xs font-black uppercase tracking-wide text-slate-600 mb-2">Profil &amp; Dokumen</h2>
+            <p class="text-xs font-semibold text-slate-700">CV: @if($user->seekerProfile?->cv_path)<span class="text-emerald-700 font-bold">terlampir</span>@else<span class="text-amber-700 font-bold">belum ada</span>@endif · Foto: @if($user->seekerProfile?->photo_path)<span class="text-emerald-700 font-bold">ada</span>@else<span class="text-amber-700 font-bold">belum</span>@endif</p>
+            <a href="{{ route('pelamar.profile.edit') }}" class="inline-flex items-center gap-1.5 mt-2 text-[11px] font-bold text-emerald-700 hover:underline"><i class="fa-solid fa-pen-to-square"></i>Lengkapi profil</a>
+        </div>
+    </div>
+
     {{-- F17: Rekomendasi loker --}}
     <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-extrabold text-slate-900">

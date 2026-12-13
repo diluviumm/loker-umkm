@@ -99,6 +99,7 @@ class AdminDashboardController extends Controller
     {
         $statusFilter = $request->input('status', 'pending');
         $allowed = ['pending', 'aktif', 'ditolak', 'kadaluarsa'];
+        $q = trim((string) $request->input('q', ''));
 
         $stats = [
             'total'      => JobListing::count(),
@@ -115,15 +116,25 @@ class AdminDashboardController extends Controller
                 ->count(),
         ];
 
-        $query = JobListing::moderatable()->with(['category', 'user.businessProfile'])->latest();
+        $query = JobListing::moderatable()->with(['category', 'user.businessProfile'])->withCount('applications')->latest();
 
         if (in_array($statusFilter, $allowed, true)) {
             $query->where('status', $statusFilter);
         }
 
+        // Kelola semua loker: cari posisi, nama usaha, atau pemiliknya.
+        if ($q !== '') {
+            $needle = '%' . addcslashes($q, '%_\\') . '%';
+            $query->where(function ($sub) use ($needle) {
+                $sub->where('posisi', 'like', $needle)
+                    ->orWhere('nama_usaha', 'like', $needle)
+                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $needle)->orWhere('email', 'like', $needle));
+            });
+        }
+
         $jobs = $query->paginate(15)->withQueryString();
 
-        return view('admin.dashboard', compact('jobs', 'stats', 'statusFilter'));
+        return view('admin.dashboard', compact('jobs', 'stats', 'statusFilter', 'q'));
     }
 
     /**
@@ -560,6 +571,7 @@ class AdminDashboardController extends Controller
             'nama_usaha'     => 'required|string|max:255',
             'lokasi'         => 'required|string|max:255',
             'tipe_pekerjaan' => 'required|string|max:100',
+            'slots'          => 'nullable|integer|min:1|max:999',
             'nomor_wa'       => 'nullable|string|max:20',
         ], [
             'posisi.required'     => 'Posisi wajib diisi.',

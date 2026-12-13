@@ -72,6 +72,9 @@
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap mb-0.5">
                                     <h2 class="font-black text-slate-900 text-sm">{{ $app->user?->name ?? '(pelamar dihapus)' }}</h2>
+                                    @if($app->user)
+                                        <a href="{{ route('business.talent.show', $app->user) }}" class="text-[10px] font-bold text-emerald-700 hover:underline"><i class="fa-solid fa-id-card"></i> Profil pelamar</a>
+                                    @endif
                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black border {{ $badge }}">{{ ucfirst($app->status) }}</span>
                                 </div>
                                 <p class="text-xs text-slate-500 font-semibold">

@@ -20,6 +20,7 @@ class JobListing extends Model
         'syarat',
         'lokasi',
         'tipe_pekerjaan',
+        'slots',
         'gaji',
         'nomor_wa',
         'is_premium',
@@ -132,6 +133,18 @@ class JobListing extends Model
     public function applications()
     {
         return $this->hasMany(\App\Models\Application::class);
+    }
+
+    /** Jumlah pelamar yang sudah diterima (mengisi slot). */
+    public function slotsTerisi(): int
+    {
+        return $this->applications()->where('status', 'diterima')->count();
+    }
+
+    /** Sisa slot = kuota - diterima (tidak pernah negatif). */
+    public function slotsTersisa(): int
+    {
+        return max(0, (int) ($this->slots ?? 1) - $this->slotsTerisi());
     }
 
     public function businessProfile()

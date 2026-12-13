@@ -25,6 +25,17 @@ class DashboardController extends Controller
 
         $unreadNotifications = $user->unreadNotifications()->count();
 
-        return view('pelamar.dashboard', compact('user', 'savedJobs', 'recommendations', 'unreadNotifications'));
+        // Ringkasan data akun untuk overview dashboard.
+        $apps = $user->applications();
+        $stats = [
+            'lamaran'   => (clone $apps)->count(),
+            'menunggu'  => (clone $apps)->where('status', 'menunggu')->count(),
+            'diterima'  => (clone $apps)->where('status', 'diterima')->count(),
+            'tersimpan' => $user->savedJobs()->count(),
+            'alerts'    => \App\Models\SavedSearch::where('user_id', $user->id)->count(),
+        ];
+        $latestApplications = $user->applications()->with('job:id,posisi,nama_usaha,slug')->latest()->limit(3)->get();
+
+        return view('pelamar.dashboard', compact('user', 'savedJobs', 'recommendations', 'unreadNotifications', 'stats', 'latestApplications'));
     }
 }

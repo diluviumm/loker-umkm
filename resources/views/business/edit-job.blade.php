@@ -69,6 +69,12 @@
                     </select>
                 </div>
                 <div>
+                    <label for="slots" class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Jumlah Slot <span class="text-rose-500">*</span></label>
+                    <input type="number" name="slots" id="slots" min="1" max="999" required value="{{ old('slots', $job->slots ?? 1) }}"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-semibold text-slate-800 text-sm bg-white transition-all">
+                    <p class="text-[10px] font-semibold text-slate-500 mt-1">Terisi {{ $job->slotsTerisi() }} · sisa {{ $job->slotsTersisa() }} slot.</p>
+                </div>
+                <div>
                     <label for="lokasi" class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Lokasi <span class="text-rose-500">*</span></label>
                     <select name="lokasi" id="lokasi" required
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-semibold text-slate-800 text-sm bg-white transition-all">

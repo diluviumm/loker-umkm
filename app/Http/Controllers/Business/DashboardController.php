@@ -114,7 +114,7 @@ class DashboardController extends Controller
 
         $lokers = $jobScope()
             ->with('category')
-            ->withCount('applications')
+            ->withCount(['applications', 'applications as accepted_count' => fn ($q) => $q->where('status', 'diterima')])
             ->latest()
             ->paginate(10)
             ->withQueryString();

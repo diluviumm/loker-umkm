@@ -191,6 +191,7 @@
                                     <span class="text-blue-700"><i class="fa-solid fa-eye mr-1"></i>{{ $loker->views_count }} dilihat</span>
                                     <span class="text-emerald-700"><i class="fa-brands fa-whatsapp mr-1"></i>{{ $loker->clicks_count }} klik WA</span>
                                     <a href="{{ route('business.applications.index', ['job' => $loker->id]) }}" class="text-pink-700 hover:text-pink-900 font-bold"><i class="fa-solid fa-user-group mr-1"></i>{{ $loker->applications_count }} pelamar</a>
+                                    <span class="text-violet-700"><i class="fa-solid fa-chair mr-1"></i>{{ max(0, ($loker->slots ?? 1) - $loker->accepted_count) }}/{{ $loker->slots ?? 1 }} slot</span>
                                 </div>
                             </div>
 

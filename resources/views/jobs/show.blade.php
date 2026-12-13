@@ -416,6 +416,7 @@
                 <div class="flex items-center gap-3 pt-2 border-t border-slate-100 text-xs font-semibold text-slate-500">
                     <span><i class="fa-solid fa-eye text-blue-500 mr-1"></i>{{ number_format($job->views_count) }} dilihat</span>
                     <span><i class="fa-solid fa-user-group text-pink-500 mr-1"></i>{{ number_format($applicantCount) }} pelamar</span>
+                    <span><i class="fa-solid fa-chair text-violet-500 mr-1"></i>Sisa slot {{ $job->slotsTersisa() }}/{{ $job->slots ?? 1 }}</span>
                     {{-- G1 (9 Des): sembunyikan "0 klik" — social proof kontraproduktif sebelum ada interaksi --}}
                     @if($job->clicks_count > 0)
                         <span><i class="fa-brands fa-whatsapp text-emerald-500 mr-1"></i>{{ number_format($job->clicks_count) }} klik</span>

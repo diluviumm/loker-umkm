@@ -162,6 +162,7 @@ Route::middleware(['auth', 'role:pemilik_usaha'])->prefix('usaha')->name('busine
         ->name('jobs.premium.request');
     Route::post('/loker/{job}/submit-draft', [JobPostController::class, 'submitDraft'])->name('jobs.submit-draft');
     Route::get('/lamaran', [ApplicationInboxController::class, 'index'])->name('applications.index');
+    Route::get('/pelamar/{user}', [\App\Http\Controllers\Business\TalentController::class, 'show'])->name('talent.show');
     Route::post('/lamaran/{application}/status', [ApplicationInboxController::class, 'updateStatus'])->name('applications.status');
     Route::post('/lamaran/{application}/star', [ApplicationInboxController::class, 'star'])->name('applications.star');
     Route::get('/loker/{job}/edit', [JobPostController::class, 'edit'])->name('jobs.edit');

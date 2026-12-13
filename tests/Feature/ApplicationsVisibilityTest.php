@@ -134,4 +134,74 @@ class ApplicationsVisibilityTest extends TestCase
         $this->assertDatabaseMissing('applications', ['id' => $app->id]);
         $this->assertDatabaseHas('admin_audit_logs', ['action' => 'application.deleted', 'subject_id' => $app->id]);
     }
+
+    public function test_slot_berkurang_saat_pelamar_diterima_dan_tidak_bisa_melebihi_kuota(): void
+    {
+        $owner = User::factory()->create(['role' => 'pemilik_usaha']);
+        $job = $this->jobFor($owner, ['slots' => 1]);
+        $a1 = $this->apply($job, User::factory()->create(['role' => 'pelamar']));
+        $a2 = $this->apply($job, User::factory()->create(['role' => 'pelamar']));
+
+        $this->actingAs($owner)
+            ->post(route('business.applications.status', $a1), ['status' => 'diterima'])
+            ->assertRedirect();
+        $this->assertSame(0, $job->fresh()->slotsTersisa());
+
+        $this->actingAs($owner)
+            ->post(route('business.applications.status', $a2), ['status' => 'diterima'])
+            ->assertSessionHas('error');
+        $this->assertSame('menunggu', $a2->fresh()->status);
+    }
+
+    public function test_pemilik_bisa_mengatur_jumlah_slot_di_edit_loker(): void
+    {
+        $owner = User::factory()->create(['role' => 'pemilik_usaha']);
+        $job = $this->jobFor($owner, ['slots' => 1]);
+
+        $this->actingAs($owner)->put(route('business.jobs.update', $job), [
+            'category_id'    => $job->category_id,
+            'posisi'         => $job->posisi,
+            'deskripsi'      => $job->deskripsi,
+            'lokasi'         => $job->lokasi,
+            'tipe_pekerjaan' => $job->tipe_pekerjaan,
+            'slots'          => 3,
+        ])->assertRedirect();
+
+        $this->assertSame(3, $job->fresh()->slots);
+    }
+
+    public function test_pemilik_melihat_profil_pelamar_yang_melamar_ke_lokernya(): void
+    {
+        $ownerA = User::factory()->create(['role' => 'pemilik_usaha']);
+        $ownerB = User::factory()->create(['role' => 'pemilik_usaha']);
+        $pelamar = User::factory()->create(['role' => 'pelamar', 'name' => 'Pelamar Profil']);
+        $this->apply($this->jobFor($ownerA), $pelamar);
+
+        $this->actingAs($ownerA)->get(route('business.talent.show', $pelamar))
+            ->assertOk()->assertSee('Pelamar Profil');
+
+        // Pemilik lain tidak berhak melihat profil pelamar tersebut.
+        $this->actingAs($ownerB)->get(route('business.talent.show', $pelamar))
+            ->assertForbidden();
+    }
+
+    public function test_dashboard_pelamar_menampilkan_overview(): void
+    {
+        $pelamar = User::factory()->create(['role' => 'pelamar']);
+        $this->apply($this->jobFor(User::factory()->create(['role' => 'pemilik_usaha'])), $pelamar, 'diterima');
+
+        $this->actingAs($pelamar)->get(route('pelamar.dashboard'))
+            ->assertOk()->assertSee('Total Lamaran')->assertSee('Lamaran Terakhir');
+    }
+
+    public function test_admin_mencari_loker_di_halaman_moderasi(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $owner = User::factory()->create(['role' => 'pemilik_usaha']);
+        $this->jobFor($owner, ['posisi' => 'Kasir Unik']);
+        $this->jobFor($owner, ['posisi' => 'Satpam Unik']);
+
+        $this->actingAs($admin)->get(route('admin.dashboard', ['status' => 'semua', 'q' => 'Kasir Unik']))
+            ->assertOk()->assertSee('Kasir Unik')->assertDontSee('Satpam Unik');
+    }
 }

@@ -103,6 +103,20 @@
             <span class="text-xs text-pink-600 font-extrabold hidden lg:inline-block">Moderasi Loker</span>
         </div>
 
+        <!-- Kelola semua loker: pencarian lintas status -->
+        <form method="GET" action="{{ route('admin.dashboard') }}" class="flex flex-col sm:flex-row gap-2.5 mb-6">
+            <input type="hidden" name="status" value="{{ $statusFilter }}">
+            <div class="relative flex-1">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-magnifying-glass text-sm"></i></span>
+                <input type="text" name="q" value="{{ $q }}" placeholder="Cari posisi, nama usaha, atau pemilik..."
+                    class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none focus:ring-4 focus:ring-pink-100 font-semibold text-slate-800 text-sm transition-all">
+            </div>
+            <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-sm transition-all"><i class="fa-solid fa-filter mr-1"></i> Cari</button>
+            @if($q !== '')
+                <a href="{{ route('admin.dashboard', ['status' => $statusFilter]) }}" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm text-center transition-all">Reset</a>
+            @endif
+        </form>
+
         @if($jobs->isEmpty())
             <div class="text-center py-14 text-slate-400">
                 <i class="fa-solid fa-inbox text-4xl mb-3 text-pink-300"></i>
@@ -160,6 +174,8 @@
                                 @if($job->gaji)
                                     <span><i class="fa-solid fa-money-bill-wave text-emerald-600 mr-1.5"></i>{{ $job->gaji }}</span>
                                 @endif
+                                <a href="{{ route('admin.applications', ['q' => $job->posisi]) }}" class="text-pink-700 hover:text-pink-900"><i class="fa-solid fa-user-group mr-1.5"></i>{{ $job->applications_count }} pelamar</a>
+                                <span class="text-violet-700"><i class="fa-solid fa-chair mr-1.5"></i>Sisa slot {{ $job->slotsTersisa() }}/{{ $job->slots ?? 1 }}</span>
                             </div>
 
                             <div class="mt-2 text-xs sm:text-sm text-slate-600 line-clamp-2 bg-pink-50/50 p-3 rounded-2xl border border-pink-100 font-medium">
@@ -262,6 +278,7 @@
                                     <input type="text" name="nama_usaha" value="{{ $job->nama_usaha }}" required maxlength="255" placeholder="Nama usaha" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
                                     <input type="text" name="lokasi" value="{{ $job->lokasi }}" required maxlength="255" placeholder="Lokasi" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
                                     <input type="text" name="tipe_pekerjaan" value="{{ $job->tipe_pekerjaan }}" required maxlength="100" placeholder="Tipe pekerjaan" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                    <input type="number" name="slots" value="{{ $job->slots ?? 1 }}" min="1" max="999" placeholder="Slot" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
                                     <input type="text" name="nomor_wa" value="{{ $job->nomor_wa }}" maxlength="20" placeholder="Nomor WA" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
                                     <button type="submit" class="w-full py-1.5 bg-slate-900 text-white font-black rounded-lg text-[10px] hover:bg-slate-800 transition-colors">Simpan Perubahan</button>
                                 </form>

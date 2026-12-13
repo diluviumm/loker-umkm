@@ -83,6 +83,12 @@ class ApplicationInboxController extends Controller
             'catatan_employer'=> 'nullable|string|max:500',
         ]);
 
+        // Slot: menerima pelamar mengisi 1 slot; tolak bila kuota sudah habis.
+        if ($data['status'] === 'diterima' && $application->status !== 'diterima'
+            && $application->job && $application->job->slotsTersisa() <= 0) {
+            return back()->with('error', 'Slot loker ini sudah penuh. Naikkan jumlah slot di detail loker bila ingin menerima lebih banyak pelamar.');
+        }
+
         $application->update([
             'status'           => $data['status'],
             'catatan_employer' => $data['catatan_employer'] ?? $application->catatan_employer,
