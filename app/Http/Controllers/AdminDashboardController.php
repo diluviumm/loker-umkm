@@ -492,6 +492,66 @@ class AdminDashboardController extends Controller
     }
 
     /**
+     * Semua lamaran lintas usaha (read-only) + filter status dan pencarian.
+     */
+    public function applications(Request $request)
+    {
+        $status = (string) $request->input('status', '');
+        $allowed = ['menunggu', 'diproses', 'diterima', 'ditolak'];
+        $q = trim((string) $request->input('q', ''));
+
+        $base = \App\Models\Application::query();
+
+        $stats = [
+            'total'    => (clone $base)->count(),
+            'menunggu' => (clone $base)->where('status', 'menunggu')->count(),
+            'diproses' => (clone $base)->where('status', 'diproses')->count(),
+            'diterima' => (clone $base)->where('status', 'diterima')->count(),
+            'ditolak'  => (clone $base)->where('status', 'ditolak')->count(),
+        ];
+
+        $applications = $base->with(['job:id,posisi,nama_usaha,user_id,slug', 'user:id,name,email'])
+            ->when(in_array($status, $allowed, true), fn ($query) => $query->where('status', $status))
+            ->when($q !== '', function ($query) use ($q) {
+                $needle = '%' . addcslashes($q, '%_\\') . '%';
+                $query->where(function ($sub) use ($needle) {
+                    $sub->whereHas('user', fn ($u) => $u->where('name', 'like', $needle)->orWhere('email', 'like', $needle))
+                        ->orWhereHas('job', fn ($j) => $j->where('posisi', 'like', $needle)->orWhere('nama_usaha', 'like', $needle));
+                });
+            })
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.applications', compact('applications', 'stats', 'status', 'q'));
+    }
+
+    /**
+     * Ubah konten loker oleh admin (tanpa menyentuh alur moderasi
+     * approve/reject yang punya efek samping status/notifikasi).
+     */
+    public function updateJob(Request $request, JobListing $job)
+    {
+        $data = $request->validate([
+            'posisi'         => 'required|string|max:255',
+            'nama_usaha'     => 'required|string|max:255',
+            'lokasi'         => 'required|string|max:255',
+            'tipe_pekerjaan' => 'required|string|max:100',
+            'nomor_wa'       => 'nullable|string|max:20',
+        ], [
+            'posisi.required'     => 'Posisi wajib diisi.',
+            'nama_usaha.required' => 'Nama usaha wajib diisi.',
+            'lokasi.required'     => 'Lokasi wajib diisi.',
+        ]);
+
+        $before = $job->only(array_keys($data));
+        $job->update($data);
+        AdminAuditLog::record(Auth::id(), 'job.updated', $job, ['before' => $before, 'after' => $data]);
+
+        return back()->with('success', "Loker '{$job->posisi}' berhasil diperbarui.");
+    }
+
+    /**
      * Kirim email status ke pemilik usaha tanpa membuat request 500
      * ketika SMTP belum dikonfigurasi.
      */

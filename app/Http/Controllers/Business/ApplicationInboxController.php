@@ -35,6 +35,13 @@ class ApplicationInboxController extends Controller
             $query->where('starred', true);
         }
 
+        // Filter per loker (?job=ID) dari kartu dashboard; query tetap
+        // ter-scope inbox (milik usaha ini), jadi tidak ada IDOR.
+        $jobId = (int) $request->input('job');
+        if ($jobId > 0) {
+            $query->where('job_listing_id', $jobId);
+        }
+
         $applications = $query->latest()->paginate(15)->withQueryString();
 
         $stats = [
@@ -44,7 +51,7 @@ class ApplicationInboxController extends Controller
             'ditolak'  => $inboxJobs()->where('status', 'ditolak')->count(),
         ];
 
-        return view('business.applications', compact('applications', 'stats', 'status', 'star'));
+        return view('business.applications', compact('applications', 'stats', 'status', 'star', 'jobId'));
     }
 
     /**

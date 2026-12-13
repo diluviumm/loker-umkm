@@ -285,12 +285,14 @@ Route::middleware(['auth', 'role:super_admin', 'admin2fa'])->prefix('admin')->na
     Route::post('/pengguna/{user}/kyc', [AdminDashboardController::class, 'updateKyc'])->name('users.kyc');
     Route::delete('/pengguna/{user}', [AdminDashboardController::class, 'destroyUser'])->name('users.destroy');
     Route::post('/pengguna/{user}/update', [AdminDashboardController::class, 'updateUser'])->name('users.update');
+    Route::get('/lamaran', [AdminDashboardController::class, 'applications'])->name('applications');
     Route::get('/premium', [AdminDashboardController::class, 'premium'])->name('premium');
     Route::post('/loker/{job}/approve', [AdminDashboardController::class, 'approve'])->name('jobs.approve');
     Route::post('/loker/{job}/reject', [AdminDashboardController::class, 'reject'])->name('jobs.reject');
     Route::post('/loker/{job}/request-premium', [AdminDashboardController::class, 'requestPremium'])->name('jobs.premium.request');
     Route::post('/loker/{job}/toggle-premium', [AdminDashboardController::class, 'togglePremium'])->name('jobs.toggle-premium');
     Route::delete('/loker/{job}', [AdminDashboardController::class, 'destroy'])->name('jobs.destroy');
+    Route::post('/loker/{job}/update', [AdminDashboardController::class, 'updateJob'])->name('jobs.update');
 
     // Batch 2026-12-09.
     Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit-log');

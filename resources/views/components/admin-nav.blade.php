@@ -18,6 +18,7 @@
         ['route' => 'admin.dashboard',        'label' => 'Moderasi',            'icon' => 'fa-clipboard-check', 'match' => 'admin.dashboard',  'badge' => 0],
         ['route' => 'admin.premium',          'label' => 'Premium',             'icon' => 'fa-crown',           'match' => 'admin.premium',    'badge' => $pendingPremium],
         ['route' => 'admin.users',            'label' => 'Pengguna',            'icon' => 'fa-users',           'match' => 'admin.users',      'badge' => 0],
+        ['route' => 'admin.applications',     'label' => 'Lamaran',             'icon' => 'fa-paper-plane',     'match' => 'admin.applications', 'badge' => 0],
         ['route' => 'admin.reports.index',    'label' => 'Laporan',             'icon' => 'fa-flag',            'match' => 'admin.reports',    'badge' => $pendingReports],
         ['route' => 'admin.reviews.index',    'label' => 'Ulasan',              'icon' => 'fa-star',            'match' => 'admin.reviews',    'badge' => $pendingReviews],
         ['route' => 'admin.settings.premium', 'label' => 'Pengaturan Premium',  'icon' => 'fa-sliders',         'match' => 'admin.settings',   'badge' => 0],

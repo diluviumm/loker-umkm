@@ -13,14 +13,29 @@ use Illuminate\Support\Facades\Storage;
  */
 class ApplicationController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $applications = Application::with(['job.category'])
-            ->where('user_id', auth()->id())
-            ->latest()
-            ->paginate(10);
+        $status = (string) $request->input('status', '');
+        $allowed = ['menunggu', 'diproses', 'diterima', 'ditolak'];
 
-        return view('pelamar.applications', compact('applications'));
+        $base = Application::where('user_id', auth()->id());
+
+        // Ringkasan riwayat: satu angka per status agar progres terlihat jelas.
+        $stats = [
+            'total'    => (clone $base)->count(),
+            'menunggu' => (clone $base)->where('status', 'menunggu')->count(),
+            'diproses' => (clone $base)->where('status', 'diproses')->count(),
+            'diterima' => (clone $base)->where('status', 'diterima')->count(),
+            'ditolak'  => (clone $base)->where('status', 'ditolak')->count(),
+        ];
+
+        $applications = $base->with(['job.category'])
+            ->when(in_array($status, $allowed, true), fn ($q) => $q->where('status', $status))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('pelamar.applications', compact('applications', 'stats', 'status'));
     }
 
     public function store(Request $request, JobListing $job)

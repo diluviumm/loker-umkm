@@ -114,6 +114,7 @@ class DashboardController extends Controller
 
         $lokers = $jobScope()
             ->with('category')
+            ->withCount('applications')
             ->latest()
             ->paginate(10)
             ->withQueryString();

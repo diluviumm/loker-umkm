@@ -39,6 +39,9 @@
     @if($status !== '')
         <div class="mb-4"><a href="{{ route('business.applications.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-pink-600"><i class="fa-solid fa-filter-circle-xmark"></i>Hapus filter ({{ $status }})</a></div>
     @endif
+    @if($jobId)
+        <div class="mb-4"><a href="{{ route('business.applications.index', request()->except('job')) }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-pink-600"><i class="fa-solid fa-filter-circle-xmark"></i>Hapus filter loker #{{ $jobId }}</a></div>
+    @endif
     {{-- B5 (9 Des): chip filter shortlist --}}
     @if($star ?? false)
         <div class="mb-4"><a href="{{ route('business.applications.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:text-amber-700"><i class="fa-solid fa-star"></i> Filter shortlist aktif — klik untuk menampilkan semua lamaran</a></div>

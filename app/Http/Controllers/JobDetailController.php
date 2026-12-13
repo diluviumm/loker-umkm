@@ -58,6 +58,9 @@ class JobDetailController extends Controller
         // F16: daftar alasan untuk modal "Laporkan lowongan".
         $reportReasons = \App\Models\JobReport::REASONS;
 
-        return view('jobs.show', compact('job', 'relatedJobs', 'myApplication', 'profile', 'ratingAvg', 'ratingCount', 'reportReasons'));
+        // Jumlah pelamar (agregat publik, bukan identitas) — social proof.
+        $applicantCount = $job->applications()->count();
+
+        return view('jobs.show', compact('job', 'relatedJobs', 'myApplication', 'profile', 'ratingAvg', 'ratingCount', 'reportReasons', 'applicantCount'));
     }
 }

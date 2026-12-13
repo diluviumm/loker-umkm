@@ -253,6 +253,20 @@
                                 </div>
                             @endif
 
+                            <!-- Ubah konten loker (admin) -->
+                            <details class="mt-2">
+                                <summary class="cursor-pointer list-none text-[10px] font-black text-indigo-600 hover:text-indigo-800 text-right"><i class="fa-solid fa-pen-to-square mr-1"></i>Ubah loker</summary>
+                                <form action="{{ route('admin.jobs.update', $job->id) }}" method="POST" class="mt-1.5 p-2.5 bg-white rounded-xl border border-pink-200 shadow-lg space-y-1.5">
+                                    @csrf
+                                    <input type="text" name="posisi" value="{{ $job->posisi }}" required maxlength="255" placeholder="Posisi" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                    <input type="text" name="nama_usaha" value="{{ $job->nama_usaha }}" required maxlength="255" placeholder="Nama usaha" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                    <input type="text" name="lokasi" value="{{ $job->lokasi }}" required maxlength="255" placeholder="Lokasi" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                    <input type="text" name="tipe_pekerjaan" value="{{ $job->tipe_pekerjaan }}" required maxlength="100" placeholder="Tipe pekerjaan" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                    <input type="text" name="nomor_wa" value="{{ $job->nomor_wa }}" maxlength="20" placeholder="Nomor WA" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                    <button type="submit" class="w-full py-1.5 bg-slate-900 text-white font-black rounded-lg text-[10px] hover:bg-slate-800 transition-colors">Simpan Perubahan</button>
+                                </form>
+                            </details>
+
                         </div>
 
                         <!-- MODAL DATA PEMILIK USAHA -->
